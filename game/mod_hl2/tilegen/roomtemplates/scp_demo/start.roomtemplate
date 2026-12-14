@@ -1,0 +1,14 @@
+"RoomTemplate"
+{
+"TilesX" "3"
+"TilesY" "3"
+"Start" "1"
+"SpawnWeight" "1"
+"EXIT"
+{
+"XPos" "2"
+"YPos" "1"
+"ExitDirection" "1"
+"ExitTag" "corridor"
+}
+}

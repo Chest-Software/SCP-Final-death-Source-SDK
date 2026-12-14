@@ -4,6 +4,11 @@
 // Setup custom controller
 exec joystick.cfg
 
+bind F1 scp_toggleconsole
+
+// Restore automatic render threading after the earlier compatibility workaround.
+mat_queue_mode -1
+
 // run a user script file if present
 exec autoexec.cfg
 

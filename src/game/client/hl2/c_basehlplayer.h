@@ -26,6 +26,7 @@ public:
 						C_BaseHLPlayer();
 
 	virtual void		OnDataChanged( DataUpdateType_t updateType );
+	void				PostDataUpdate( DataUpdateType_t updateType ) OVERRIDE;
 
 	void				Weapon_DropPrimary( void );
 		
@@ -40,6 +41,8 @@ public:
 
 	virtual int			DrawModel( int flags );
 	virtual const QAngle& GetRenderAngles() OVERRIDE;
+	virtual bool ShouldDraw() OVERRIDE;
+	void GetRenderAnimationState( CStudioHdr *hdr, float currentTime, float &cycle, float poseParameters[MAXSTUDIOPOSEPARAM] ) OVERRIDE;
 	virtual	void		BuildTransformations( CStudioHdr *hdr, Vector *pos, Quaternion q[], const matrix3x4_t& cameraTransform, int boneMask, CBoneBitList &boneComputed );
 
 	LadderMove_t		*GetLadderMove() { return &m_HL2Local.m_LadderMove; }
@@ -81,6 +84,14 @@ private:
 	float				m_flSpeedMod;
 	float				m_flExitSpeedMod;
 	QAngle m_angBodyRender;
+	float m_flServerAnimationCycle = 0.0f;
+	float m_flServerAnimationPose[MAXSTUDIOPOSEPARAM] = {};
+	float m_flServerAnimationTime = -1.0f;
+	int m_nServerAnimationModel = -1;
+	int m_nServerAnimationSequence = -1;
+	int m_nServerAnimationParity = -1;
+	CInterpolatedVar<float> m_ivServerAnimationCycle;
+	CInterpolatedVarArray<float, MAXSTUDIOPOSEPARAM> m_ivServerAnimationPose;
 
 
 friend class CHL2GameMovement;

@@ -6,11 +6,67 @@
 #include "vgui/IVGui.h"
 #include "mathlib/mathlib.h"
 #include <math.h>
+#if defined( _WIN64 )
+#undef INVALID_HANDLE_VALUE
+#include <windows.h>
+#undef CreateFont
+#undef GetClassName
+#endif
 
 #include "tier0/memdbgon.h"
 
 namespace
 {
+float s_LoadingProgress = 0.0f;
+#if defined( _WIN64 )
+// GameUI011 exposes progress only as a callback. Observe that callback while
+// leaving the engine's loading screen and its return value in place.
+using UpdateProgressFn = bool (*)( IGameUI *, float, const char * );
+using LoadingStartedFn = void (*)( IGameUI *, bool );
+UpdateProgressFn s_UpdateProgress = nullptr;
+LoadingStartedFn s_LoadingStarted = nullptr;
+
+bool OnUpdateProgress( IGameUI *ui, float progress, const char *status )
+{
+    s_LoadingProgress = Max( s_LoadingProgress, Clamp( progress, 0.0f, 1.0f ) );
+    return s_UpdateProgress( ui, progress, status );
+}
+
+void OnLoadingStarted( IGameUI *ui, bool showDialog )
+{
+    s_LoadingProgress = 0.0f;
+    s_LoadingStarted( ui, showDialog );
+}
+
+template <typename Function>
+void SetGameUISlot( int index, Function replacement, Function &original )
+{
+    auto **slots = *reinterpret_cast<void ***>( GamepadUI::GetInstance().GetGameUI() );
+    DWORD protection = 0;
+    if ( !VirtualProtect( slots + index, sizeof( *slots ), PAGE_READWRITE, &protection ) )
+        return;
+    if ( replacement )
+    {
+        original = reinterpret_cast<Function>( slots[index] );
+        slots[index] = reinterpret_cast<void *>( replacement );
+    }
+    else if ( original )
+    {
+        slots[index] = reinterpret_cast<void *>( original );
+        original = nullptr;
+    }
+    DWORD previous;
+    VirtualProtect( slots + index, sizeof( *slots ), protection, &previous );
+}
+
+void ObserveLoadingProgress( bool enable )
+{
+    // Slots for OnLevelLoadingStarted and UpdateProgressBar in GameUI011.
+    SetGameUISlot( 10, enable ? &OnLoadingStarted : nullptr, s_LoadingStarted );
+    SetGameUISlot( 12, enable ? &OnUpdateProgress : nullptr, s_UpdateProgress );
+}
+#endif
+
 bool IsLoading()
 {
     IVEngineClient* engine = GamepadUI::GetInstance().GetEngineClient();
@@ -65,19 +121,11 @@ public:
         const float angle = float( fmod( Plat_FloatTime() * 3.0, 1.0 ) ) * 6.28318530718f;
         DrawLogo( GetWide() * 0.5f, GetTall() * 0.48f, halfSize, angle );
 
-        const int markerSize = Max( 14, int( 28 * scale ) );
         const int thickness = Max( 2, int( 4 * scale ) );
         const int margin = Min( GetWide() / 6, Max( 16, int( 44 * scale ) ) );
         const int right = GetWide() - margin;
-        const int lineY = GetTall() - Max( markerSize, int( 30 * scale ) );
-
-        // Cover the native footer and draw a single white decorative line.
-        // It is not an invented loading percentage.
-        vgui::surface()->DrawSetTexture( -1 );
-        vgui::surface()->DrawSetColor( Color( 28, 28, 28, 255 ) );
-        vgui::surface()->DrawFilledRect( 0, Max( 0, GetTall() - int( 104 * scale ) ), GetWide(), GetTall() );
-        DrawRail( margin, right, lineY, thickness, markerSize, Color( 255, 255, 255, 255 ) );
-        vgui::surface()->DrawSetTexture( -1 );
+        const int lineY = GetTall() - Max( 16, int( 30 * scale ) );
+        DrawRail( margin, right, lineY, thickness, Max( 12, int( 22 * scale ) ) );
     }
 
 private:
@@ -104,16 +152,39 @@ private:
         vgui::surface()->DrawSetTexture( -1 );
     }
 
-    void DrawRail( int left, int right, int y, int thickness, int markerSize, Color color )
+    void DrawRail( int left, int right, int y, int thickness, int textHeight )
     {
-        const int end = right - markerSize / 2 - 6;
+        if ( !m_ProgressFont )
+            m_ProgressFont = vgui::surface()->CreateFont();
+        if ( m_TextHeight != textHeight )
+        {
+            vgui::surface()->SetFontGlyphSet( m_ProgressFont, "Arial", textHeight, 700, 0, 0,
+                vgui::ISurface::FONTFLAG_ANTIALIAS, ' ', '9' );
+            m_TextHeight = textHeight;
+        }
+
+        wchar_t label[8];
+        V_swprintf_safe( label, L"%d%%", int( s_LoadingProgress * 100.0f + 0.5f ) );
+        int labelWidth, labelHeight;
+        vgui::surface()->GetTextSize( m_ProgressFont, label, labelWidth, labelHeight );
+        int maxWidth, maxHeight;
+        vgui::surface()->GetTextSize( m_ProgressFont, L"100%", maxWidth, maxHeight );
+        const int end = Max( left, right - maxWidth - Max( 8, textHeight / 2 ) );
+        const int top = y - thickness / 2;
         vgui::surface()->DrawSetTexture( -1 );
-        vgui::surface()->DrawSetColor( color );
-        vgui::surface()->DrawFilledRect( left, y - thickness / 2, end, y + ( thickness + 1 ) / 2 );
-        DrawLogo( float( right ), float( y ), markerSize * 0.5f, 0.0f );
+        vgui::surface()->DrawSetColor( Color( 79, 79, 79, 255 ) );
+        vgui::surface()->DrawFilledRect( left, top, end, top + thickness );
+        vgui::surface()->DrawSetColor( Color( 255, 255, 255, 255 ) );
+        vgui::surface()->DrawFilledRect( left, top, left + int( ( end - left ) * s_LoadingProgress ), top + thickness );
+        vgui::surface()->DrawSetTextFont( m_ProgressFont );
+        vgui::surface()->DrawSetTextColor( 255, 255, 255, 255 );
+        vgui::surface()->DrawSetTextPos( right - labelWidth, y - labelHeight / 2 );
+        vgui::surface()->DrawPrintText( label, V_wcslen( label ) );
     }
 
     GamepadUIImage m_Logo;
+    vgui::HFont m_ProgressFont = vgui::INVALID_FONT;
+    int m_TextHeight = 0;
 };
 
 vgui::VPANEL FindLoadingDialog( vgui::VPANEL panel, int depth = 0 )
@@ -203,12 +274,22 @@ vgui::DHANDLE<GamepadUILoadingWatcher> s_Watcher;
 void GamepadUILoadingInitialize()
 {
     if ( !s_Watcher.Get() )
+    {
+#if defined( _WIN64 )
+        ObserveLoadingProgress( true );
+#endif
         s_Watcher = new GamepadUILoadingWatcher();
+    }
 }
 
 void GamepadUILoadingShutdown()
 {
     if ( s_Watcher.Get() )
+    {
         delete s_Watcher.Get();
+#if defined( _WIN64 )
+        ObserveLoadingProgress( false );
+#endif
+    }
     s_Watcher = nullptr;
 }

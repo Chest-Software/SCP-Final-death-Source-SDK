@@ -148,6 +148,15 @@ static int surface_DrawPrintText (lua_State *L) {
   return 0;
 }
 
+static int surface_DrawPrintUTF8( lua_State *L )
+{
+  const char *text = luaL_checkstring( L, 1 );
+  wchar_t buffer[512] = {};
+  V_UTF8ToUnicode( text, buffer, sizeof( buffer ) );
+  surface()->DrawPrintText( buffer, V_wcslen( buffer ) );
+  return 0;
+}
+
 static int surface_DrawSetAlphaMultiplier (lua_State *L) {
   surface()->DrawSetAlphaMultiplier(luaL_checknumber(L, 1));
   return 0;
@@ -296,17 +305,14 @@ static int surface_GetScreenSize (lua_State *L) {
 }
 
 static int surface_GetTextSize (lua_State *L) {
-  const char *sz = luaL_checkstring(L, 2);
+  const char *text = luaL_checkstring( L, 2 );
+  wchar_t buffer[512] = {};
+  V_UTF8ToUnicode( text, buffer, sizeof( buffer ) );
   int wide = 0;
   int tall = 0;
-  int bufSize = (strlen( sz ) + 1 ) * sizeof(wchar_t);
-  wchar_t *wbuf = static_cast<wchar_t *>( _alloca( bufSize ) );
-  if ( wbuf )
-  {
-	  surface()->GetTextSize(luaL_checkfont(L, 1), wbuf, wide, tall);
-  }
-  lua_pushinteger(L, wide);
-  lua_pushinteger(L, tall);
+  surface()->GetTextSize( luaL_checkfont( L, 1 ), buffer, wide, tall );
+  lua_pushinteger( L, wide );
+  lua_pushinteger( L, tall );
   return 2;
 }
 
@@ -510,6 +516,7 @@ static const luaL_Reg surfacelib[] = {
   {"DrawOutlinedCircle",   surface_DrawOutlinedCircle},
   {"DrawOutlinedRect",   surface_DrawOutlinedRect},
   {"DrawPrintText",   surface_DrawPrintText},
+  {"DrawPrintUTF8", surface_DrawPrintUTF8},
   {"DrawSetAlphaMultiplier",   surface_DrawSetAlphaMultiplier},
   {"DrawSetColor",   surface_DrawSetColor},
   {"DrawSetTextColor",   surface_DrawSetTextColor},

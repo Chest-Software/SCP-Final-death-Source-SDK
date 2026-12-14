@@ -1,5 +1,6 @@
 #include "cbase.h"
 #include "scp_playermodels.h"
+#include "scp_admin.h"
 #include "../../shared/scp_playermodels.h"
 #include "engine/ivmodelinfo.h"
 #include "tier0/memdbgon.h"
@@ -31,7 +32,8 @@ void SCPPrecachePlayerModels()
 void SCPApplyPlayerModel( CBasePlayer *player )
 {
     ConVarRef cheats( "sv_cheats" );
-    if ( !player || !player->edict() || !cheats.IsValid() || !cheats.GetBool() )
+    if ( !player || !player->edict() ||
+        ( !SCPAdminHasAccess( player ) && ( !cheats.IsValid() || !cheats.GetBool() ) ) )
         return;
     const int client = engine->IndexOfEdict( player->edict() );
     const char *requested = engine->GetClientConVarValue( client, "cl_scp_playermodel" );

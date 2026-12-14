@@ -51,4 +51,5 @@ void RegisterUserMessages( void )
 	RegisterHapticMessages();
 #endif
 	RegisterScriptMessages();
+	usermessages->Register( "SCPAdminAccess", 1 );
 }

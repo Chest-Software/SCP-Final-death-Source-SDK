@@ -3,14 +3,120 @@
 #include "../../shared/scp_admin_catalog.h"
 #include "ai_basenpc.h"
 #include "ammodef.h"
+#include "client.h"
 #include "luamanager.h"
 #include "tier0/memdbgon.h"
 
 namespace
 {
+CUtlVector<int> s_AdminUserIDs;
+
 void Reply( CBasePlayer *player, const char *text )
 {
     ClientPrint( player, HUD_PRINTTALK, text );
+}
+
+bool IsListenHost( CBasePlayer *player )
+{
+    return !engine->IsDedicatedServer() && player == UTIL_GetListenServerHost();
+}
+
+CBasePlayer *FindPlayer( const char *selector )
+{
+    CBasePlayer *match = NULL;
+    for ( int i = 1; i <= gpGlobals->maxClients; ++i )
+    {
+        CBasePlayer *candidate = UTIL_PlayerByIndex( i );
+        if ( !candidate || !candidate->IsConnected() || candidate->GetUserID() <= 0 )
+            continue;
+
+        char userID[24];
+        V_snprintf( userID, sizeof( userID ), "#%d", candidate->GetUserID() );
+        if ( selector[0] == '#' )
+        {
+            if ( !V_stricmp( selector, userID ) )
+                return candidate;
+            continue;
+        }
+        if ( V_stricmp( selector, candidate->GetPlayerName() ) )
+            continue;
+        if ( match )
+            return NULL;
+        match = candidate;
+    }
+    return match;
+}
+
+void SetAdminAccess( CBasePlayer *player, bool granted )
+{
+    CSingleUserRecipientFilter filter( player );
+    filter.MakeReliable();
+    UserMessageBegin( filter, "SCPAdminAccess" );
+    WRITE_BYTE( granted ? 1 : 0 );
+    MessageEnd();
+}
+
+bool TeleportNear( CBasePlayer *moved, CBasePlayer *destination );
+
+void ModeratePlayer( CBasePlayer *admin, CBasePlayer *target, const char *action )
+{
+    if ( !V_stricmp( action, "kick" ) && target != admin && !IsListenHost( target ) )
+        engine->ServerCommand( UTIL_VarArgs( "kickid %d\n", target->GetUserID() ) );
+    else if ( !V_stricmp( action, "kill" ) && target->IsAlive() )
+    {
+        target->RemoveFlag( FL_GODMODE );
+        target->CommitSuicide( false, true );
+    }
+    else if ( !V_stricmp( action, "bring" ) && target != admin )
+    {
+        if ( !TeleportNear( target, admin ) ) Reply( admin, "#SCPAdmin_NoTeleportSpace" );
+    }
+    else if ( !V_stricmp( action, "goto" ) && target != admin )
+    {
+        if ( !TeleportNear( admin, target ) ) Reply( admin, "#SCPAdmin_NoTeleportSpace" );
+    }
+}
+
+void ChangeAdmin( const CCommand &args, bool grant )
+{
+    if ( !UTIL_IsCommandIssuedByServerAdmin() )
+        return;
+    if ( args.ArgC() != 2 || !args[1][0] )
+    {
+        Msg( "Usage: %s \"exact nickname\" or %s #userid (see status)\n", args[0], args[0] );
+        return;
+    }
+
+    CBasePlayer *player = FindPlayer( args[1] );
+    if ( !player || player->IsFakeClient() )
+    {
+        Msg( "No unique connected player matches that name. Use #userid from status.\n" );
+        return;
+    }
+
+    const int userID = player->GetUserID();
+    if ( grant )
+    {
+        if ( !s_AdminUserIDs.HasElement( userID ) )
+            s_AdminUserIDs.AddToTail( userID );
+    }
+    else
+        s_AdminUserIDs.FindAndRemove( userID );
+
+    SetAdminAccess( player, grant );
+    Reply( player, grant ? "#SCPAdmin_Granted" : "#SCPAdmin_Revoked" );
+    Msg( "SCP admin rights %s for %s (userid %d).\n",
+        grant ? "granted" : "revoked", player->GetPlayerName(), userID );
+}
+
+CON_COMMAND( admin, "Grant SCP admin rights to a connected player by exact nickname or #userid." )
+{
+    ChangeAdmin( args, true );
+}
+
+CON_COMMAND( unadmin, "Revoke SCP admin rights by exact nickname or #userid." )
+{
+    ChangeAdmin( args, false );
 }
 
 CON_COMMAND(scp_weapon_list,"List weapons registered by the active SCP Lua content.")
@@ -123,11 +229,34 @@ void SpawnNPC( CBasePlayer *player, int index )
 }
 }
 
+void SCPAdminClientActive( CBasePlayer *player )
+{
+    if ( s_AdminUserIDs.HasElement( player->GetUserID() ) )
+        SetAdminAccess( player, true );
+}
+
+void SCPAdminClientDisconnect( CBasePlayer *player )
+{
+    s_AdminUserIDs.FindAndRemove( player->GetUserID() );
+}
+
+bool SCPAdminHasAccess( CBasePlayer *player )
+{
+    return player && s_AdminUserIDs.HasElement( player->GetUserID() );
+}
+
 bool SCPAdminCommand( CBasePlayer *player, const CCommand &args )
 {
     if ( V_stricmp( args[0], "scp_admin" ) ) return false;
     ConVarRef cheats( "sv_cheats" );
-    if ( !player || !cheats.IsValid() || !cheats.GetBool() || args.ArgC() < 2 ) return true;
+    if ( !player || args.ArgC() < 2 ) return true;
+    const bool granted = SCPAdminHasAccess( player );
+    const bool cheatsEnabled = cheats.IsValid() && cheats.GetBool();
+    if ( !granted && !cheatsEnabled )
+    {
+        Reply( player, "#SCPAdmin_HostOnly" );
+        return true;
+    }
     const char *action = args[1];
     if ( !V_stricmp( action, "health" ) && player->IsAlive() ) player->SetHealth( player->GetMaxHealth() );
     else if ( !V_stricmp( action, "armor" ) && player->IsAlive() ) player->SetArmorValue( 100 );
@@ -142,6 +271,7 @@ bool SCPAdminCommand( CBasePlayer *player, const CCommand &args )
         }
     }
     else if ( !V_stricmp( action, "god" ) && player->IsAlive() ) player->ToggleFlag( FL_GODMODE );
+    else if ( !V_stricmp( action, "noclip" ) && player->IsAlive() ) TogglePlayerNoClip( player );
     else if ( !V_stricmp( action, "weapon" ) && args.ArgC() == 3 )
     {
         const int index = V_atoi( args[2] );
@@ -150,14 +280,31 @@ bool SCPAdminCommand( CBasePlayer *player, const CCommand &args )
     else if (!V_stricmp(action, "swep") && args.ArgC() == 3) GiveSWEP(player, args[2]);
     else
     {
-        // Server-wide actions, NPC creation and moderation belong to the listen host.
-        // Dedicated servers can still be administered through their own console/RCON.
-        if ( engine->IsDedicatedServer() || player != UTIL_GetListenServerHost() )
+        if ( !granted && !IsListenHost( player ) )
         { Reply( player, "#SCPAdmin_HostOnly" ); return true; }
-        if ( !V_stricmp( action, "npc" ) && args.ArgC() == 3 )
+        if ( !V_stricmp( action, "npc" ) )
         {
-            const int index = V_atoi( args[2] );
-            if ( index >= 0 && index < ARRAYSIZE( SCPAdminNPCs ) ) SpawnNPC( player, index );
+            for ( int i = 0; args.ArgC() == 3 && i < ARRAYSIZE( SCPAdminNPCs ); ++i )
+            {
+                char index[16];
+                V_snprintf( index, sizeof( index ), "%d", i );
+                if ( !V_stricmp( args[2], index ) || !V_stricmp( args[2], SCPAdminNPCs[i].classname ) )
+                {
+                    SpawnNPC( player, i );
+                    return true;
+                }
+            }
+            ClientPrint( player, HUD_PRINTCONSOLE, "Usage: cmd scp_admin npc <classname>\n" );
+            for ( const auto &npc : SCPAdminNPCs )
+                ClientPrint( player, HUD_PRINTCONSOLE, UTIL_VarArgs( "%s\n", npc.classname ) );
+        }
+        else if ( ( !V_stricmp( action, "kick" ) || !V_stricmp( action, "kill" ) ) && args.ArgC() == 3 )
+        {
+            CBasePlayer *target = FindPlayer( args[2] );
+            if ( !target )
+                Reply( player, "#SCPAdmin_PlayerNotFound" );
+            else
+                ModeratePlayer( player, target, action );
         }
         else if ( !V_stricmp( action, "allweapon" ) && args.ArgC() == 3 )
         {
@@ -186,25 +333,10 @@ bool SCPAdminCommand( CBasePlayer *player, const CCommand &args )
         else if ( !V_stricmp( action, "player" ) && args.ArgC() == 4 )
         {
             // User IDs avoid applying a stale UI row to a newly connected player.
-            const int userID = V_atoi( args[3] );
-            CBasePlayer *target = NULL;
-            for ( int i = 1; i <= gpGlobals->maxClients; ++i )
-            {
-                CBasePlayer *candidate = UTIL_PlayerByIndex( i );
-                if ( candidate && candidate->GetUserID() == userID ) { target = candidate; break; }
-            }
-            if ( !target ) return true;
-            if ( !V_stricmp( args[2], "kick" ) && target != player )
-                engine->ServerCommand( UTIL_VarArgs( "kickid %d\n", target->GetUserID() ) );
-            else if ( !V_stricmp( args[2], "kill" ) && target->IsAlive() )
-            {
-                target->RemoveFlag( FL_GODMODE );
-                target->CommitSuicide( false, true );
-            }
-            else if ( !V_stricmp( args[2], "bring" ) && target != player )
-            { if ( !TeleportNear( target, player ) ) Reply( player, "#SCPAdmin_NoTeleportSpace" ); }
-            else if ( !V_stricmp( args[2], "goto" ) && target != player )
-            { if ( !TeleportNear( player, target ) ) Reply( player, "#SCPAdmin_NoTeleportSpace" ); }
+            char selector[24];
+            V_snprintf( selector, sizeof( selector ), "#%d", V_atoi( args[3] ) );
+            if ( CBasePlayer *target = FindPlayer( selector ) )
+                ModeratePlayer( player, target, args[2] );
         }
     }
     return true;

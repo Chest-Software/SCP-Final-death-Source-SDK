@@ -28,6 +28,7 @@
 
 class GamepadUIBasePanel;
 class GamepadUIMainMenu;
+class IInputSystem;
 
 #define GAMEPADUI_RESOURCE_FOLDER "gamepadui" CORRECT_PATH_SEPARATOR_S
 
@@ -80,6 +81,9 @@ public:
     CSteamAPIContext* GetSteamAPIContext() { return &m_SteamAPIContext; }
 	
     float GetScreenRatio() const { return m_flScreenRatio; }
+    void RefreshVideoLayout();
+    void UpdateMenuInput();
+    void ToggleConsole();
 
 private:
 
@@ -93,6 +97,7 @@ private:
     IVRenderView            *m_pRenderView             = NULL;
 
     IGameUI                 *m_pGameUI                 = NULL;
+    IInputSystem            *m_pInputSystem            = NULL;
     IAchievementMgr         *m_pAchievementMgr         = NULL;
 
     vgui::AnimationController *m_pAnimationController = NULL;
@@ -104,6 +109,14 @@ private:
     GamepadUIMainMenu* GetMainMenu() const;
 	
     float   m_flScreenRatio = 1.0f;
+    bool m_bVideoRefreshPending = false;
+    int m_nVideoWidth = 0;
+    int m_nVideoHeight = 0;
+    bool m_bVideoWindowed = true;
+    bool m_bShowBackgroundMenu = false;
+    double m_flNextBackgroundUnpause = 0.0;
+    bool m_bConsoleKeyDown = false;
+    double m_flLastConsoleToggle = -1.0;
 
     static GamepadUI *s_pGamepadUI;
 };

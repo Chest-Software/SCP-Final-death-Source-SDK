@@ -752,7 +752,8 @@ void GamepadUISaveGamePanel::LoadGame( const SaveGameDescription_t* pSave )
 			char mapFile[128]; V_snprintf( mapFile, sizeof( mapFile ), "maps/%s.bsp", checked.szMapName );
 			if ( !g_pFullFileSystem->FileExists( mapFile, "GAME" ) ) { SaveFailure(); return; }
 			char currentMap[96]; V_FileBase( GamepadUI::GetInstance().GetEngineClient()->GetLevelName(), currentMap, sizeof( currentMap ) );
-			if ( GamepadUI::GetInstance().IsInLevel() && !V_stricmp( currentMap, checked.szMapName ) )
+			if ( GamepadUI::GetInstance().IsInLevel() && !V_stricmp( GamepadUIGetModeId(), "coop" ) &&
+			     !V_stricmp( currentMap, checked.szMapName ) )
 				Q_snprintf( sz, sizeof( sz ), "spmp_load %s\n", slot );
 			else
 			{
@@ -763,10 +764,10 @@ void GamepadUISaveGamePanel::LoadGame( const SaveGameDescription_t* pSave )
 				s_PendingCoopLoad.connectedSince = 0;
 				V_strncpy( s_PendingCoopLoad.slot, slot, sizeof( s_PendingCoopLoad.slot ) );
 				V_strncpy( s_PendingCoopLoad.map, checked.szMapName, sizeof( s_PendingCoopLoad.map ) );
-				Q_snprintf( sz, sizeof( sz ), "gamemode %s\nspmp_coop 1\ncoop 1\ndeathmatch 0\nmaxplayers 4\nmap %s\n", GamepadUIGetModeId(), checked.szMapName );
+				Q_snprintf( sz, sizeof( sz ), "gamemode coop\nspmp_coop 1\ncoop 1\ndeathmatch 0\nmaxplayers 4\nmap %s\n", checked.szMapName );
 			}
 		}
-		else Q_snprintf( sz, sizeof( sz ), "gamemode %s\nspmp_coop 0\ncoop 0\ndeathmatch 0\nmaxplayers 1\nprogress_enable\nload %s\n", GamepadUIGetModeId(), slot );
+		else Q_snprintf( sz, sizeof( sz ), "gamemode campaign\nspmp_coop 0\ncoop 0\ndeathmatch 0\nmaxplayers 1\nprogress_enable\nload %s\n", slot );
 
 		if ( m_bCoop && !s_PendingCoopLoad.active ) GamepadUI::GetInstance().GetEngineClient()->ClientCmd_Unrestricted( sz );
 		else GamepadUIStartSession( sz );

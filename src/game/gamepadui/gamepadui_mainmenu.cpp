@@ -128,7 +128,7 @@ public:
             // Release the modal input capture before the level and menu change.
             CloseModal();
             if ( confirm && GamepadUI::GetInstance().IsInLevel() )
-                GamepadUI::GetInstance().GetEngineClient()->ClientCmd_Unrestricted( "disconnect" );
+                GamepadUIReturnToMainMenu();
         }
         else
             BaseClass::OnCommand( command );
@@ -356,9 +356,6 @@ void GamepadUIMainMenu::ApplySchemeSettings( vgui::IScheme* pScheme )
         m_LogoImage.SetImage( pImage );
     m_hLogoFont = pScheme->GetFont( "Logo.Font", true );
     m_hModeBadgeFont = SCPUIGetTextFont( vgui::surface(), pScheme, "Logo.Mode.Font", true );
-    m_CoopBackground.Cleanup();
-    if ( g_pFullFileSystem->FileExists( "materials/gamepadui/coop_background.tga", "GAME" ) )
-        m_CoopBackground.SetTGAImage( "materials/gamepadui/coop_background.tga" );
     m_ModePresentationRevision = -1;
 }
 
@@ -518,13 +515,6 @@ void GamepadUIMainMenu::RefreshModePresentation()
     KeyValues *config=GamepadUIGetModeConfig();
     m_ModePresentationRevision=GamepadUIModeRevision();
     V_strncpy(m_PresentationMode,GamepadUIGetModeId(),sizeof(m_PresentationMode));
-    m_CoopBackground.Cleanup();
-    const char *background=config->GetString("background");
-    if(*background) {
-        if(V_striEndsWith(background,".tga")) m_CoopBackground.SetTGAImage(background);
-        else { char path[256]; V_snprintf(path,sizeof(path),"materials/%s.vmt",background);
-            if(g_pFullFileSystem->FileExists(path,"GAME")) m_CoopBackground.SetImage(background); }
-    }
     vgui::IScheme *scheme=vgui::scheme()->GetIScheme(GetScheme());
     const char *logo=config->GetString("logo",scheme->GetResourceString("Logo.Image"));
     m_LogoImage.Cleanup();
@@ -535,36 +525,6 @@ void GamepadUIMainMenu::RefreshModePresentation()
     }
     m_flLogoImageUVWidth=config->GetFloat("logo_uv_width",config->FindKey("logo") ? 1.0f : (float)atof(scheme->GetResourceString("Logo.Image.UVWidth")));
     m_flLogoImageUVHeight=config->GetFloat("logo_uv_height",config->FindKey("logo") ? 1.0f : (float)atof(scheme->GetResourceString("Logo.Image.UVHeight")));
-}
-
-void GamepadUIMainMenu::PaintCoopBackground()
-{
-    if ( GetCurrentMenuState() != GamepadUIMenuStates::MainMenu || !m_CoopBackground.IsValid() ) return;
-    vgui::surface()->DrawSetTexture( -1 );
-    vgui::surface()->DrawSetColor( Color( 15, 15, 15, 255 ) );
-    vgui::surface()->DrawFilledRect( 0, 0, GetWide(), GetTall() );
-    if ( m_CoopBackground.IsValid() )
-    {
-        int w, h; vgui::surface()->DrawGetTextureSize( m_CoopBackground, w, h );
-        if ( w > 0 && h > 0 )
-        {
-            const float scale = Max( float( GetWide() ) / w, float( GetTall() ) / h );
-            const int width = int( w * scale ), height = int( h * scale );
-            const int x = ( GetWide() - width ) / 2, y = ( GetTall() - height ) / 2;
-            vgui::surface()->DrawSetTexture( m_CoopBackground );
-            vgui::surface()->DrawSetColor( Color( 178, 178, 178, 255 ) );
-            vgui::surface()->DrawTexturedRect( x, y, x + width, y + height );
-        }
-    }
-    vgui::surface()->DrawSetTexture( -1 );
-    vgui::surface()->DrawSetColor( Color( 0, 0, 0, 80 ) );
-    vgui::surface()->DrawFilledRect( 0, 0, GetWide(), GetTall() );
-    vgui::surface()->DrawSetColor( Color( 0, 0, 0, 255 ) );
-    vgui::surface()->DrawFilledRectFade( 0, 0, GetWide() * 3 / 4, GetTall(), 220, 0, true );
-    vgui::surface()->DrawSetColor( Color( 198, 198, 198, 9 ) );
-    const int step = Max( 24, GetTall() / 14 );
-    for ( int x = 0; x < GetWide(); x += step ) vgui::surface()->DrawLine( x, 0, x, GetTall() );
-    for ( int y = 0; y < GetTall(); y += step ) vgui::surface()->DrawLine( 0, y, GetWide(), y );
 }
 
 void GamepadUIMainMenu::OnThink()
@@ -579,7 +539,6 @@ void GamepadUIMainMenu::OnThink()
 
 void GamepadUIMainMenu::Paint()
 {
-    PaintCoopBackground();
     BaseClass::Paint();
     PaintLogo();
 

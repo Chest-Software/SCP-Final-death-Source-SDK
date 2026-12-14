@@ -9,11 +9,34 @@
 
 #include "vgui/ILocalize.h"
 #include "matsys_controls/matsyscontrols.h"
+#include "materialsystem/materialsystem_config.h"
+#include "icommandline.h"
+#include "inputsystem/iinputsystem.h"
+#include "vgui/ISurface.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 
 static CDllDemandLoader s_GameUI( "GameUI" );
+
+static void ConsolePreferenceChanged( IConVar *var, const char *, float )
+{
+    ConVarRef enabled( var );
+    ConVarRef console( "con_enable" );
+    if ( console.IsValid() )
+        console.SetValue( enabled.GetBool() );
+    IVEngineClient *engine = GamepadUI::GetInstance().GetEngineClient();
+    if ( engine && !enabled.GetBool() && engine->Con_IsVisible() )
+        engine->ClientCmd_Unrestricted( "hideconsole\n" );
+}
+
+static ConVar scp_console_enabled( "scp_console_enabled", "1", FCVAR_ARCHIVE,
+    "Allow the developer console to be toggled.", ConsolePreferenceChanged );
+
+CON_COMMAND( scp_toggleconsole, "Open or close the developer console." )
+{
+    GamepadUI::GetInstance().ToggleConsole();
+}
 
 EXPOSE_SINGLE_INTERFACE_GLOBALVAR( GamepadUI, IGamepadUI, GAMEPADUI_INTERFACE_VERSION, GamepadUI::GetInstance() );
 
@@ -37,6 +60,7 @@ void GamepadUI::Initialize( CreateInterfaceFn factory )
     vgui::VGui_InitMatSysInterfacesList( "GamepadUI", &factory, 1 );
 
     m_pEngineClient           = (IVEngineClient*)         factory( VENGINE_CLIENT_INTERFACE_VERSION, NULL );
+    m_pInputSystem            = (IInputSystem*)           factory( INPUTSYSTEM_INTERFACE_VERSION, NULL );
     m_pEngineSound            = (IEngineSound*)           factory( IENGINESOUND_CLIENT_INTERFACE_VERSION, NULL );
     m_pEngineVGui             = (IEngineVGui*)            factory( VENGINE_VGUI_VERSION, NULL );
     m_pGameUIFuncs            = (IGameUIFuncs*)           factory( VENGINE_GAMEUIFUNCS_VERSION, NULL );
@@ -93,6 +117,35 @@ void GamepadUI::Initialize( CreateInterfaceFn factory )
     m_pAnimationController->SetProportional( false );
 
     GetMainMenu()->Activate();
+    if ( !CommandLine()->FindParm( "+map" ) && !CommandLine()->FindParm( "+map_background" ) &&
+         !CommandLine()->FindParm( "+load" ) && !CommandLine()->FindParm( "+connect" ) )
+        GamepadUIQueueMenuBackground();
+}
+
+void GamepadUI::ToggleConsole()
+{
+    if ( !m_pEngineClient || !scp_console_enabled.GetBool() )
+        return;
+    const double now = Plat_FloatTime();
+    if ( now - m_flLastConsoleToggle < 0.15 )
+        return;
+    m_flLastConsoleToggle = now;
+    ConsolePreferenceChanged( &scp_console_enabled, nullptr, 0 );
+    m_pEngineClient->ClientCmd_Unrestricted( m_pEngineClient->Con_IsVisible() ? "hideconsole\n" : "showconsole\n" );
+}
+
+void GamepadUI::UpdateMenuInput()
+{
+    if ( !m_pInputSystem || !m_pEngineClient )
+        return;
+    const bool down = m_pInputSystem->IsButtonDown( KEY_F1 );
+    if ( down && !m_bConsoleKeyDown && vgui::surface()->HasFocus() )
+    {
+        const char *binding = m_pEngineClient->Key_BindingForKey( KEY_F1 );
+        if ( !binding || !*binding || !V_stricmp( binding, "scp_toggleconsole" ) )
+            ToggleConsole();
+    }
+    m_bConsoleKeyDown = down;
 }
 
 void GamepadUI::Shutdown()
@@ -104,7 +157,10 @@ void GamepadUI::Shutdown()
         m_pGameUI->SetMainMenuOverride( NULL );
 
     if ( m_pBasePanel )
+    {
+        m_pBasePanel->ReleaseBackgroundMusic();
         m_pBasePanel->DeletePanel();
+    }
 
 #ifdef HL2_RETAIL // not necessary on SDK2013 (Madi)
     m_SteamAPIContext.Clear();
@@ -120,56 +176,95 @@ void GamepadUI::Shutdown()
 void GamepadUI::OnUpdate( float flFrametime )
 {
     GamepadUISessionUpdate();
+    UpdateMenuInput();
+    if ( IsInBackgroundLevel() && m_pEngineClient->IsInGame() &&
+        !m_pEngineClient->IsDrawingLoadingImage() )
+    {
+        if ( m_bShowBackgroundMenu )
+        {
+            m_bShowBackgroundMenu = false;
+            m_pEngineClient->ClientCmd_Unrestricted( "gameui_activate\n" );
+        }
+        else if ( m_pEngineClient->IsPaused() && !m_pEngineClient->Con_IsVisible() )
+        {
+            // GameUI can pause the local server as the menu opens. The background
+            // map still needs to run its animations and lighting timers.
+            const double now = Plat_FloatTime();
+            if ( now >= m_flNextBackgroundUnpause )
+            {
+                m_flNextBackgroundUnpause = now + 0.5;
+                m_pEngineClient->ClientCmd_Unrestricted( "unpause nomsg\n" );
+            }
+        }
+    }
     GamepadUISaveGameUpdate();
     GamepadUINewsUpdate();
     if ( m_pAnimationController )
         m_pAnimationController->UpdateAnimations( GetTime() );
 }
 
+void GamepadUI::RefreshVideoLayout()
+{
+    int width, height;
+    vgui::surface()->GetScreenSize( width, height );
+    if ( width <= 0 || height <= 0 )
+        return;
+
+    const bool windowed = m_pMaterialSystem->GetCurrentConfigForVideoCard().Windowed();
+    if ( width != m_nVideoWidth || height != m_nVideoHeight || windowed != m_bVideoWindowed )
+    {
+        m_nVideoWidth = width;
+        m_nVideoHeight = height;
+        m_bVideoWindowed = windowed;
+        m_bVideoRefreshPending = true;
+        return;
+    }
+
+    if ( !m_bVideoRefreshPending )
+        return;
+
+    // Rebind GamepadUI fonts from its own VGUI frame, after the new size is stable.
+    m_bVideoRefreshPending = false;
+    m_flScreenRatio = 1.0f - ( float( height ) / float( width ) - 0.625f );
+    vgui::scheme()->ReloadFonts();
+    SCPUIClearTextFonts();
+    m_pBasePanel->InvalidateLayout( false, true );
+}
+
 void GamepadUI::OnLevelInitializePreEntity()
 {
+    m_bShowBackgroundMenu = false;
+    m_flNextBackgroundUnpause = 0.0;
+    GamepadUICancelMenuBackground();
+    m_pBasePanel->ReleaseBackgroundMusic();
 }
 
 void GamepadUI::OnLevelInitializePostEntity()
 {
+    m_bShowBackgroundMenu = m_pEngineClient->IsLevelMainMenuBackground();
     m_pBasePanel->OnMenuStateChanged();
     GetMainMenu()->OnMenuStateChanged();
 }
 
 void GamepadUI::OnLevelShutdown()
 {
+    m_bShowBackgroundMenu = false;
+    if ( !m_pEngineClient->IsLevelMainMenuBackground() )
+        GamepadUIQueueMenuBackground();
+    m_pBasePanel->ReleaseBackgroundMusic();
+
     if ( m_pAnimationController )
     {
         m_pAnimationController->UpdateAnimations( GetTime() );
         m_pAnimationController->RunAllAnimationsToCompletion();
     }
 
-    m_pBasePanel->OnMenuStateChanged();
     GetMainMenu()->OnMenuStateChanged();
 }
 
 void GamepadUI::VidInit()
 {
-    SCPUIClearTextFonts();
-    int w, h;
-    vgui::surface()->GetScreenSize( w, h );
-
-    Assert( w != 0 && h != 0 );
-
-    // Scale elements proportional to the aspect ratio's distance from 16:10
-    const float flDefaultInvAspect = 0.625f;
-    float flInvAspectRatio = ((float)h) / ((float)w);
-
-    if (flInvAspectRatio != flDefaultInvAspect)
-    {
-        m_flScreenRatio = 1.0f - (flInvAspectRatio - flDefaultInvAspect);
-    }
-    else
-    {
-        m_flScreenRatio = 1.0f;
-    }
-
-    m_pBasePanel->InvalidateLayout( false, true );
+    m_bVideoRefreshPending = true;
 }
 
 

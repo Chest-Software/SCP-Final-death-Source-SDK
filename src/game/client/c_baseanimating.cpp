@@ -1969,10 +1969,8 @@ void C_BaseAnimating::StandardBlendingRules( CStudioHdr *hdr, Vector pos[], Quat
 		SetSequence( 0 );
 	}
 
-	GetPoseParameters( hdr, poseparam );
-
-	// build root animation
-	float fCycle = GetCycle();
+	float fCycle;
+	GetRenderAnimationState( hdr, currentTime, fCycle, poseparam );
 
 #if 1 //_DEBUG
 	if (/* Q_stristr( hdr->pszName(), r_sequence_debug.GetString()) != NULL || */ r_sequence_debug.GetInt() == entindex())
@@ -2015,6 +2013,12 @@ void C_BaseAnimating::StandardBlendingRules( CStudioHdr *hdr, Vector pos[], Quat
 #endif
 #endif
 
+}
+
+void C_BaseAnimating::GetRenderAnimationState( CStudioHdr *hdr, float currentTime, float &cycle, float poseParameters[MAXSTUDIOPOSEPARAM] )
+{
+	cycle = GetCycle();
+	GetPoseParameters( hdr, poseParameters );
 }
 
 
@@ -3443,12 +3447,13 @@ int C_BaseAnimating::InternalDrawModel( int flags )
 	if ( !GetModel() )
 		return 0;
 
-	// This should never happen, but if the server class hierarchy has bmodel entities derived from CBaseAnimating or does a
-	//  SetModel with the wrong type of model, this could occur.
-	if ( modelinfo->GetModelType( GetModel() ) != mod_studio )
-	{
+	// A dynamically registered model can report mod_bad until loading finishes.
+	// Only brush models belong in the base renderer.
+	const int modelType = modelinfo->GetModelType( GetModel() );
+	if ( modelType == mod_brush )
 		return BaseClass::DrawModel( flags );
-	}
+	if ( modelType != mod_studio || IsDynamicModelLoading() )
+		return 0;
 
 	// Make sure hdr is valid for drawing
 	if ( !GetModelPtr() )
@@ -3491,9 +3496,16 @@ int C_BaseAnimating::InternalDrawModel( int flags )
 		AngleMatrix( pInfo->angles, pInfo->origin, pInfo->modelToWorld );
 	}
 
-	DrawModelState_t state;
+	DrawModelState_t state = {};
 	matrix3x4_t *pBoneToWorld = NULL;
 	bool bMarkAsDrawn = modelrender->DrawModelSetup( *pInfo, &state, NULL, &pBoneToWorld );
+	if ( bMarkAsDrawn && ( pInfo->flags & STUDIO_RENDER ) &&
+		( !state.m_pStudioHdr || !state.m_pStudioHWData || !state.m_pStudioHWData->m_pLODs ||
+		  state.m_pStudioHWData->m_NumLODs <= 0 ) )
+	{
+		// The model can still be waiting for its render data, or it has no mesh.
+		return 0;
+	}
 	
 	// Scale the base transform if we don't have a bone hierarchy
 	if ( IsModelScaled() )
@@ -5040,7 +5052,8 @@ void C_BaseAnimating::OnDataChanged( DataUpdateType_t updateType )
 			 AddEffects( EF_NODRAW );
 	}
 
-	if ( m_pRagdoll && m_nRenderFX != kRenderFxRagdoll )
+	if ( ( m_pRagdoll || ( IsPlayer() && m_builtRagdoll ) ) &&
+		 m_nRenderFX != kRenderFxRagdoll )
 	{
 		ClearRagdoll();
 	}

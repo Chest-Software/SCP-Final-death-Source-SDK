@@ -3,6 +3,7 @@
 
 void GamepadUILoadSavedLanguage();
 void GamepadUIOpenLanguageDialog();
+void GamepadUIMaybePromptForLanguage();
 const char* GamepadUIGetLanguageCode();
 
 #endif

@@ -50,6 +50,7 @@ protected:
 
 	// Used for monitors
 	CTextureReference		m_CameraTexture;
+	CTextureReference m_SCPDepth, m_SCPDepthDummy;
 
 	// Used for the HUD in stereo and head tracking mode
 	CTextureReference		m_UITexture;

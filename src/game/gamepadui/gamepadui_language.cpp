@@ -19,6 +19,7 @@ const char* const LANGUAGE_SETTINGS = "cfg/cold_ui_language.res";
 const char* const LANGUAGE_SCHEME = GAMEPADUI_RESOURCE_FOLDER "schemelanguage.res";
 char s_szLanguage[32] = "english";
 char s_szLanguageCode[4] = "EN";
+bool s_bLanguagePromptPending = false;
 
 struct LanguageEntry
 {
@@ -96,6 +97,7 @@ bool SelectLanguage( const char* name )
         Warning( "[GamepadUI] Could not save language selection.\n" );
         return false;
     }
+    s_bLanguagePromptPending = false;
     LoadLanguageStrings( name );
     GamepadUIMainMenu* menu = static_cast<GamepadUIMainMenu*>( GamepadUI::GetInstance().GetMainMenuPanel() );
     if ( menu )
@@ -229,10 +231,25 @@ void GamepadUILoadSavedLanguage()
     char language[32];
     GamepadUI::GetInstance().GetEngineClient()->GetUILanguage( language, sizeof( language ) );
     KeyValues* settings = new KeyValues( "ColdUILanguage" );
-    if ( settings->LoadFromFile( g_pFullFileSystem, LANGUAGE_SETTINGS, "DEFAULT_WRITE_PATH" ) )
-        V_strncpy( language, settings->GetString( "language", language ), sizeof( language ) );
+    const bool saved = settings->LoadFromFile( g_pFullFileSystem, LANGUAGE_SETTINGS, "DEFAULT_WRITE_PATH" );
+    const char *selection = settings->GetString( "language", "" );
+    s_bLanguagePromptPending = !saved || !IsSupportedLanguage( selection );
+    if ( !s_bLanguagePromptPending )
+        V_strncpy( language, selection, sizeof( language ) );
     settings->deleteThis();
     LoadLanguageStrings( IsSupportedLanguage( language ) ? language : "english" );
+}
+
+void GamepadUIMaybePromptForLanguage()
+{
+    GamepadUI &ui = GamepadUI::GetInstance();
+    if ( !s_bLanguagePromptPending || ui.IsInLevel() ||
+         !ui.GetEngineVGui()->IsGameUIVisible() || ui.GetEngineClient()->IsDrawingLoadingImage() ||
+         ui.GetEngineClient()->Con_IsVisible() ||
+         ( ui.GetEngineClient()->IsConnected() && !ui.IsInBackgroundLevel() ) )
+        return;
+    s_bLanguagePromptPending = false;
+    GamepadUIOpenLanguageDialog();
 }
 
 const char* GamepadUIGetLanguageCode()

@@ -1,0 +1,6 @@
+"VertexLitGeneric"
+{
+ "$basetexture" "models/scp/infected/class_d_blood"
+ "$halflambert" "1"
+ "$bumpmap" "models/class_d/body/class_d_uniform_n" "$nocull" "1"
+}

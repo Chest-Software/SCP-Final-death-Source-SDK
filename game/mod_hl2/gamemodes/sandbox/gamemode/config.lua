@@ -1,7 +1,7 @@
 return {
     name = "Sandbox", name_ru = "Песочница", coop = true,
     min_players = 2, max_players = 4, default_players = 4,
-    background = "materials/gamepadui/coop_background.tga", badge = "Sandbox", badge_ru = "Песочница",
+    background = "", badge = "Sandbox", badge_ru = "Песочница",
     logo = "gamepadui/scp_final_death",
     logo_uv_width = 0.52099609375,
     logo_uv_height = 0.935546875,

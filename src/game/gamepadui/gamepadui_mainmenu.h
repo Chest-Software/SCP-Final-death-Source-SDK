@@ -41,7 +41,6 @@ public:
     void LayoutMainMenu();
     void PaintLogo();
     void PaintCoopBadge( int x, int y, int maxWidth );
-    void PaintCoopBackground();
     void RefreshModePresentation();
     void OnMenuStateChanged();
 
@@ -60,7 +59,6 @@ private:
 
     GamepadUIString m_LogoText[ 2 ];
     GamepadUIImage  m_LogoImage;
-    GamepadUIImage  m_CoopBackground;
     int m_ModePresentationRevision = -1;
     char m_PresentationMode[64] = "";
     char m_ModeContentPath[MAX_PATH] = "";

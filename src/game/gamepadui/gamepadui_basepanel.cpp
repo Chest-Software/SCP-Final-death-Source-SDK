@@ -1,34 +1,22 @@
 #include "gamepadui_basepanel.h"
 #include "gamepadui_mainmenu.h"
 
-#ifdef _WIN32
-#ifdef INVALID_HANDLE_VALUE
-#undef INVALID_HANDLE_VALUE
-#endif
-#include <windows.h>
-#else
-#include <sys/time.h>
-#endif
-
 #include "icommandline.h"
-#include "filesystem.h"
 #include "gamepadui_interface.h"
+#include "gamepadui_language.h"
+#include "gamepadui_mode.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
-
-ConVar gamepadui_background_music_duck( "gamepadui_background_music_duck", "0.35", FCVAR_ARCHIVE );
 
 GamepadUIBasePanel::GamepadUIBasePanel( vgui::VPANEL parent ) : BaseClass( NULL, "GamepadUIBasePanel" )
 {
     SetParent( parent );
     MakePopup( false );
 
-    m_nBackgroundMusicGUID = 0;
     m_bBackgroundMusicEnabled = !CommandLine()->FindParm( "-nostartupsound" );
 
     m_pMainMenu = new GamepadUIMainMenu( this );
-    OnMenuStateChanged();
 }
 
 void GamepadUIBasePanel::ApplySchemeSettings( vgui::IScheme* pScheme )
@@ -52,6 +40,17 @@ void GamepadUIBasePanel::ApplySchemeSettings( vgui::IScheme* pScheme )
     m_pMainMenu->InvalidateLayout( false, true );
 }
 
+void GamepadUIBasePanel::OnThink()
+{
+    BaseClass::OnThink();
+    GamepadUI &ui = GamepadUI::GetInstance();
+    GamepadUISessionUpdate();
+    ui.UpdateMenuInput();
+    ui.RefreshVideoLayout();
+    GamepadUIMaybePromptForLanguage();
+    UpdateBackgroundMusic();
+}
+
 GamepadUIMainMenu* GamepadUIBasePanel::GetMainMenuPanel() const
 {
     return m_pMainMenu;
@@ -60,110 +59,43 @@ GamepadUIMainMenu* GamepadUIBasePanel::GetMainMenuPanel() const
 
 void GamepadUIBasePanel::OnMenuStateChanged()
 {
-    if ( m_bBackgroundMusicEnabled && GamepadUI::GetInstance().IsGamepadUIVisible() )
+    m_flNextMusicCheck = 0.0;
+    UpdateBackgroundMusic();
+}
+
+void GamepadUIBasePanel::UpdateBackgroundMusic()
+{
+    GamepadUI &ui = GamepadUI::GetInstance();
+    if ( !m_bBackgroundMusicEnabled || !ui.IsInBackgroundLevel() ||
+        !ui.GetEngineClient()->IsInGame() || ui.GetEngineClient()->IsDrawingLoadingImage() )
+        return;
+
+    ConVarRef musicVolume( "snd_musicvolume" );
+    const float volume = musicVolume.IsValid() ? clamp( musicVolume.GetFloat(), 0.0f, 1.0f ) : 1.0f;
+    if ( volume <= 0.0f )
     {
-        if ( !IsBackgroundMusicPlaying() )
-            ActivateBackgroundEffects();
-    }
-    else
         ReleaseBackgroundMusic();
-}
+        return;
+    }
 
-void GamepadUIBasePanel::ActivateBackgroundEffects()
-{
-    StartBackgroundMusic( 1.0f );
-}
-
-bool GamepadUIBasePanel::IsBackgroundMusicPlaying()
-{
-    if ( !m_nBackgroundMusicGUID )
-        return false;
-
-    return GamepadUI::GetInstance().GetEngineSound()->IsSoundStillPlaying( m_nBackgroundMusicGUID );
-}
-
-bool GamepadUIBasePanel::StartBackgroundMusic( float flVolume )
-{
-    if ( IsBackgroundMusicPlaying() )
-        return true;
-
-    /* mostly from GameUI */
-    char path[ 512 ];
-    Q_snprintf( path, sizeof( path ), "sound/ui/gamestartup*.mp3" );
-    Q_FixSlashes( path );
-    CUtlVector<char*> fileNames;
-    FileFindHandle_t fh;
-
-    char const *fn = g_pFullFileSystem->FindFirstEx( path, "MOD", &fh );
-    if ( fn )
+    IEngineSound *sound = ui.GetEngineSound();
+    if ( m_nBackgroundMusicGUID && sound->IsSoundStillPlaying( m_nBackgroundMusicGUID ) )
     {
-        do
+        if ( volume != m_flBackgroundMusicVolume )
         {
-            char ext[ 10 ];
-            Q_ExtractFileExtension( fn, ext, sizeof( ext ) );
-
-            if ( !Q_stricmp( ext, "mp3" ) )
-            {
-                char temp[ 512 ];
-                {
-                    Q_snprintf( temp, sizeof( temp ), "ui/%s", fn );
-                }
-
-                char *found = new char[ strlen( temp ) + 1 ];
-                Q_strncpy( found, temp, strlen( temp ) + 1 );
-
-                Q_FixSlashes( found );
-                fileNames.AddToTail( found );
-            }
-
-            fn = g_pFullFileSystem->FindNext( fh );
-
-        } while ( fn );
-
-        g_pFullFileSystem->FindClose( fh );
+            sound->SetVolumeByGuid( m_nBackgroundMusicGUID, volume );
+            m_flBackgroundMusicVolume = volume;
+        }
+        return;
     }
+    const double now = Plat_FloatTime();
+    if ( now < m_flNextMusicCheck )
+        return;
+    m_flNextMusicCheck = now + 1.0;
 
-    if ( !fileNames.Count() )
-        return false;
-
-#ifdef WIN32
-    SYSTEMTIME SystemTime;
-    GetSystemTime( &SystemTime );
-    int index = SystemTime.wMilliseconds % fileNames.Count();
-#else
-    struct timeval tm;
-    gettimeofday( &tm, NULL );
-    int index = tm.tv_usec/1000 % fileNames.Count();
-#endif
-
-    const char* pSoundFile = NULL;
-
-    if ( fileNames.IsValidIndex(index) && fileNames[index] )
-        pSoundFile = fileNames[ index ];
-
-    if ( !pSoundFile )
-        return false;
-    
-    // check and see if we have a background map loaded.
-    // if not, this code path won't properly play the music.
-    const bool bInGame = GamepadUI::GetInstance().GetEngineClient()->IsLevelMainMenuBackground();
-    if ( bInGame )
-    {
-        // mixes too loud against soft ui sounds
-        GamepadUI::GetInstance().GetEngineSound()->EmitAmbientSound( pSoundFile, gamepadui_background_music_duck.GetFloat() * flVolume );
-        m_nBackgroundMusicGUID = GamepadUI::GetInstance().GetEngineSound()->GetGuidForLastSoundEmitted();
-    }
-    else
-    {
-        // old way, failsafe in case we don't have a background level.
-        char found[ 512 ];
-        Q_snprintf( found, sizeof( found ), "play *#%s\n", pSoundFile );
-        GamepadUI::GetInstance().GetEngineClient()->ClientCmd_Unrestricted( found );
-    }
-
-    fileNames.PurgeAndDeleteElements();
-
-    return m_nBackgroundMusicGUID != 0;
+    sound->EmitAmbientSound( "*#ui/333.mp3", volume );
+    m_nBackgroundMusicGUID = sound->GetGuidForLastSoundEmitted();
+    m_flBackgroundMusicVolume = volume;
 }
 
 void GamepadUIBasePanel::ReleaseBackgroundMusic()
@@ -175,4 +107,5 @@ void GamepadUIBasePanel::ReleaseBackgroundMusic()
     // we must release the 2-5MB held by this resource
     GamepadUI::GetInstance().GetEngineSound()->StopSoundByGuid( m_nBackgroundMusicGUID );
     m_nBackgroundMusicGUID = 0;
+    m_flNextMusicCheck = 0.0;
 }

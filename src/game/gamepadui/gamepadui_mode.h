@@ -9,6 +9,9 @@ int GamepadUIModeRevision();
 bool GamepadUIIsCoopMode();
 void GamepadUISetCoopMode( bool coop );
 void GamepadUIStartSession( const char *commands );
+void GamepadUIReturnToMainMenu();
+void GamepadUIQueueMenuBackground();
+void GamepadUICancelMenuBackground();
 void GamepadUISessionUpdate();
 void GamepadUIModesShutdown();
 #endif

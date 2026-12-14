@@ -2247,7 +2247,19 @@ void CDynamicProp::PropSetAnim( const char *szAnim )
 //------------------------------------------------------------------------------
 void CDynamicProp::InputSetAnimation( inputdata_t &inputdata )
 {
-	PropSetAnim( inputdata.value.String() );
+	const char *animation = inputdata.value.String();
+	PropSetAnim( animation );
+#ifdef LUA_SDK
+	static ConVarRef gameMode( "gamemode" );
+	if ( gpGlobals->eLoadType != MapLoad_Background && gameMode.IsValid() &&
+		!V_stricmp( gameMode.GetString(), "breach" ) && V_stristr( GetEntityName().ToCStr(), "door" ) )
+	{
+		if ( !V_stricmp( animation, "button_open" ) || !V_stricmp( animation, "keycard_open" ) )
+			EmitSound( "scp/sfx/door/dooropen1.wav" );
+		else if ( !V_stricmp( animation, "button_close" ) || !V_stricmp( animation, "keycard_close" ) )
+			EmitSound( "scp/sfx/door/doorclose1.wav" );
+	}
+#endif
 }
 
 //------------------------------------------------------------------------------

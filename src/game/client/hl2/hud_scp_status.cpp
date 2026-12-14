@@ -7,6 +7,7 @@
 #include "c_basehlplayer.h"
 #include "iclientmode.h"
 #include "iclientvehicle.h"
+#include "ienginevgui.h"
 #include "ammodef.h"
 #include <vgui/ISurface.h>
 #include <vgui/IScheme.h>
@@ -130,6 +131,7 @@ void CHudSCPStatus::ApplySchemeSettings( vgui::IScheme *scheme )
 bool CHudSCPStatus::ShouldDraw()
 {
     return cl_scp_statushud.GetBool() && C_BasePlayer::GetLocalPlayer() &&
+        !engine->IsLevelMainMenuBackground() && !enginevgui->IsGameUIVisible() &&
         !engine->IsDrawingLoadingImage() && CHudElement::ShouldDraw();
 }
 

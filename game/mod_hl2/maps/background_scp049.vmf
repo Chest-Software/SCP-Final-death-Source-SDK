@@ -1,0 +1,2946 @@
+versioninfo
+{
+	"editorversion" "400"
+	"editorbuild" "10427"
+	"mapversion" "2"
+	"formatversion" "100"
+	"prefab" "0"
+}
+visgroups
+{
+}
+viewsettings
+{
+	"bSnapToGrid" "1"
+	"bShowGrid" "1"
+	"bShowLogicalGrid" "0"
+	"nGridSpacing" "8"
+	"bShow3DGrid" "0"
+}
+world
+{
+	"id" "1"
+	"mapversion" "2"
+	"classname" "worldspawn"
+	"maxpropscreenwidth" "-1"
+	"skyname" "sky_day01_01"
+	"detailvbsp" "detail.vbsp"
+	"detailmaterial" "detail/detailsprites"
+	solid
+	{
+		"id" "2"
+		side
+		{
+			"id" "3"
+			"plane" "(-48 224 0) (720 224 0) (720 -224 0)"
+			"material" "SCP/MAP/TILEFLOOR"
+			"uaxis" "[1 0 0 0] 0.06"
+			"vaxis" "[0 -1 0 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "4"
+			"plane" "(-48 -224 -32) (720 -224 -32) (720 224 -32)"
+			"material" "TOOLS/TOOLSNODRAW"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "5"
+			"plane" "(-48 -224 0) (-48 -224 -32) (-48 224 -32)"
+			"material" "TOOLS/TOOLSNODRAW"
+			"uaxis" "[0 1 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "6"
+			"plane" "(720 224 0) (720 224 -32) (720 -224 -32)"
+			"material" "TOOLS/TOOLSNODRAW"
+			"uaxis" "[0 1 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "7"
+			"plane" "(720 -224 0) (720 -224 -32) (-48 -224 -32)"
+			"material" "TOOLS/TOOLSNODRAW"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "8"
+			"plane" "(-48 224 0) (-48 224 -32) (720 224 -32)"
+			"material" "TOOLS/TOOLSNODRAW"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		editor
+		{
+			"color" "0 117 230"
+			"visgroupshown" "1"
+			"visgroupautoshown" "1"
+		}
+	}
+	solid
+	{
+		"id" "9"
+		side
+		{
+			"id" "10"
+			"plane" "(-48 224 186) (720 224 186) (720 -224 186)"
+			"material" "TOOLS/TOOLSNODRAW"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "11"
+			"plane" "(-48 -224 154) (720 -224 154) (720 224 154)"
+			"material" "SCP/MAP/CEILING"
+			"uaxis" "[1 0 0 0] 0.06"
+			"vaxis" "[0 -1 0 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "12"
+			"plane" "(-48 -224 186) (-48 -224 154) (-48 224 154)"
+			"material" "TOOLS/TOOLSNODRAW"
+			"uaxis" "[0 1 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "13"
+			"plane" "(720 224 186) (720 224 154) (720 -224 154)"
+			"material" "TOOLS/TOOLSNODRAW"
+			"uaxis" "[0 1 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "14"
+			"plane" "(720 -224 186) (720 -224 154) (-48 -224 154)"
+			"material" "TOOLS/TOOLSNODRAW"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "15"
+			"plane" "(-48 224 186) (-48 224 154) (720 224 154)"
+			"material" "TOOLS/TOOLSNODRAW"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		editor
+		{
+			"color" "0 115 216"
+			"visgroupshown" "1"
+			"visgroupautoshown" "1"
+		}
+	}
+	solid
+	{
+		"id" "16"
+		side
+		{
+			"id" "17"
+			"plane" "(-48 -192 154) (720 -192 154) (720 -224 154)"
+			"material" "SCP/MAP/CONCRETEWALL"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "18"
+			"plane" "(-48 -224 0) (720 -224 0) (720 -192 0)"
+			"material" "SCP/MAP/CONCRETEWALL"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "19"
+			"plane" "(-48 -224 154) (-48 -224 0) (-48 -192 0)"
+			"material" "SCP/MAP/CONCRETEWALL"
+			"uaxis" "[0 1 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "20"
+			"plane" "(720 -192 154) (720 -192 0) (720 -224 0)"
+			"material" "SCP/MAP/CONCRETEWALL"
+			"uaxis" "[0 1 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "21"
+			"plane" "(720 -224 154) (720 -224 0) (-48 -224 0)"
+			"material" "SCP/MAP/CONCRETEWALL"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "22"
+			"plane" "(-48 -192 154) (-48 -192 0) (720 -192 0)"
+			"material" "SCP/MAP/CONCRETEWALL"
+			"uaxis" "[1 0 0 0] 0.06"
+			"vaxis" "[0 0 -1 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		editor
+		{
+			"color" "0 121 166"
+			"visgroupshown" "1"
+			"visgroupautoshown" "1"
+		}
+	}
+	solid
+	{
+		"id" "23"
+		side
+		{
+			"id" "24"
+			"plane" "(-48 224 154) (720 224 154) (720 192 154)"
+			"material" "SCP/MAP/CONCRETEWALL"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "25"
+			"plane" "(-48 192 0) (720 192 0) (720 224 0)"
+			"material" "SCP/MAP/CONCRETEWALL"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "26"
+			"plane" "(-48 192 154) (-48 192 0) (-48 224 0)"
+			"material" "SCP/MAP/CONCRETEWALL"
+			"uaxis" "[0 1 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "27"
+			"plane" "(720 224 154) (720 224 0) (720 192 0)"
+			"material" "SCP/MAP/CONCRETEWALL"
+			"uaxis" "[0 1 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "28"
+			"plane" "(720 192 154) (720 192 0) (-48 192 0)"
+			"material" "SCP/MAP/CONCRETEWALL"
+			"uaxis" "[1 0 0 0] 0.06"
+			"vaxis" "[0 0 -1 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "29"
+			"plane" "(-48 224 154) (-48 224 0) (720 224 0)"
+			"material" "SCP/MAP/CONCRETEWALL"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		editor
+		{
+			"color" "0 199 160"
+			"visgroupshown" "1"
+			"visgroupautoshown" "1"
+		}
+	}
+	solid
+	{
+		"id" "30"
+		side
+		{
+			"id" "31"
+			"plane" "(-48 192 154) (-16 192 154) (-16 -192 154)"
+			"material" "SCP/MAP/CONCRETEWALL"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "32"
+			"plane" "(-48 -192 0) (-16 -192 0) (-16 192 0)"
+			"material" "SCP/MAP/CONCRETEWALL"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "33"
+			"plane" "(-48 -192 154) (-48 -192 0) (-48 192 0)"
+			"material" "SCP/MAP/CONCRETEWALL"
+			"uaxis" "[0 1 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "34"
+			"plane" "(-16 192 154) (-16 192 0) (-16 -192 0)"
+			"material" "SCP/MAP/CONCRETEWALL"
+			"uaxis" "[0 1 0 0] 0.06"
+			"vaxis" "[0 0 -1 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "35"
+			"plane" "(-16 -192 154) (-16 -192 0) (-48 -192 0)"
+			"material" "SCP/MAP/CONCRETEWALL"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "36"
+			"plane" "(-48 192 154) (-48 192 0) (-16 192 0)"
+			"material" "SCP/MAP/CONCRETEWALL"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		editor
+		{
+			"color" "0 249 250"
+			"visgroupshown" "1"
+			"visgroupautoshown" "1"
+		}
+	}
+	solid
+	{
+		"id" "37"
+		side
+		{
+			"id" "38"
+			"plane" "(688 192 154) (720 192 154) (720 -192 154)"
+			"material" "SCP/MAP/CONCRETEWALL"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "39"
+			"plane" "(688 -192 0) (720 -192 0) (720 192 0)"
+			"material" "SCP/MAP/CONCRETEWALL"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "40"
+			"plane" "(688 -192 154) (688 -192 0) (688 192 0)"
+			"material" "SCP/MAP/CONCRETEWALL"
+			"uaxis" "[0 1 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "41"
+			"plane" "(720 192 154) (720 192 0) (720 -192 0)"
+			"material" "SCP/MAP/CONCRETEWALL"
+			"uaxis" "[0 1 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "42"
+			"plane" "(720 -192 154) (720 -192 0) (688 -192 0)"
+			"material" "SCP/MAP/CONCRETEWALL"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "43"
+			"plane" "(688 192 154) (688 192 0) (720 192 0)"
+			"material" "SCP/MAP/CONCRETEWALL"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		editor
+		{
+			"color" "0 107 200"
+			"visgroupshown" "1"
+			"visgroupautoshown" "1"
+		}
+	}
+	solid
+	{
+		"id" "44"
+		side
+		{
+			"id" "45"
+			"plane" "(-16 -186 26) (688 -186 26) (688 -192 26)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[1 0 0 0] 0.06"
+			"vaxis" "[0 -1 0 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "46"
+			"plane" "(-16 -192 0) (688 -192 0) (688 -186 0)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "47"
+			"plane" "(-16 -192 26) (-16 -192 0) (-16 -186 0)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[0 1 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "48"
+			"plane" "(688 -186 26) (688 -186 0) (688 -192 0)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[0 1 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "49"
+			"plane" "(688 -192 26) (688 -192 0) (-16 -192 0)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "50"
+			"plane" "(-16 -186 26) (-16 -186 0) (688 -186 0)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[1 0 0 0] 0.06"
+			"vaxis" "[0 0 -1 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		editor
+		{
+			"color" "0 177 106"
+			"visgroupshown" "1"
+			"visgroupautoshown" "1"
+		}
+	}
+	solid
+	{
+		"id" "51"
+		side
+		{
+			"id" "52"
+			"plane" "(-16 192 26) (688 192 26) (688 186 26)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[1 0 0 0] 0.06"
+			"vaxis" "[0 -1 0 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "53"
+			"plane" "(-16 186 0) (688 186 0) (688 192 0)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "54"
+			"plane" "(-16 186 26) (-16 186 0) (-16 192 0)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[0 1 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "55"
+			"plane" "(688 192 26) (688 192 0) (688 186 0)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[0 1 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "56"
+			"plane" "(688 186 26) (688 186 0) (-16 186 0)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[1 0 0 0] 0.06"
+			"vaxis" "[0 0 -1 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "57"
+			"plane" "(-16 192 26) (-16 192 0) (688 192 0)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		editor
+		{
+			"color" "0 183 124"
+			"visgroupshown" "1"
+			"visgroupautoshown" "1"
+		}
+	}
+	solid
+	{
+		"id" "58"
+		side
+		{
+			"id" "59"
+			"plane" "(32 124 154) (180 124 154) (180 100 154)"
+			"material" "SCP/MAP/CONCRETEWALL"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "60"
+			"plane" "(32 100 0) (180 100 0) (180 124 0)"
+			"material" "SCP/MAP/CONCRETEWALL"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "61"
+			"plane" "(32 100 154) (32 100 0) (32 124 0)"
+			"material" "SCP/MAP/CONCRETEWALL"
+			"uaxis" "[0 1 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "62"
+			"plane" "(180 124 154) (180 124 0) (180 100 0)"
+			"material" "SCP/MAP/CONCRETEWALL"
+			"uaxis" "[0 1 0 0] 0.06"
+			"vaxis" "[0 0 -1 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "63"
+			"plane" "(180 100 154) (180 100 0) (32 100 0)"
+			"material" "SCP/MAP/CONCRETEWALL"
+			"uaxis" "[1 0 0 0] 0.06"
+			"vaxis" "[0 0 -1 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "64"
+			"plane" "(32 124 154) (32 124 0) (180 124 0)"
+			"material" "SCP/MAP/CONCRETEWALL"
+			"uaxis" "[1 0 0 0] 0.06"
+			"vaxis" "[0 0 -1 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		editor
+		{
+			"color" "0 113 210"
+			"visgroupshown" "1"
+			"visgroupautoshown" "1"
+		}
+	}
+	solid
+	{
+		"id" "65"
+		side
+		{
+			"id" "66"
+			"plane" "(192 -118 154) (212 -118 154) (212 -192 154)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "67"
+			"plane" "(192 -192 0) (212 -192 0) (212 -118 0)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "68"
+			"plane" "(192 -192 154) (192 -192 0) (192 -118 0)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[0 1 0 0] 0.06"
+			"vaxis" "[0 0 -1 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "69"
+			"plane" "(212 -118 154) (212 -118 0) (212 -192 0)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[0 1 0 0] 0.06"
+			"vaxis" "[0 0 -1 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "70"
+			"plane" "(212 -192 154) (212 -192 0) (192 -192 0)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "71"
+			"plane" "(192 -118 154) (192 -118 0) (212 -118 0)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[1 0 0 0] 0.06"
+			"vaxis" "[0 0 -1 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		editor
+		{
+			"color" "0 163 148"
+			"visgroupshown" "1"
+			"visgroupautoshown" "1"
+		}
+	}
+	solid
+	{
+		"id" "72"
+		side
+		{
+			"id" "73"
+			"plane" "(192 192 154) (212 192 154) (212 118 154)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "74"
+			"plane" "(192 118 0) (212 118 0) (212 192 0)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "75"
+			"plane" "(192 118 154) (192 118 0) (192 192 0)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[0 1 0 0] 0.06"
+			"vaxis" "[0 0 -1 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "76"
+			"plane" "(212 192 154) (212 192 0) (212 118 0)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[0 1 0 0] 0.06"
+			"vaxis" "[0 0 -1 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "77"
+			"plane" "(212 118 154) (212 118 0) (192 118 0)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[1 0 0 0] 0.06"
+			"vaxis" "[0 0 -1 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "78"
+			"plane" "(192 192 154) (192 192 0) (212 192 0)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		editor
+		{
+			"color" "0 209 198"
+			"visgroupshown" "1"
+			"visgroupautoshown" "1"
+		}
+	}
+	solid
+	{
+		"id" "79"
+		side
+		{
+			"id" "80"
+			"plane" "(192 118 154) (212 118 154) (212 -118 154)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "81"
+			"plane" "(192 -118 126) (212 -118 126) (212 118 126)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[1 0 0 0] 0.06"
+			"vaxis" "[0 -1 0 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "82"
+			"plane" "(192 -118 154) (192 -118 126) (192 118 126)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[0 1 0 0] 0.06"
+			"vaxis" "[0 0 -1 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "83"
+			"plane" "(212 118 154) (212 118 126) (212 -118 126)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[0 1 0 0] 0.06"
+			"vaxis" "[0 0 -1 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "84"
+			"plane" "(212 -118 154) (212 -118 126) (192 -118 126)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "85"
+			"plane" "(192 118 154) (192 118 126) (212 118 126)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		editor
+		{
+			"color" "0 139 188"
+			"visgroupshown" "1"
+			"visgroupautoshown" "1"
+		}
+	}
+	solid
+	{
+		"id" "86"
+		side
+		{
+			"id" "87"
+			"plane" "(472 -100 154) (496 -100 154) (496 -192 154)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "88"
+			"plane" "(472 -192 0) (496 -192 0) (496 -100 0)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "89"
+			"plane" "(472 -192 154) (472 -192 0) (472 -100 0)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[0 1 0 0] 0.06"
+			"vaxis" "[0 0 -1 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "90"
+			"plane" "(496 -100 154) (496 -100 0) (496 -192 0)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[0 1 0 0] 0.06"
+			"vaxis" "[0 0 -1 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "91"
+			"plane" "(496 -192 154) (496 -192 0) (472 -192 0)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "92"
+			"plane" "(472 -100 154) (472 -100 0) (496 -100 0)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[1 0 0 0] 0.06"
+			"vaxis" "[0 0 -1 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		editor
+		{
+			"color" "0 185 174"
+			"visgroupshown" "1"
+			"visgroupautoshown" "1"
+		}
+	}
+	solid
+	{
+		"id" "93"
+		side
+		{
+			"id" "94"
+			"plane" "(472 192 154) (496 192 154) (496 100 154)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "95"
+			"plane" "(472 100 0) (496 100 0) (496 192 0)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "96"
+			"plane" "(472 100 154) (472 100 0) (472 192 0)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[0 1 0 0] 0.06"
+			"vaxis" "[0 0 -1 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "97"
+			"plane" "(496 192 154) (496 192 0) (496 100 0)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[0 1 0 0] 0.06"
+			"vaxis" "[0 0 -1 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "98"
+			"plane" "(496 100 154) (496 100 0) (472 100 0)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[1 0 0 0] 0.06"
+			"vaxis" "[0 0 -1 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "99"
+			"plane" "(472 192 154) (472 192 0) (496 192 0)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		editor
+		{
+			"color" "0 191 188"
+			"visgroupshown" "1"
+			"visgroupautoshown" "1"
+		}
+	}
+	solid
+	{
+		"id" "100"
+		side
+		{
+			"id" "101"
+			"plane" "(472 100 154) (496 100 154) (496 -100 154)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "102"
+			"plane" "(472 -100 117) (496 -100 117) (496 100 117)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[1 0 0 0] 0.06"
+			"vaxis" "[0 -1 0 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "103"
+			"plane" "(472 -100 154) (472 -100 117) (472 100 117)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[0 1 0 0] 0.06"
+			"vaxis" "[0 0 -1 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "104"
+			"plane" "(496 100 154) (496 100 117) (496 -100 117)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[0 1 0 0] 0.06"
+			"vaxis" "[0 0 -1 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "105"
+			"plane" "(496 -100 154) (496 -100 117) (472 -100 117)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "106"
+			"plane" "(472 100 154) (472 100 117) (496 100 117)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		editor
+		{
+			"color" "0 189 102"
+			"visgroupshown" "1"
+			"visgroupautoshown" "1"
+		}
+	}
+	solid
+	{
+		"id" "107"
+		side
+		{
+			"id" "108"
+			"plane" "(646 -60 154) (688 -60 154) (688 -192 154)"
+			"material" "SCP/MAP/CONCRETEWALL"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "109"
+			"plane" "(646 -192 0) (688 -192 0) (688 -60 0)"
+			"material" "SCP/MAP/CONCRETEWALL"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "110"
+			"plane" "(646 -192 154) (646 -192 0) (646 -60 0)"
+			"material" "SCP/MAP/CONCRETEWALL"
+			"uaxis" "[0 1 0 0] 0.06"
+			"vaxis" "[0 0 -1 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "111"
+			"plane" "(688 -60 154) (688 -60 0) (688 -192 0)"
+			"material" "SCP/MAP/CONCRETEWALL"
+			"uaxis" "[0 1 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "112"
+			"plane" "(688 -192 154) (688 -192 0) (646 -192 0)"
+			"material" "SCP/MAP/CONCRETEWALL"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "113"
+			"plane" "(646 -60 154) (646 -60 0) (688 -60 0)"
+			"material" "SCP/MAP/CONCRETEWALL"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		editor
+		{
+			"color" "0 175 148"
+			"visgroupshown" "1"
+			"visgroupautoshown" "1"
+		}
+	}
+	solid
+	{
+		"id" "114"
+		side
+		{
+			"id" "115"
+			"plane" "(646 192 154) (688 192 154) (688 60 154)"
+			"material" "SCP/MAP/CONCRETEWALL"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "116"
+			"plane" "(646 60 0) (688 60 0) (688 192 0)"
+			"material" "SCP/MAP/CONCRETEWALL"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "117"
+			"plane" "(646 60 154) (646 60 0) (646 192 0)"
+			"material" "SCP/MAP/CONCRETEWALL"
+			"uaxis" "[0 1 0 0] 0.06"
+			"vaxis" "[0 0 -1 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "118"
+			"plane" "(688 192 154) (688 192 0) (688 60 0)"
+			"material" "SCP/MAP/CONCRETEWALL"
+			"uaxis" "[0 1 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "119"
+			"plane" "(688 60 154) (688 60 0) (646 60 0)"
+			"material" "SCP/MAP/CONCRETEWALL"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "120"
+			"plane" "(646 192 154) (646 192 0) (688 192 0)"
+			"material" "SCP/MAP/CONCRETEWALL"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		editor
+		{
+			"color" "0 105 230"
+			"visgroupshown" "1"
+			"visgroupautoshown" "1"
+		}
+	}
+	solid
+	{
+		"id" "121"
+		side
+		{
+			"id" "122"
+			"plane" "(639 60 154) (688 60 154) (688 -60 154)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "123"
+			"plane" "(639 -60 101) (688 -60 101) (688 60 101)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[1 0 0 0] 0.06"
+			"vaxis" "[0 -1 0 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "124"
+			"plane" "(639 -60 154) (639 -60 101) (639 60 101)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[0 1 0 0] 0.06"
+			"vaxis" "[0 0 -1 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "125"
+			"plane" "(688 60 154) (688 60 101) (688 -60 101)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[0 1 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "126"
+			"plane" "(688 -60 154) (688 -60 101) (639 -60 101)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[1 0 0 0] 0.06"
+			"vaxis" "[0 0 -1 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "127"
+			"plane" "(639 60 154) (639 60 101) (688 60 101)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[1 0 0 0] 0.06"
+			"vaxis" "[0 0 -1 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		editor
+		{
+			"color" "0 243 164"
+			"visgroupshown" "1"
+			"visgroupautoshown" "1"
+		}
+	}
+	solid
+	{
+		"id" "128"
+		side
+		{
+			"id" "129"
+			"plane" "(634 -57 101) (647 -57 101) (647 -63 101)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "130"
+			"plane" "(634 -63 0) (647 -63 0) (647 -57 0)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "131"
+			"plane" "(634 -63 101) (634 -63 0) (634 -57 0)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[0 1 0 0] 0.06"
+			"vaxis" "[0 0 -1 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "132"
+			"plane" "(647 -57 101) (647 -57 0) (647 -63 0)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[0 1 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "133"
+			"plane" "(647 -63 101) (647 -63 0) (634 -63 0)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[1 0 0 0] 0.06"
+			"vaxis" "[0 0 -1 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "134"
+			"plane" "(634 -57 101) (634 -57 0) (647 -57 0)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[1 0 0 0] 0.06"
+			"vaxis" "[0 0 -1 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		editor
+		{
+			"color" "0 221 114"
+			"visgroupshown" "1"
+			"visgroupautoshown" "1"
+		}
+	}
+	solid
+	{
+		"id" "135"
+		side
+		{
+			"id" "136"
+			"plane" "(634 63 101) (647 63 101) (647 57 101)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "137"
+			"plane" "(634 57 0) (647 57 0) (647 63 0)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "138"
+			"plane" "(634 57 101) (634 57 0) (634 63 0)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[0 1 0 0] 0.06"
+			"vaxis" "[0 0 -1 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "139"
+			"plane" "(647 63 101) (647 63 0) (647 57 0)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[0 1 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "140"
+			"plane" "(647 57 101) (647 57 0) (634 57 0)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[1 0 0 0] 0.06"
+			"vaxis" "[0 0 -1 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "141"
+			"plane" "(634 63 101) (634 63 0) (647 63 0)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[1 0 0 0] 0.06"
+			"vaxis" "[0 0 -1 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		editor
+		{
+			"color" "0 115 164"
+			"visgroupshown" "1"
+			"visgroupautoshown" "1"
+		}
+	}
+	solid
+	{
+		"id" "142"
+		side
+		{
+			"id" "143"
+			"plane" "(646 56 101) (654 56 101) (654 -56 101)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "144"
+			"plane" "(646 -56 0) (654 -56 0) (654 56 0)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "145"
+			"plane" "(646 -56 101) (646 -56 0) (646 56 0)"
+			"material" "SCP/MAP/CONCRETEWALL"
+			"uaxis" "[0 1 0 0] 0.06"
+			"vaxis" "[0 0 -1 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "146"
+			"plane" "(654 56 101) (654 56 0) (654 -56 0)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[0 1 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "147"
+			"plane" "(654 -56 101) (654 -56 0) (646 -56 0)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "148"
+			"plane" "(646 56 101) (646 56 0) (654 56 0)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		editor
+		{
+			"color" "0 129 146"
+			"visgroupshown" "1"
+			"visgroupautoshown" "1"
+		}
+	}
+	solid
+	{
+		"id" "149"
+		side
+		{
+			"id" "150"
+			"plane" "(639 3 101) (646 3 101) (646 -3 101)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "151"
+			"plane" "(639 -3 0) (646 -3 0) (646 3 0)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "152"
+			"plane" "(639 -3 101) (639 -3 0) (639 3 0)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[0 1 0 0] 0.06"
+			"vaxis" "[0 0 -1 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "153"
+			"plane" "(646 3 101) (646 3 0) (646 -3 0)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[0 1 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "154"
+			"plane" "(646 -3 101) (646 -3 0) (639 -3 0)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[1 0 0 0] 0.06"
+			"vaxis" "[0 0 -1 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "155"
+			"plane" "(639 3 101) (639 3 0) (646 3 0)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[1 0 0 0] 0.06"
+			"vaxis" "[0 0 -1 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		editor
+		{
+			"color" "0 143 148"
+			"visgroupshown" "1"
+			"visgroupautoshown" "1"
+		}
+	}
+	solid
+	{
+		"id" "156"
+		side
+		{
+			"id" "157"
+			"plane" "(214 144 145) (648 144 145) (648 116 145)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[1 0 0 0] 0.06"
+			"vaxis" "[0 -1 0 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "158"
+			"plane" "(214 116 135) (648 116 135) (648 144 135)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[1 0 0 0] 0.06"
+			"vaxis" "[0 -1 0 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "159"
+			"plane" "(214 116 145) (214 116 135) (214 144 135)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[0 1 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "160"
+			"plane" "(648 144 145) (648 144 135) (648 116 135)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[0 1 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "161"
+			"plane" "(648 116 145) (648 116 135) (214 116 135)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[1 0 0 0] 0.06"
+			"vaxis" "[0 0 -1 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "162"
+			"plane" "(214 144 145) (214 144 135) (648 144 135)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[1 0 0 0] 0.06"
+			"vaxis" "[0 0 -1 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		editor
+		{
+			"color" "0 221 134"
+			"visgroupshown" "1"
+			"visgroupautoshown" "1"
+		}
+	}
+	solid
+	{
+		"id" "163"
+		side
+		{
+			"id" "164"
+			"plane" "(214 -126 148) (646 -126 148) (646 -150 148)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[1 0 0 0] 0.06"
+			"vaxis" "[0 -1 0 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "165"
+			"plane" "(214 -150 136) (646 -150 136) (646 -126 136)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[1 0 0 0] 0.06"
+			"vaxis" "[0 -1 0 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "166"
+			"plane" "(214 -150 148) (214 -150 136) (214 -126 136)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[0 1 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "167"
+			"plane" "(646 -126 148) (646 -126 136) (646 -150 136)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[0 1 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "168"
+			"plane" "(646 -150 148) (646 -150 136) (214 -150 136)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[1 0 0 0] 0.06"
+			"vaxis" "[0 0 -1 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "169"
+			"plane" "(214 -126 148) (214 -126 136) (646 -126 136)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[1 0 0 0] 0.06"
+			"vaxis" "[0 0 -1 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		editor
+		{
+			"color" "0 191 100"
+			"visgroupshown" "1"
+			"visgroupautoshown" "1"
+		}
+	}
+	solid
+	{
+		"id" "170"
+		side
+		{
+			"id" "171"
+			"plane" "(253 56 154) (315 56 154) (315 -56 154)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "172"
+			"plane" "(253 -56 147) (315 -56 147) (315 56 147)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[1 0 0 0] 0.06"
+			"vaxis" "[0 -1 0 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "173"
+			"plane" "(253 -56 154) (253 -56 147) (253 56 147)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[0 1 0 0] 0.06"
+			"vaxis" "[0 0 -1 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "174"
+			"plane" "(315 56 154) (315 56 147) (315 -56 147)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[0 1 0 0] 0.06"
+			"vaxis" "[0 0 -1 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "175"
+			"plane" "(315 -56 154) (315 -56 147) (253 -56 147)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "176"
+			"plane" "(253 56 154) (253 56 147) (315 56 147)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[1 0 0 0] 0.06"
+			"vaxis" "[0 0 -1 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		editor
+		{
+			"color" "0 221 226"
+			"visgroupshown" "1"
+			"visgroupautoshown" "1"
+		}
+	}
+	solid
+	{
+		"id" "177"
+		side
+		{
+			"id" "178"
+			"plane" "(266 48 147) (302 48 147) (302 -48 147)"
+			"material" "SCP/MENU049/FLUORESCENT"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "179"
+			"plane" "(266 -48 144) (302 -48 144) (302 48 144)"
+			"material" "SCP/MENU049/FLUORESCENT"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "180"
+			"plane" "(266 -48 147) (266 -48 144) (266 48 144)"
+			"material" "SCP/MENU049/FLUORESCENT"
+			"uaxis" "[0 1 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "181"
+			"plane" "(302 48 147) (302 48 144) (302 -48 144)"
+			"material" "SCP/MENU049/FLUORESCENT"
+			"uaxis" "[0 1 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "182"
+			"plane" "(302 -48 147) (302 -48 144) (266 -48 144)"
+			"material" "SCP/MENU049/FLUORESCENT"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "183"
+			"plane" "(266 48 147) (266 48 144) (302 48 144)"
+			"material" "SCP/MENU049/FLUORESCENT"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		editor
+		{
+			"color" "0 211 216"
+			"visgroupshown" "1"
+			"visgroupautoshown" "1"
+		}
+	}
+	solid
+	{
+		"id" "184"
+		side
+		{
+			"id" "185"
+			"plane" "(519 44 154) (579 44 154) (579 -44 154)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "186"
+			"plane" "(519 -44 147) (579 -44 147) (579 44 147)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[1 0 0 0] 0.06"
+			"vaxis" "[0 -1 0 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "187"
+			"plane" "(519 -44 154) (519 -44 147) (519 44 147)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[0 1 0 0] 0.06"
+			"vaxis" "[0 0 -1 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "188"
+			"plane" "(579 44 154) (579 44 147) (579 -44 147)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[0 1 0 0] 0.06"
+			"vaxis" "[0 0 -1 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "189"
+			"plane" "(579 -44 154) (579 -44 147) (519 -44 147)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[1 0 0 0] 0.06"
+			"vaxis" "[0 0 -1 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "190"
+			"plane" "(519 44 154) (519 44 147) (579 44 147)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[1 0 0 0] 0.06"
+			"vaxis" "[0 0 -1 0] 0.06"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		editor
+		{
+			"color" "0 205 210"
+			"visgroupshown" "1"
+			"visgroupautoshown" "1"
+		}
+	}
+	solid
+	{
+		"id" "191"
+		side
+		{
+			"id" "192"
+			"plane" "(531 35 147) (566 35 147) (566 -35 147)"
+			"material" "SCP/MENU049/FLUORESCENT"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "193"
+			"plane" "(531 -35 144) (566 -35 144) (566 35 144)"
+			"material" "SCP/MENU049/FLUORESCENT"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "194"
+			"plane" "(531 -35 147) (531 -35 144) (531 35 144)"
+			"material" "SCP/MENU049/FLUORESCENT"
+			"uaxis" "[0 1 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "195"
+			"plane" "(566 35 147) (566 35 144) (566 -35 144)"
+			"material" "SCP/MENU049/FLUORESCENT"
+			"uaxis" "[0 1 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "196"
+			"plane" "(566 -35 147) (566 -35 144) (531 -35 144)"
+			"material" "SCP/MENU049/FLUORESCENT"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "197"
+			"plane" "(531 35 147) (531 35 144) (566 35 144)"
+			"material" "SCP/MENU049/FLUORESCENT"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		editor
+		{
+			"color" "0 179 100"
+			"visgroupshown" "1"
+			"visgroupautoshown" "1"
+		}
+	}
+	solid
+	{
+		"id" "198"
+		side
+		{
+			"id" "199"
+			"plane" "(409 -182 130) (426 -182 130) (426 -190 130)"
+			"material" "SCP/MENU049/ALARM"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "200"
+			"plane" "(409 -190 113) (426 -190 113) (426 -182 113)"
+			"material" "SCP/MENU049/ALARM"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "201"
+			"plane" "(409 -190 130) (409 -190 113) (409 -182 113)"
+			"material" "SCP/MENU049/ALARM"
+			"uaxis" "[0 1 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "202"
+			"plane" "(426 -182 130) (426 -182 113) (426 -190 113)"
+			"material" "SCP/MENU049/ALARM"
+			"uaxis" "[0 1 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "203"
+			"plane" "(426 -190 130) (426 -190 113) (409 -190 113)"
+			"material" "SCP/MENU049/ALARM"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "204"
+			"plane" "(409 -182 130) (409 -182 113) (426 -182 113)"
+			"material" "SCP/MENU049/ALARM"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		editor
+		{
+			"color" "0 221 126"
+			"visgroupshown" "1"
+			"visgroupautoshown" "1"
+		}
+	}
+	solid
+	{
+		"id" "205"
+		side
+		{
+			"id" "206"
+			"plane" "(418 186 38) (446 186 38) (446 164 38)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "207"
+			"plane" "(418 164 32) (446 164 32) (446 186 32)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "208"
+			"plane" "(418 164 38) (418 164 32) (418 186 32)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[0 1 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "209"
+			"plane" "(446 186 38) (446 186 32) (446 164 32)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[0 1 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "210"
+			"plane" "(446 164 38) (446 164 32) (418 164 32)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "211"
+			"plane" "(418 186 38) (418 186 32) (446 186 32)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		editor
+		{
+			"color" "0 131 116"
+			"visgroupshown" "1"
+			"visgroupautoshown" "1"
+		}
+	}
+	solid
+	{
+		"id" "212"
+		side
+		{
+			"id" "213"
+			"plane" "(417 186 49) (447 186 49) (447 163 49)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "214"
+			"plane" "(417 163 38) (447 163 38) (447 186 38)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "215"
+			"plane" "(417 163 49) (417 163 38) (417 186 38)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[0 1 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "216"
+			"plane" "(447 186 49) (447 186 38) (447 163 38)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[0 1 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "217"
+			"plane" "(447 163 49) (447 163 38) (417 163 38)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "218"
+			"plane" "(417 186 49) (417 186 38) (447 186 38)"
+			"material" "SCP/MAP/METALPANELS"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		editor
+		{
+			"color" "0 213 146"
+			"visgroupshown" "1"
+			"visgroupautoshown" "1"
+		}
+	}
+	solid
+	{
+		"id" "219"
+		side
+		{
+			"id" "220"
+			"plane" "(495 -104 94) (501 -104 94) (501 -140 94)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "221"
+			"plane" "(495 -140 30) (501 -140 30) (501 -104 30)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 -1 0 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "222"
+			"plane" "(495 -140 94) (495 -140 30) (495 -104 30)"
+			"material" "SCP/MAP/LABEL049"
+			"uaxis" "[0 1 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "223"
+			"plane" "(501 -104 94) (501 -104 30) (501 -140 30)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[0 1 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "224"
+			"plane" "(501 -140 94) (501 -140 30) (495 -140 30)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		side
+		{
+			"id" "225"
+			"plane" "(495 -104 94) (495 -104 30) (501 -104 30)"
+			"material" "SCP/MAP/DIRTYMETAL"
+			"uaxis" "[1 0 0 0] 0.25"
+			"vaxis" "[0 0 -1 0] 0.25"
+			"rotation" "0"
+			"lightmapscale" "8"
+			"smoothing_groups" "0"
+		}
+		editor
+		{
+			"color" "0 211 144"
+			"visgroupshown" "1"
+			"visgroupautoshown" "1"
+		}
+	}
+}
+entity
+{
+	"id" "226"
+	"classname" "info_player_start"
+	"angles" "8 -6 0"
+	"origin" "32 54 1"
+	editor
+	{
+		"color" "0 255 0"
+		"visgroupshown" "1"
+		"visgroupautoshown" "1"
+		"logicalpos" "[0 0]"
+	}
+}
+entity
+{
+	"id" "249"
+	"classname" "point_viewcontrol"
+	"targetname" "scp_menu_camera"
+	"spawnflags" "28"
+	"wait" "-1"
+	"angles" "8 -6 0"
+	"origin" "32 54 65"
+}
+entity
+{
+	"id" "227"
+	"classname" "prop_dynamic_override"
+	"angles" "0 169 0"
+	"DefaultAnim" "idle_all_01"
+	"disableshadows" "1"
+	"fademaxdist" "0"
+	"fademindist" "-1"
+	"fadescale" "1"
+	"MaxAnimTime" "10"
+	"MinAnimTime" "5"
+	"model" "models/scp/049/doctor.mdl"
+	"modelscale" "1.0"
+	"renderamt" "255"
+	"rendercolor" "255 255 255"
+	"solid" "0"
+	"targetname" "scp049_menu"
+	"origin" "324 -31 1"
+	editor
+	{
+		"color" "220 30 220"
+		"visgroupshown" "1"
+		"visgroupautoshown" "1"
+		"logicalpos" "[0 500]"
+	}
+}
+entity
+{
+	"id" "228"
+	"classname" "prop_ragdoll"
+	"angles" "87 4 0"
+	"fademindist" "-1"
+	"fadescale" "1"
+	"model" "models/hassty/scp/mtf_rus.mdl"
+	"modelscale" "1.0"
+	"spawnflags" "4"
+	"targetname" "fallen_security"
+	"origin" "272 -23 37"
+	editor
+	{
+		"color" "220 30 220"
+		"visgroupshown" "1"
+		"visgroupautoshown" "1"
+		"logicalpos" "[0 1000]"
+	}
+}
+entity
+{
+	"id" "229"
+	"classname" "prop_ragdoll"
+	"angles" "92 150 0"
+	"fademindist" "-1"
+	"fadescale" "1"
+	"model" "models/nostras/employee/male_01_employee.mdl"
+	"modelscale" "1.0"
+	"spawnflags" "4"
+	"targetname" "fallen_staff"
+	"origin" "397 -91 35"
+	editor
+	{
+		"color" "220 30 220"
+		"visgroupshown" "1"
+		"visgroupautoshown" "1"
+		"logicalpos" "[0 1500]"
+	}
+}
+entity
+{
+	"id" "230"
+	"classname" "prop_dynamic_override"
+	"angles" "90 90 0"
+	"disableshadows" "1"
+	"fademaxdist" "0"
+	"fademindist" "-1"
+	"fadescale" "1"
+	"MaxAnimTime" "10"
+	"MinAnimTime" "5"
+	"model" "models/scp/map/emergency_light.mdl"
+	"modelscale" "1.0"
+	"renderamt" "255"
+	"rendercolor" "255 255 255"
+	"solid" "0"
+	"origin" "419 -184 124"
+	editor
+	{
+		"color" "220 30 220"
+		"visgroupshown" "1"
+		"visgroupautoshown" "1"
+		"logicalpos" "[0 2000]"
+	}
+}
+entity
+{
+	"id" "231"
+	"classname" "prop_dynamic_override"
+	"angles" "19 206 0"
+	"disableshadows" "1"
+	"fademaxdist" "0"
+	"fademindist" "-1"
+	"fadescale" "1"
+	"MaxAnimTime" "10"
+	"MinAnimTime" "5"
+	"model" "models/scp/map/camhead.mdl"
+	"modelscale" "1.0"
+	"renderamt" "255"
+	"rendercolor" "255 255 255"
+	"solid" "0"
+	"origin" "463 101 116"
+	editor
+	{
+		"color" "220 30 220"
+		"visgroupshown" "1"
+		"visgroupautoshown" "1"
+		"logicalpos" "[0 2500]"
+	}
+}
+entity
+{
+	"id" "232"
+	"classname" "prop_dynamic_override"
+	"angles" "0 180 0"
+	"disableshadows" "1"
+	"fademaxdist" "0"
+	"fademindist" "-1"
+	"fadescale" "1"
+	"MaxAnimTime" "10"
+	"MinAnimTime" "5"
+	"model" "models/scp/map/buttonkeycard.mdl"
+	"modelscale" "1.0"
+	"renderamt" "255"
+	"rendercolor" "255 255 255"
+	"solid" "0"
+	"origin" "499 111 49"
+	editor
+	{
+		"color" "220 30 220"
+		"visgroupshown" "1"
+		"visgroupautoshown" "1"
+		"logicalpos" "[0 3000]"
+	}
+}
+entity
+{
+	"id" "233"
+	"classname" "prop_dynamic_override"
+	"angles" "0 90 0"
+	"disableshadows" "1"
+	"fademaxdist" "0"
+	"fademindist" "-1"
+	"fadescale" "1"
+	"MaxAnimTime" "10"
+	"MinAnimTime" "5"
+	"model" "models/scp/map/bench.mdl"
+	"modelscale" "1.0"
+	"renderamt" "255"
+	"rendercolor" "255 255 255"
+	"solid" "0"
+	"origin" "378.338 -173 0"
+	editor
+	{
+		"color" "220 30 220"
+		"visgroupshown" "1"
+		"visgroupautoshown" "1"
+		"logicalpos" "[0 3500]"
+	}
+}
+entity
+{
+	"id" "234"
+	"classname" "light"
+	"_light" "75 98 125 13"
+	"_lightHDR" "-1 -1 -1 1"
+	"_lightscaleHDR" "1"
+	"_quadratic_attn" "1"
+	"origin" "120 3 94"
+	editor
+	{
+		"color" "220 30 220"
+		"visgroupshown" "1"
+		"visgroupautoshown" "1"
+		"logicalpos" "[0 4000]"
+	}
+}
+entity
+{
+	"id" "235"
+	"classname" "light_spot"
+	"targetname" "menu_overhead"
+	"spawnflags" "1"
+	"_cone" "55"
+	"_exponent" "1"
+	"_inner_cone" "24"
+	"_light" "180 205 235 155"
+	"_lightHDR" "-1 -1 -1 1"
+	"_lightscaleHDR" "1"
+	"_quadratic_attn" "1"
+	"angles" "68 -2 0"
+	"pitch" "-68"
+	"origin" "252 -19 120"
+	editor
+	{
+		"color" "220 30 220"
+		"visgroupshown" "1"
+		"visgroupautoshown" "1"
+		"logicalpos" "[0 4500]"
+	}
+}
+entity
+{
+	"id" "236"
+	"classname" "light_spot"
+	"targetname" "menu_overhead"
+	"spawnflags" "1"
+	"_cone" "50"
+	"_exponent" "1"
+	"_inner_cone" "22"
+	"_light" "164 194 230 88"
+	"_lightHDR" "-1 -1 -1 1"
+	"_lightscaleHDR" "1"
+	"_quadratic_attn" "1"
+	"angles" "9 51 0"
+	"pitch" "-9"
+	"origin" "301 -70 76"
+	editor
+	{
+		"color" "220 30 220"
+		"visgroupshown" "1"
+		"visgroupautoshown" "1"
+		"logicalpos" "[0 5000]"
+	}
+}
+entity
+{
+	"id" "237"
+	"classname" "light_spot"
+	"targetname" "menu_overhead"
+	"spawnflags" "1"
+	"_cone" "54"
+	"_exponent" "1"
+	"_inner_cone" "26"
+	"_light" "160 204 240 150"
+	"_lightHDR" "-1 -1 -1 1"
+	"_lightscaleHDR" "1"
+	"_quadratic_attn" "1"
+	"angles" "42 155 0"
+	"pitch" "-42"
+	"origin" "364 -10 106"
+	editor
+	{
+		"color" "220 30 220"
+		"visgroupshown" "1"
+		"visgroupautoshown" "1"
+		"logicalpos" "[0 5500]"
+	}
+}
+entity
+{
+	"id" "238"
+	"classname" "light"
+	"_light" "255 44 27 17"
+	"_lightHDR" "-1 -1 -1 1"
+	"_lightscaleHDR" "1"
+	"_quadratic_attn" "1"
+	"origin" "432 -166 112"
+	editor
+	{
+		"color" "220 30 220"
+		"visgroupshown" "1"
+		"visgroupautoshown" "1"
+		"logicalpos" "[0 6000]"
+	}
+}
+entity
+{
+	"id" "239"
+	"classname" "light_spot"
+	"targetname" "menu_overhead"
+	"spawnflags" "1"
+	"_cone" "54"
+	"_exponent" "1"
+	"_inner_cone" "22"
+	"_light" "255 62 43 170"
+	"_lightHDR" "-1 -1 -1 1"
+	"_lightscaleHDR" "1"
+	"_quadratic_attn" "1"
+	"angles" "37 119 0"
+	"pitch" "-37"
+	"origin" "445 -150 115"
+	editor
+	{
+		"color" "220 30 220"
+		"visgroupshown" "1"
+		"visgroupautoshown" "1"
+		"logicalpos" "[0 6500]"
+	}
+}
+entity
+{
+	"id" "240"
+	"classname" "light_spot"
+	"targetname" "menu_overhead"
+	"spawnflags" "1"
+	"_cone" "55"
+	"_exponent" "1"
+	"_inner_cone" "24"
+	"_light" "147 186 225 175"
+	"_lightHDR" "-1 -1 -1 1"
+	"_lightscaleHDR" "1"
+	"_quadratic_attn" "1"
+	"angles" "80 180 0"
+	"pitch" "-80"
+	"origin" "561 0 132"
+	editor
+	{
+		"color" "220 30 220"
+		"visgroupshown" "1"
+		"visgroupautoshown" "1"
+		"logicalpos" "[0 7000]"
+	}
+}
+entity
+{
+	"id" "241"
+	"classname" "light"
+	"_light" "117 147 181 12"
+	"_lightHDR" "-1 -1 -1 1"
+	"_lightscaleHDR" "1"
+	"_quadratic_attn" "1"
+	"origin" "626 -19 71"
+	editor
+	{
+		"color" "220 30 220"
+		"visgroupshown" "1"
+		"visgroupautoshown" "1"
+		"logicalpos" "[0 7500]"
+	}
+}
+entity
+{
+	"id" "242"
+	"classname" "infodecal"
+	"texture" "decals/bloodstain_003"
+	"origin" "276 -29 0"
+	editor
+	{
+		"color" "220 30 220"
+		"visgroupshown" "1"
+		"visgroupautoshown" "1"
+		"logicalpos" "[0 8000]"
+	}
+}
+entity
+{
+	"id" "243"
+	"classname" "infodecal"
+	"texture" "decals/bloodstain_002"
+	"origin" "403 -89 0"
+	editor
+	{
+		"color" "220 30 220"
+		"visgroupshown" "1"
+		"visgroupautoshown" "1"
+		"logicalpos" "[0 8500]"
+	}
+}
+entity
+{
+	"id" "244"
+	"classname" "infodecal"
+	"texture" "decals/bloodstain_001"
+	"origin" "301 -33 0"
+	editor
+	{
+		"color" "220 30 220"
+		"visgroupshown" "1"
+		"visgroupautoshown" "1"
+		"logicalpos" "[0 9000]"
+	}
+}
+entity
+{
+	"id" "245"
+	"classname" "infodecal"
+	"texture" "decals/bloodstain_003b"
+	"origin" "421 -110 0"
+	editor
+	{
+		"color" "220 30 220"
+		"visgroupshown" "1"
+		"visgroupautoshown" "1"
+		"logicalpos" "[0 9500]"
+	}
+}
+entity
+{
+	"id" "246"
+	"classname" "infodecal"
+	"texture" "decals/bloodstain_001"
+	"origin" "460 -192 44"
+	editor
+	{
+		"color" "220 30 220"
+		"visgroupshown" "1"
+		"visgroupautoshown" "1"
+		"logicalpos" "[0 10000]"
+	}
+}
+entity
+{
+	"id" "247"
+	"classname" "logic_auto"
+	"spawnflags" "1"
+	connections
+	{
+		"OnMapSpawn" "fallen_securityDisableMotion2-1"
+		"OnMapSpawn" "fallen_staffDisableMotion2-1"
+	}
+	"origin" "61 34 16"
+	editor
+	{
+		"color" "220 30 220"
+		"visgroupshown" "1"
+		"visgroupautoshown" "1"
+		"logicalpos" "[0 10500]"
+	}
+}
+entity
+{
+	"id" "248"
+	"classname" "logic_timer"
+	"StartDisabled" "0"
+	"UseRandomTime" "1"
+	"LowerRandomBound" "5"
+	"UpperRandomBound" "10"
+	connections
+	{
+		"OnTimer" "menu_overheadTurnOn0-1"
+		"OnTimer" "menu_overheadTurnOff0.14-1"
+		"OnTimer" "menu_overheadTurnOn0.26-1"
+		"OnTimer" "menu_overheadTurnOff0.82-1"
+	}
+	"origin" "61 50 16"
+	editor
+	{
+		"color" "220 30 220"
+		"visgroupshown" "1"
+		"visgroupautoshown" "1"
+		"logicalpos" "[0 11000]"
+	}
+}
+cameras
+{
+	"activecamera" "-1"
+}
+cordon
+{
+	"mins" "(-1024 -1024 -1024)"
+	"maxs" "(1024 1024 1024)"
+	"active" "0"
+}

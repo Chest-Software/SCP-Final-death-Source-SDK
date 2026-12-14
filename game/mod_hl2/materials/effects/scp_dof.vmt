@@ -1,0 +1,11 @@
+"screenspace_general"
+{
+    "$basetexture" "_rt_FullFrameFB"
+    "$texture1" "_rt_SCPDepth"
+    "$pixshader" "scp_dof_ps20b"
+    "$linearread_basetexture" "1"
+    "$linearread_texture1" "1"
+    "$linearwrite" "1"
+    "$copyalpha" "1"
+    "$ignorez" "1"
+}

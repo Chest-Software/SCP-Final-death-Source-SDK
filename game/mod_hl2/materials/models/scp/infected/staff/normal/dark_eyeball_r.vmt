@@ -1,0 +1,6 @@
+"VertexLitGeneric"
+{
+ "$basetexture" "models/scp/infected/white"
+ "$halflambert" "1"
+ 
+}

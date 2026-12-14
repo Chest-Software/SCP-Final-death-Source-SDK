@@ -260,6 +260,8 @@ public:
 #ifdef CLIENT_DLL
 	virtual void			CreateMove( float flInputSampleTime, CUserCmd *pCmd, const QAngle &vecOldViewAngles ) {}
 	virtual int				CalcOverrideModelIndex() OVERRIDE;
+	virtual const Vector &GetRenderOrigin() OVERRIDE;
+	virtual const QAngle &GetRenderAngles() OVERRIDE;
 
 	// misyl: If weapon mispred's don't reset all the player's variables.
 	virtual bool PredictionErrorShouldResetLatchedForAllPredictables( void ) OVERRIDE;

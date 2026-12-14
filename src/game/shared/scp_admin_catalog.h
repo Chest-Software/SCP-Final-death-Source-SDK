@@ -31,6 +31,12 @@ static const SCPAdminSpawn SCPAdminNPCs[] =
     { "npc_headcrab", "models/headcrabclassic.mdl", "#SCPAdmin_Headcrab", "" },
     { "npc_antlion", "models/antlion.mdl", "#SCPAdmin_Antlion", "" },
     { "npc_manhack", "models/manhack.mdl", "#SCPAdmin_Manhack", "" },
+    { "npc_scp_infected_classd", "models/scp/infected/class_d_art.mdl", "Infected Class-D (random)", "" },
+    { "npc_scp_infected_classd_masked", "models/scp/infected/class_d_art_masked.mdl", "Infected Class-D - bandaged", "" },
+    { "npc_scp_infected_staff", "models/scp/infected/staff_01.mdl", "Infected staff (random)", "" },
+    { "npc_scp_infected_staff_masked", "models/scp/infected/staff_01_masked.mdl", "Infected staff - bandaged", "" },
+    { "npc_scp049", "models/scp/049/doctor.mdl", "SCP-049", "" },
+
 };
 
 static const SCPAdminSpawn SCPAdminWeapons[] =

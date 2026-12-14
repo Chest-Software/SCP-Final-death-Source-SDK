@@ -1194,15 +1194,8 @@ void EnableNoClip( CBasePlayer *pPlayer )
 	pPlayer->AddEFlags( EFL_NOCLIP_ACTIVE );
 }
 
-void CC_Player_NoClip( void )
+void TogglePlayerNoClip( CBasePlayer *pPlayer )
 {
-	if ( !sv_cheats->GetBool() )
-		return;
-
-	CBasePlayer *pPlayer = ToBasePlayer( UTIL_GetCommandClient() ); 
-	if ( !pPlayer )
-		return;
-
 	CPlayerState *pl = pPlayer->PlayerData();
 	Assert( pl );
 
@@ -1246,6 +1239,13 @@ void CC_Player_NoClip( void )
 
 		pPlayer->SetAbsOrigin( oldorigin );
 	}
+}
+
+void CC_Player_NoClip( void )
+{
+	if ( sv_cheats->GetBool() )
+		if ( CBasePlayer *player = UTIL_GetCommandClient() )
+			TogglePlayerNoClip( player );
 }
 
 static ConCommand noclip("noclip", CC_Player_NoClip, "Toggle. Player becomes non-solid and flies.", FCVAR_CHEAT);

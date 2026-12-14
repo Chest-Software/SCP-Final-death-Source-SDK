@@ -180,7 +180,7 @@ public:
     GamepadUISessionPanel() : BaseClass( GamepadUI::GetInstance().GetBasePanel(), "SessionCreate" )
     {
         SetScheme( vgui::scheme()->LoadSchemeFromFile( SESSION_SCHEME, "SCPSession" ) );
-        m_Coop = GamepadUIIsCoopMode(); m_Players = GamepadUIGetModeConfig()->GetInt("default_players",1);
+        m_Coop = GamepadUIGetModeConfig()->GetBool("coop"); m_Players = GamepadUIGetModeConfig()->GetInt("default_players",1);
         m_ModeRevision = GamepadUIModeRevision();
         m_Chapters = !m_Coop;
         LoadMaps();
@@ -194,6 +194,9 @@ public:
         m_Less = new SessionButton( this, "SessionPlayersLess", "-", "players_less" );
         m_More = new SessionButton( this, "SessionPlayersMore", "+", "players_more" );
         m_CheatsButton = new SessionButton( this, "SessionCheats", "", "toggle_cheats" );
+        m_OnlineButton = new SessionButton( this, "SessionOnline", "", "toggle_online" );
+        m_CheatsButton->SetNavRight( m_OnlineButton );
+        m_OnlineButton->SetNavLeft( m_CheatsButton );
         m_Start = new SessionButton( this, "SessionStart", "#SCPSession_Start", "start_session" ); m_Start->SetHighlighted( true );
         m_Back = new SessionButton( this, "SessionBack", "#SCPSession_Back", "action_back" );
         m_Previous = new SessionButton( this, "SessionPrevious", "<", "previous_page" );
@@ -206,9 +209,10 @@ public:
     void OnThink() OVERRIDE
     {
         BaseClass::OnThink();
-        const bool coop = GamepadUIIsCoopMode();
+        const bool coop = GamepadUIGetModeConfig()->GetBool("coop");
         if ( coop != m_Coop || m_ModeRevision != GamepadUIModeRevision() ) {
             m_ModeRevision = GamepadUIModeRevision(); m_Coop = coop;
+            if ( !m_Coop ) m_Online = false;
             m_Players = GamepadUIGetModeConfig()->GetInt("default_players",1);
             m_Page=0; LoadMaps(); FilterMaps();
         }
@@ -229,10 +233,11 @@ public:
         }
         else if ( !V_strcmp( command, "players_less" ) || !V_strcmp( command, "players_more" ) )
         {
-            if ( m_Coop ) m_Players = clamp( m_Players + ( !V_strcmp( command, "players_more" ) ? 1 : -1 ), GamepadUIGetModeConfig()->GetInt("min_players",1), GamepadUIGetModeConfig()->GetInt("max_players",4) );
+            if ( m_Online ) m_Players = clamp( m_Players + ( !V_strcmp( command, "players_more" ) ? 1 : -1 ), GamepadUIGetModeConfig()->GetInt("min_players",1), GamepadUIGetModeConfig()->GetInt("max_players",4) );
             RefreshControls();
         }
         else if ( !V_strcmp( command, "toggle_cheats" ) ) { m_Cheats = !m_Cheats; RefreshControls(); }
+        else if ( !V_strcmp( command, "toggle_online" ) && m_Coop ) { m_Online = !m_Online; RefreshControls(); }
         else if ( !V_strcmp( command, "previous_page" ) ) ChangePage( -1 );
         else if ( !V_strcmp( command, "next_page" ) ) ChangePage( 1 );
         else if ( !V_strncmp( command, "map_tile ", 9 ) )
@@ -263,9 +268,9 @@ public:
         SessionText( body, GamepadUIGetModeName(), m_Right, m_Y + S( 410 ), m_RightW, white );
         SessionText( small, "#SCPSession_Name", m_Right, m_Y + S( 337 ), m_RightW, muted );
         SessionText( small, "#SCPSession_Players", m_Right, m_Y + S( 462 ), m_RightW - S( 140 ), muted );
-        char count[16]; V_snprintf( count, sizeof( count ), "%d", m_Players );
+        char count[16]; V_snprintf( count, sizeof( count ), "%d", m_Online ? m_Players : 1 );
         SessionText( body, count, m_Right + m_RightW - S( 97 ), m_Y + S( 457 ), S( 52 ), white, true );
-        SessionText( small, m_Coop ? "#SCPSession_CoopHint" : "#SCPSession_StoryHint", m_Right, m_Y + S( 558 ), m_RightW, muted );
+        SessionText( small, m_Online ? "#SCPSession_CoopHint" : "#SCPSession_OfflineHint", m_Right, m_Y + S( 558 ), m_RightW, muted );
         char pages[64]; V_snprintf( pages, sizeof( pages ), "%d / %d", m_Filtered.IsEmpty() ? 0 : m_Page + 1, Max( 1, ( m_Filtered.Count() + MAPS_PER_PAGE - 1 ) / MAPS_PER_PAGE ) );
         SessionText( small, pages, m_Left + m_GridW / 2 - S( 45 ), m_Footer + S( 12 ), S( 90 ), muted, true );
         if ( m_Filtered.IsEmpty() ) SessionText( body, m_Chapters ? "#SCPSession_NoChapters" : "#SCPSession_NoMaps", m_Left, m_GridY + S( 60 ), m_GridW, muted, true );
@@ -351,9 +356,12 @@ private:
     void RefreshControls()
     {
         m_ChapterTab->SetHighlighted( m_Chapters ); m_MapTab->SetHighlighted( !m_Chapters );
-        m_Less->SetEnabled( m_Coop && m_Players > GamepadUIGetModeConfig()->GetInt("min_players",1) ); m_More->SetEnabled( m_Coop && m_Players < GamepadUIGetModeConfig()->GetInt("max_players",4) );
+        m_Less->SetEnabled( m_Online && m_Players > GamepadUIGetModeConfig()->GetInt("min_players",1) ); m_More->SetEnabled( m_Online && m_Players < GamepadUIGetModeConfig()->GetInt("max_players",4) );
         m_CheatsButton->SetCaption( m_Cheats ? "#SCPSession_CheatsOn" : "#SCPSession_CheatsOff" );
         m_CheatsButton->SetHighlighted( m_Cheats );
+        m_OnlineButton->SetCaption( m_Online ? "#SCPSession_OnlineOn" : "#SCPSession_OnlineOff" );
+        m_OnlineButton->SetHighlighted( m_Online );
+        m_OnlineButton->SetEnabled( m_Coop );
         m_Previous->SetEnabled( m_Page > 0 ); m_Next->SetEnabled( ( m_Page + 1 ) * MAPS_PER_PAGE < m_Filtered.Count() );
         m_Start->SetEnabled( m_Selected >= 0 && GamepadUIGetModeId()[0] ); m_SelectedImage->SetVisible( m_Selected >= 0 );
         if ( m_Selected >= 0 ) { SessionMap display = DisplayMap( m_Selected ); m_SelectedImage->SetMap( display ); m_SelectedImage->SetName( "SessionSelectedMap" ); m_SelectedImage->SetHighlighted( true ); }
@@ -387,7 +395,9 @@ private:
         m_Name->SetBounds( m_Right, m_Y + S( 359 ), m_RightW, S( 36 ) );
         m_Less->SetBounds( m_Right + m_RightW - S( 138 ), m_Y + S( 451 ), S( 34 ), S( 34 ) );
         m_More->SetBounds( m_Right + m_RightW - S( 34 ), m_Y + S( 451 ), S( 34 ), S( 34 ) );
-        m_CheatsButton->SetBounds( m_Right, m_Y + S( 508 ), m_RightW, S( 36 ) );
+        const int toggleWidth = ( m_RightW - S( 8 ) ) / 2;
+        m_CheatsButton->SetBounds( m_Right, m_Y + S( 508 ), toggleWidth, S( 36 ) );
+        m_OnlineButton->SetBounds( m_Right + toggleWidth + S( 8 ), m_Y + S( 508 ), toggleWidth, S( 36 ) );
         m_Start->SetBounds( m_Right, m_Footer, m_RightW, S( 40 ) );
         m_Back->SetBounds( m_Left, m_Footer, S( 126 ), S( 40 ) );
         m_Previous->SetBounds( m_Left + m_GridW / 2 - S( 91 ), m_Footer, S( 36 ), S( 36 ) );
@@ -403,17 +413,17 @@ private:
         for ( char *c = name; *c; ++c ) if ( (unsigned char)*c < 32 || *c == '"' || *c == ';' || *c == '\\' ) *c = ' ';
         if ( !name[0] ) V_strncpy( name, "SCP: Final Death", sizeof( name ) );
         char command[1024]; V_snprintf( command, sizeof( command ),
-            "gamemode %s\ndeathmatch 0\nspmp_coop %d\ncoop %d\nmaxplayers %d\nsv_cheats %d\ncommentary 0\nhostname \"%s\"\nprogress_enable\nmap %s\n",
-            GamepadUIGetModeId(), m_Coop, m_Coop, m_Coop ? m_Players : 1, m_Cheats, name, m_Maps[m_Selected].name );
+            "gamemode %s\ndeathmatch 0\nspmp_coop %d\ncoop %d\nmaxplayers %d\nsv_lan %d\nsv_use_steam_networking %d\nsv_cheats %d\ncommentary 0\nhostname \"%s\"\nprogress_enable\nmap %s\n",
+            GamepadUIGetModeId(), m_Online, m_Online, m_Online ? m_Players : 1, !m_Online, m_Online, m_Cheats, name, m_Maps[m_Selected].name );
         GamepadUIStartSession( command ); Close();
     }
     CUtlVector<SessionMap> m_Maps;
     CUtlVector<int> m_Filtered;
     SessionMapTile *m_Tiles[MAPS_PER_PAGE], *m_SelectedImage;
     SessionEntry *m_Search, *m_Name;
-    SessionButton *m_ChapterTab, *m_MapTab, *m_Less, *m_More, *m_CheatsButton, *m_Start, *m_Back, *m_Previous, *m_Next;
+    SessionButton *m_ChapterTab, *m_MapTab, *m_Less, *m_More, *m_CheatsButton, *m_OnlineButton, *m_Start, *m_Back, *m_Previous, *m_Next;
     int m_Selected = -1, m_Page = 0, m_Players = 1, m_ModeRevision = -1;
-    bool m_Coop = false, m_Cheats = false, m_Chapters = true;
+    bool m_Coop = false, m_Cheats = false, m_Online = false, m_Chapters = true;
     float m_Scale = 1;
     int m_X = 0, m_Y = 0, m_W = 0, m_H = 0, m_Left = 0, m_Right = 0, m_RightW = 0, m_GridW = 0, m_GridY = 0, m_Footer = 0;
 };

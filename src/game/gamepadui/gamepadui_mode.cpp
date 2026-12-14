@@ -11,11 +11,12 @@
 #include "tier0/memdbgon.h"
 
 static ConVar scp_ui_coop("scp_ui_coop","0",FCVAR_ARCHIVE,"Legacy preference; use scp_ui_gamemode.");
-static ConVar scp_ui_gamemode( "scp_ui_gamemode", "", FCVAR_ARCHIVE, "Selected Lua gamemode folder." );
+static ConVar scp_ui_gamemode( "scp_ui_gamemode", "", 0, "Selected Lua gamemode folder." );
 namespace {
 CUtlVector<KeyValues*> s_Modes;
 int s_ModeRevision=0;
 bool s_Loaded=false;
+bool s_PreferenceLoaded=false;
 KeyValues *FindMode(const char *id) {
     FOR_EACH_VEC(s_Modes,i) if(!V_strcmp(s_Modes[i]->GetString("id"),id)) return s_Modes[i];
     return nullptr;
@@ -34,9 +35,20 @@ void ReloadModes() {
         int order=(*a)->GetInt("order",100)-(*b)->GetInt("order",100);
         return order ? order : V_strcmp((*a)->GetString("id"),(*b)->GetString("id"));
     });
+    if(!s_PreferenceLoaded) {
+        s_PreferenceLoaded=true;
+        KeyValues *preference=new KeyValues("GamemodePreference");
+        if(preference->LoadFromFile(g_pFullFileSystem,"cfg/scp_gamemode_preference.txt","MOD"))
+            scp_ui_gamemode.SetValue(preference->GetString("selected_mode"));
+        preference->deleteThis();
+    }
     if(!FindMode(scp_ui_gamemode.GetString())) {
         ConVarRef legacy("scp_ui_coop");
-        KeyValues *preferred=FindMode(legacy.IsValid() && legacy.GetBool() ? "coop" : "campaign");
+        KeyValues *defaults=new KeyValues("GamemodeDefaults");
+        defaults->LoadFromFile(g_pFullFileSystem,"cfg/scp_gamemode_defaults.txt","MOD");
+        KeyValues *preferred=FindMode(defaults->GetString("default_mode"));
+        defaults->deleteThis();
+        if(!preferred) preferred=FindMode(legacy.IsValid() && legacy.GetBool() ? "coop" : "campaign");
         scp_ui_gamemode.SetValue(preferred ? preferred->GetString("id") : s_Modes.Count() ? s_Modes[0]->GetString("id") : "");
     }
     ++s_ModeRevision;
@@ -45,7 +57,7 @@ void EnsureModes() { if(!s_Loaded) ReloadModes(); }
 }
 void GamepadUIModesShutdown() {
     FOR_EACH_VEC(s_Modes,i) s_Modes[i]->deleteThis();
-    s_Modes.RemoveAll(); s_Loaded=false;
+    s_Modes.RemoveAll(); s_Loaded=false; s_PreferenceLoaded=false;
 }
 KeyValues *GamepadUIGetModeConfig() {
     EnsureModes();
@@ -74,23 +86,54 @@ namespace
 {
 char s_SessionCommands[1024] = "";
 double s_DisconnectedSince = 0;
+bool s_MenuBackgroundPending = false;
+const char s_MenuBackgroundCommand[] = "map_background background_scp049\n";
 }
 
 void GamepadUIStartSession( const char *commands )
 {
+    s_MenuBackgroundPending = false;
     V_strncpy( s_SessionCommands, commands, sizeof( s_SessionCommands ) );
     s_DisconnectedSince = 0;
     GamepadUI::GetInstance().GetEngineClient()->ClientCmd_Unrestricted( "disconnect\n" );
 }
 
+void GamepadUIReturnToMainMenu()
+{
+    GamepadUIStartSession( s_MenuBackgroundCommand );
+}
+
+void GamepadUIQueueMenuBackground()
+{
+    if ( !s_SessionCommands[0] )
+    {
+        s_MenuBackgroundPending = true;
+        s_DisconnectedSince = 0;
+    }
+}
+
+void GamepadUICancelMenuBackground()
+{
+    s_MenuBackgroundPending = false;
+}
+
 void GamepadUISessionUpdate()
 {
-    if ( !s_SessionCommands[0] ) return;
+    if ( !s_SessionCommands[0] && !s_MenuBackgroundPending ) return;
     IVEngineClient *engine = GamepadUI::GetInstance().GetEngineClient();
     // Disconnect changes the host state asynchronously. Wait for shutdown before
     // changing maxplayers or loading an SP save from a multiplayer session.
     if ( engine->IsConnected() || engine->IsInGame() ) { s_DisconnectedSince = 0; return; }
     if ( !s_DisconnectedSince ) s_DisconnectedSince = Plat_FloatTime();
+    if ( s_MenuBackgroundPending )
+    {
+        if ( Plat_FloatTime() - s_DisconnectedSince < 0.5 || engine->IsDrawingLoadingImage() )
+            return;
+
+        s_MenuBackgroundPending = false;
+        engine->ClientCmd_Unrestricted( s_MenuBackgroundCommand );
+        return;
+    }
     if ( Plat_FloatTime() - s_DisconnectedSince < 0.1 ) return;
     char command[sizeof( s_SessionCommands )];
     V_strncpy( command, s_SessionCommands, sizeof( command ) );
@@ -154,7 +197,12 @@ public:
             LayoutModes();
         } else if(!V_strncmp(command,"select_mode ",12)) {
             if(!GamepadUI::GetInstance().IsInLevel() && FindMode(command+12)) {
-                scp_ui_gamemode.SetValue(command+12); ++s_ModeRevision; Close();
+                scp_ui_gamemode.SetValue(command+12); ++s_ModeRevision;
+                KeyValues *preference=new KeyValues("GamemodePreference");
+                preference->SetString("selected_mode",scp_ui_gamemode.GetString());
+                preference->SaveToFile(g_pFullFileSystem,"cfg/scp_gamemode_preference.txt","MOD");
+                preference->deleteThis();
+                Close();
             }
         } else if(!V_strcmp(command,"action_back")) Close(); else BaseClass::OnCommand(command);
     }

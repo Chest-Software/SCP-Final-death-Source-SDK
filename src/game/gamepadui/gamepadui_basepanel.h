@@ -15,22 +15,22 @@ public:
     GamepadUIBasePanel( vgui::VPANEL parent );
 
     void ApplySchemeSettings( vgui::IScheme* pScheme ) OVERRIDE;
+    void OnThink() OVERRIDE;
 
     GamepadUIMainMenu *GetMainMenuPanel() const;
 
     void OnMenuStateChanged();
 
-    void ActivateBackgroundEffects();
-    bool IsBackgroundMusicPlaying();
-    bool StartBackgroundMusic( float flVolume );
     void ReleaseBackgroundMusic();
 
 private:
+    void UpdateBackgroundMusic();
     GamepadUIMainMenu *m_pMainMenu = NULL;
 
-    int m_nBackgroundMusicGUID;
-    bool m_bBackgroundMusicEnabled;
-
+    int m_nBackgroundMusicGUID = 0;
+    float m_flBackgroundMusicVolume = 1.0f;
+    bool m_bBackgroundMusicEnabled = false;
+    double m_flNextMusicCheck = 0.0;
 };
 
 #endif // GAMEPADUI_BASEPANEL_H

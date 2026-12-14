@@ -68,6 +68,11 @@ private:
 
 	virtual bool			ClientCommand( CBaseEntity *pEdict, const CCommand &args );
 	virtual void			PlayerSpawn( CBasePlayer *pPlayer );
+#ifdef LUA_SDK
+    bool FPlayerCanRespawn( CBasePlayer *player ) OVERRIDE;
+    bool FPlayerCanTakeDamage( CBasePlayer *player, CBaseEntity *attacker, const CTakeDamageInfo &info ) OVERRIDE;
+    bool CanHavePlayerItem( CBasePlayer *player, CBaseCombatWeapon *weapon ) OVERRIDE;
+#endif
 	virtual void ClientSettingsChanged( CBasePlayer *pPlayer ) OVERRIDE;
 
 	virtual void			InitDefaultAIRelationships( void );

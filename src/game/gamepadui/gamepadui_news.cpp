@@ -307,6 +307,14 @@ public:
         SetKeyBoardInputEnabled( false ); SetMouseInputEnabled( true );
         s_News.Initialize();
     }
+    void ApplySchemeSettings( vgui::IScheme* scheme ) OVERRIDE
+    {
+        BaseClass::ApplySchemeSettings( scheme );
+        // VidInit resets the font atlas even when the panel size is unchanged.
+        // Reacquire fonts and rebuild wrapping on the next paint.
+        for ( auto& font : m_Fonts ) font = 0;
+        m_Width = m_Height = -1;
+    }
     void Paint() OVERRIDE
     {
         const bool russian = Russian();

@@ -1,0 +1,5 @@
+"UnlitGeneric"
+{
+    "$basetexture" "vgui/white"
+    "$color" "[1 0.065 0.035]"
+}

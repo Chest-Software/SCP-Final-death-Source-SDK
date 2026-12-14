@@ -6,4 +6,7 @@
 class CBasePlayer;
 class CCommand;
 bool SCPAdminCommand( CBasePlayer *player, const CCommand &args );
+bool SCPAdminHasAccess( CBasePlayer *player );
+void SCPAdminClientActive( CBasePlayer *player );
+void SCPAdminClientDisconnect( CBasePlayer *player );
 #endif

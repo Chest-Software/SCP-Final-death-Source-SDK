@@ -686,6 +686,33 @@ void CBasePlayer::PlayStepSound( Vector &vecOrigin, surfacedata_t *psurface, flo
 	if ( !psurface )
 		return;
 
+#if defined( HL2_DLL ) || defined( HL2_CLIENT_DLL )
+	// Leave water and ladders on their native surface sounds.
+	if ( GetMoveType() != MOVETYPE_LADDER && GetWaterLevel() == WL_NotInWater )
+	{
+#ifndef CLIENT_DLL
+		const int material = psurface->game.material;
+		const bool metal = material == CHAR_TEX_METAL || material == CHAR_TEX_GRATE || material == CHAR_TEX_VENT;
+		const bool soft = material == CHAR_TEX_DIRT || material == CHAR_TEX_FOLIAGE || material == CHAR_TEX_SAND;
+		const char *family = metal ? "stepmetal" : ( soft ? "stepforest" : "step" );
+		char sample[MAX_PATH];
+		V_snprintf( sample, sizeof( sample ), "player/footsteps/scpcb/%s%d.wav", family, RandomInt( 1, soft ? 3 : 8 ) );
+		CRecipientFilter recipients;
+		recipients.AddRecipientsByPAS( vecOrigin );
+		recipients.SetIgnorePredictionCull( true );
+		recipients.AddRecipient( this );
+		EmitSound_t sound;
+		sound.m_nChannel = CHAN_BODY;
+		sound.m_pSoundName = sample;
+		sound.m_flVolume = Min( 1.0f, fvol * 1.5f );
+		sound.m_SoundLevel = SNDLVL_NORM;
+		sound.m_pOrigin = &vecOrigin;
+		EmitSound( recipients, entindex(), sound );
+#endif
+		return;
+	}
+#endif
+
 	int nSide = m_Local.m_nStepside;
 	unsigned short stepSoundName = nSide ? psurface->sounds.stepleft : psurface->sounds.stepright;
 	if ( !stepSoundName )

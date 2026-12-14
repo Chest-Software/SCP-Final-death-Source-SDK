@@ -15,7 +15,9 @@
 #include "view.h"
 #include "view_scene.h"
 #include "datacache/imdlcache.h"
+#include "filesystem.h"
 #include "model_types.h"
+#include "cdll_bounded_cvars.h"
 #ifdef LUA_SDK
 #include "hl2mp/weapon_hl2mpbase_scriptedweapon.h"
 #endif
@@ -95,6 +97,8 @@ C_BaseHLPlayer::C_BaseHLPlayer()
 	m_flZoomRate		= 0.0f;
 	m_flZoomStartTime	= 0.0f;
 	m_flSpeedMod		= cl_forwardspeed.GetFloat();
+	m_ivServerAnimationCycle.Setup( &m_flServerAnimationCycle, LATCH_ANIMATION_VAR | INTERPOLATE_LINEAR_ONLY );
+	m_ivServerAnimationPose.Setup( m_flServerAnimationPose, LATCH_ANIMATION_VAR | INTERPOLATE_LINEAR_ONLY );
 }
 
 //-----------------------------------------------------------------------------
@@ -110,6 +114,67 @@ void C_BaseHLPlayer::OnDataChanged( DataUpdateType_t updateType )
 	}
 
 	BaseClass::OnDataChanged( updateType );
+}
+
+void C_BaseHLPlayer::PostDataUpdate( DataUpdateType_t updateType )
+{
+	BaseClass::PostDataUpdate( updateType );
+	if ( gpGlobals->maxClients <= 1 || !IsLocalPlayer() || !IsAlive() || IsInAVehicle() )
+	{
+		m_flServerAnimationTime = -1.0f;
+		return;
+	}
+
+	MDLCACHE_CRITICAL_SECTION();
+	CStudioHdr *hdr = GetModelPtr();
+	const int sequence = GetSequence();
+	if ( !hdr || !hdr->SequencesAvailable() || sequence < 0 || sequence >= hdr->GetNumSeq() )
+	{
+		m_flServerAnimationTime = -1.0f;
+		return;
+	}
+
+	const float sampleTime = GetAnimTime();
+	const int parity = GetAnimationSequenceParity();
+	const bool reset = updateType == DATA_UPDATE_CREATED || IsNoInterpolationFrame() || Teleported() ||
+		m_flServerAnimationTime < 0.0f || sampleTime < m_flServerAnimationTime ||
+		m_nServerAnimationModel != GetModelIndex();
+	if ( reset )
+		m_ivServerAnimationPose.ClearHistory();
+	if ( reset || m_nServerAnimationSequence != sequence || m_nServerAnimationParity != parity )
+		m_ivServerAnimationCycle.ClearHistory();
+
+	m_flServerAnimationTime = sampleTime;
+	m_nServerAnimationModel = GetModelIndex();
+	m_nServerAnimationSequence = sequence;
+	m_nServerAnimationParity = parity;
+	m_flServerAnimationCycle = GetCycle();
+	GetPoseParameters( hdr, m_flServerAnimationPose );
+	m_ivServerAnimationCycle.SetLooping( IsSequenceLooping( hdr, sequence ) );
+	for ( int i = 0; i < hdr->GetNumPoseParameters(); ++i )
+		m_ivServerAnimationPose.SetLooping( hdr->pPoseParameter( i ).loop != 0.0f, i );
+
+	// Movement is predicted, but the server still determines the body pose.
+	// Latch snapshots independently of the predicted player transform.
+	const float interpolation = TICKS_TO_TIME( TIME_TO_TICKS( GetClientInterpAmount() ) + 1 );
+	m_ivServerAnimationCycle.SetInterpolationAmount( interpolation );
+	m_ivServerAnimationPose.SetInterpolationAmount( interpolation );
+	m_ivServerAnimationCycle.NoteChanged( sampleTime, true );
+	m_ivServerAnimationPose.NoteChanged( sampleTime, true );
+}
+
+void C_BaseHLPlayer::GetRenderAnimationState( CStudioHdr *hdr, float currentTime, float &cycle, float poseParameters[MAXSTUDIOPOSEPARAM] )
+{
+	if ( !GetPredictable() || !IsInterpolationEnabled() || IsAboutToRagdoll() || IsInAVehicle() ||
+		m_flServerAnimationTime < 0.0f || m_nServerAnimationModel != GetModelIndex() ||
+		m_nServerAnimationSequence != GetSequence() )
+	{
+		BaseClass::GetRenderAnimationState( hdr, currentTime, cycle, poseParameters );
+		return;
+	}
+
+	m_ivServerAnimationCycle.DebugInterpolate( &cycle, currentTime );
+	m_ivServerAnimationPose.DebugInterpolate( poseParameters, currentTime );
 }
 
 //-----------------------------------------------------------------------------
@@ -197,8 +262,16 @@ const QAngle& C_BaseHLPlayer::GetRenderAngles()
 	return m_angBodyRender;
 }
 
+bool C_BaseHLPlayer::ShouldDraw()
+{
+	return ( IsAlive() || !IsAboutToRagdoll() ) && BaseClass::ShouldDraw();
+}
+
 int C_BaseHLPlayer::DrawModel( int flags )
 {
+	if ( !IsAlive() && IsAboutToRagdoll() )
+		return 0;
+
 	return BaseClass::DrawModel( flags );
 }
 
@@ -682,8 +755,7 @@ void C_BaseHLPlayer::BuildTransformations( CStudioHdr *hdr, Vector *pos, Quatern
 }
 
 
-// A separate bone-merged renderable leaves the real player, weapon, camera and
-// world shadows untouched. Only the lower-body bones survive on this copy.
+// Bone-merge a legs-only model with the animated local player.
 static ConVar cl_scp_legs("cl_scp_legs", "1", FCVAR_CLIENTDLL | FCVAR_ARCHIVE,
     "Show your legs in first person (0 = off, 1 = on).", true, 0, true, 1);
 
@@ -691,7 +763,7 @@ static bool ShouldShowFirstPersonLegs(C_BasePlayer *player)
 {
     return cl_scp_legs.GetBool() && !engine->IsLevelMainMenuBackground() && player && player->IsAlive() &&
         player->GetObserverMode() == OBS_MODE_NONE && !player->IsInAVehicle() &&
-        player->InFirstPersonView() && !C_BasePlayer::ShouldDrawLocalPlayer();
+        player->InFirstPersonView() && render->GetViewEntity() == player->entindex();
 }
 
 class C_SCPFirstPersonLegs : public C_BaseAnimating
@@ -699,91 +771,125 @@ class C_SCPFirstPersonLegs : public C_BaseAnimating
     DECLARE_CLASS(C_SCPFirstPersonLegs, C_BaseAnimating);
 public:
     virtual ShadowType_t ShadowCastType() { return SHADOWS_NONE; }
-    virtual bool ShouldDraw()
-    {
-        C_BasePlayer *player = C_BasePlayer::GetLocalPlayer();
-        return ShouldShowFirstPersonLegs(player) && GetOwnerEntity() == player && BaseClass::ShouldDraw();
-    }
+    // The main view draws this explicitly. A dynamic model load callback must
+    // not add it back to the world render list.
+    virtual bool ShouldDraw() { return false; }
     virtual int DrawModel(int flags)
     {
-        if (!DrawingMainView() || !ShouldDraw() || (flags & STUDIO_SHADOWDEPTHTEXTURE)) return 0;
+        if (!DrawingMainView() || IsDynamicModelLoading() || (flags & STUDIO_SHADOWDEPTHTEXTURE)) return 0;
         MDLCACHE_CRITICAL_SECTION();
         CreateModelInstance();
-        // The base DrawModel hides followers when their parent is hidden in
-        // first person. Bone merging itself sets up the parent without drawing it.
+        // The base DrawModel hides followers when their parent is hidden.
         return InternalDrawModel(flags);
     }
+
     virtual void BuildTransformations(CStudioHdr *hdr, Vector *pos, Quaternion q[],
         const matrix3x4_t &cameraTransform, int boneMask, CBoneBitList &boneComputed)
     {
         BaseClass::BuildTransformations(hdr, pos, q, cameraTransform, boneMask, boneComputed);
-        const int left = LookupBone("ValveBiped.Bip01_L_Thigh");
-        const int right = LookupBone("ValveBiped.Bip01_R_Thigh");
-        const int pelvis = LookupBone("ValveBiped.Bip01_Pelvis");
-        const int readable = m_BoneAccessor.GetReadableBones();
-        const int writable = m_BoneAccessor.GetWritableBones();
-        m_BoneAccessor.SetReadableBones(BONE_USED_BY_ANYTHING);
-        m_BoneAccessor.SetWritableBones(BONE_USED_BY_ANYTHING);
-        Vector waist = GetAbsOrigin();
-        if (pelvis >= 0) MatrixGetColumn(GetBoneForWrite(pelvis), 3, waist);
+
+        // Keep the waist behind the near edge of the first-person view.
+        // The boots and lower legs remain in frame when the player looks down.
+        Vector forward;
+        AngleVectors(QAngle(0.0f, MainViewAngles().y, 0.0f), &forward);
+        Vector offset;
+        if ( C_BasePlayer *player = C_BasePlayer::GetLocalPlayer() )
+            player->GetPredictionErrorSmoothingVector( offset );
+        else
+            offset.Init();
+        // Keep the cut at the thighs below the screen, including when the
+        // player is walking and one leg swings forward.
+        const float setback = RemapValClamped( MainViewAngles().x, 72.0f, 90.0f, 20.0f, 31.0f );
+        offset -= forward * ( setback * GetModelScale() );
         for (int bone = 0; bone < hdr->numbones(); ++bone)
         {
-            bool leg = false;
-            for (int parent = bone; parent >= 0; parent = hdr->pBone(parent)->parent)
-                if (parent == left || parent == right) { leg = true; break; }
-            if (!leg)
-            {
-                matrix3x4_t &transform = GetBoneForWrite(bone);
-                MatrixScaleByZero(transform);
-                MatrixSetColumn(waist, 3, transform);
-            }
+            if (!(hdr->pBone(bone)->flags & boneMask)) continue;
+            matrix3x4_t &transform = GetBoneForWrite(bone);
+            Vector origin;
+            MatrixGetColumn(transform, 3, origin);
+            MatrixSetColumn(origin + offset, 3, transform);
         }
-        m_BoneAccessor.SetReadableBones(readable);
-        m_BoneAccessor.SetWritableBones(writable);
     }
 };
 
 class C_SCPFirstPersonLegsSystem : public CAutoGameSystemPerFrame
 {
     CHandle<C_SCPFirstPersonLegs> m_legs;
+    int m_sourceModelIndex = -1;
+    bool m_matchingModel = false;
     void RemoveLegs()
     {
         if (m_legs) m_legs->Release();
         m_legs = NULL;
+        m_sourceModelIndex = -1;
     }
 public:
     C_SCPFirstPersonLegsSystem() : CAutoGameSystemPerFrame("SCPFirstPersonLegs") {}
     virtual void LevelShutdownPreEntity() { RemoveLegs(); }
     virtual void Shutdown() { RemoveLegs(); }
-    virtual void PreRender()
+    void Prepare()
     {
         C_BasePlayer *player = C_BasePlayer::GetLocalPlayer();
-        if (!ShouldShowFirstPersonLegs(player) || !player->GetModel())
+        if (!player || !player->GetModel() || engine->IsLevelMainMenuBackground())
         {
             RemoveLegs();
             return;
         }
-        if (m_legs && (m_legs->GetModelIndex() != player->GetModelIndex() || m_legs->GetOwnerEntity() != player))
+        const int sourceModelIndex = player->GetModelIndex();
+        if (m_legs && (m_sourceModelIndex != sourceModelIndex || m_legs->GetOwnerEntity() != player))
             RemoveLegs();
         if (!m_legs)
         {
-            // Unsupported skeletons must never display a head in the camera.
-            if (player->LookupBone("ValveBiped.Bip01_L_Thigh") < 0 ||
-                player->LookupBone("ValveBiped.Bip01_R_Thigh") < 0) return;
+            if (!cl_scp_legs.GetBool()) return;
+            const char *sourceModel = modelinfo->GetModelName(player->GetModel());
+            if (!sourceModel || Q_strnicmp(sourceModel, "models/", 7) != 0) return;
+
+            char legsModel[MAX_PATH];
+            Q_snprintf(legsModel, sizeof(legsModel), "models/scp_legs/%s", sourceModel + 7);
+            Q_strlower(legsModel);
+            m_matchingModel = filesystem->FileExists(legsModel, "GAME");
+            if (!m_matchingModel)
+                V_strncpy(legsModel, "models/scp_legs/player.mdl", sizeof(legsModel));
+            if (!filesystem->FileExists(legsModel, "GAME")) return;
+
+            // The server precaches the world model. The local legs have their own model index.
+            int legsIndex = modelinfo->GetModelIndex(legsModel);
+            if (legsIndex == -1) legsIndex = modelinfo->RegisterDynamicModel(legsModel, true);
+            if (legsIndex == -1) return;
+
             C_SCPFirstPersonLegs *legs = new C_SCPFirstPersonLegs;
-            if (!legs->InitializeAsClientEntity(modelinfo->GetModelName(player->GetModel()), RENDER_GROUP_OPAQUE_ENTITY))
+            if (!legs->InitializeAsClientEntityByIndex(legsIndex, RENDER_GROUP_OPAQUE_ENTITY))
             {
                 legs->Release();
                 return;
             }
             m_legs = legs;
+            m_sourceModelIndex = sourceModelIndex;
             legs->SetOwnerEntity(player);
             legs->FollowEntity(player, true);
+            legs->RemoveFromLeafSystem();
         }
-        m_legs->m_nSkin = player->GetSkin();
-        m_legs->m_nBody = player->GetBody();
-        m_legs->SetModelScale(player->GetModelScale());
+        m_legs->m_nSkin = m_matchingModel ? player->GetSkin() : 0;
+        m_legs->m_nBody = m_matchingModel ? player->GetBody() : 0;
+        if (m_legs->GetModelScale() != player->GetModelScale())
+            m_legs->SetModelScale(player->GetModelScale());
+    }
+
+    void Draw()
+    {
+        if (!m_legs || !ShouldShowFirstPersonLegs(C_BasePlayer::GetLocalPlayer())) return;
         m_legs->InvalidateBoneCache();
+        m_legs->DrawModel(STUDIO_RENDER);
     }
 };
 static C_SCPFirstPersonLegsSystem g_SCPFirstPersonLegs;
+
+void SCPPrepareFirstPersonLegs()
+{
+    g_SCPFirstPersonLegs.Prepare();
+}
+
+void SCPDrawFirstPersonLegs()
+{
+    g_SCPFirstPersonLegs.Draw();
+}

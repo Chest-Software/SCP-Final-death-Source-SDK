@@ -12,6 +12,7 @@
 #include "lbaseentity_shared.h"
 #include "lbaseplayer_shared.h"
 #include "lgametrace.h"
+#include "recipientfilter.h"
 #include "mathlib/lvector.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
@@ -357,6 +358,26 @@ static int luasrc_UTIL_ValidateSoundName (lua_State *L) {
   return 1;
 }
 
+static int luasrc_SendLuaMessage( lua_State *L )
+{
+  CBasePlayer *player = luaL_checkplayer( L, 1 );
+  size_t channelLength, payloadLength;
+  const char *channel = luaL_checklstring( L, 2, &channelLength );
+  const char *payload = luaL_checklstring( L, 3, &payloadLength );
+  luaL_argcheck( L, channelLength > 0 && channelLength < 32 && channelLength == V_strlen( channel ), 2, "expected a channel of 1 to 31 bytes" );
+  luaL_argcheck( L, payloadLength < 192 && payloadLength == V_strlen( payload ), 3, "expected at most 191 bytes" );
+  if ( !player->IsConnected() || player->IsFakeClient() )
+    return 0;
+
+  CSingleUserRecipientFilter filter( player );
+  filter.MakeReliable();
+  UserMessageBegin( filter, "LuaMessage" );
+  WRITE_STRING( channel );
+  WRITE_STRING( payload );
+  MessageEnd();
+  return 0;
+}
+
 static int luasrc_ClientPrint (lua_State *L) {
   ClientPrint(luaL_checkplayer(L, 1), luaL_checkinteger(L, 2), luaL_checkstring(L, 3), luaL_optstring(L, 4, 0), luaL_optstring(L, 5, 0), luaL_optstring(L, 6, 0), luaL_optstring(L, 7, 0));
   return 0;
@@ -500,6 +521,7 @@ static const luaL_Reg util_funcs[] = {
   // {"UTIL_ValidateSoundName",  luasrc_UTIL_ValidateSoundName},
   {"ValidateSoundName",  luasrc_UTIL_ValidateSoundName},
   {"ClientPrint",  luasrc_ClientPrint},
+  {"SendLuaMessage", luasrc_SendLuaMessage},
   // {"UTIL_SayText",  luasrc_UTIL_SayText},
   {"SayText",  luasrc_UTIL_SayText},
   // {"UTIL_SayTextAll",  luasrc_UTIL_SayTextAll},

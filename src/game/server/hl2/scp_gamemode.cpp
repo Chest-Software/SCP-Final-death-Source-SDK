@@ -18,7 +18,7 @@ void SCPGamemodeConfigureServer() {
     }
     if(!s_Config) s_Config=new KeyValues("UnavailableGamemode");
     ConVarRef coop("spmp_coop"), engineCoop("coop");
-    const bool multiplayer=s_Config->GetBool("coop");
+    const bool multiplayer=gpGlobals->maxClients > 1 && s_Config->GetBool("coop");
     if(coop.IsValid()) coop.SetValue(multiplayer);
     if(engineCoop.IsValid()) engineCoop.SetValue(multiplayer);
     Msg("Lua gamemode: %s (%s rules).\n",s_Config->GetString("id"),multiplayer ? "co-op" : "single-player");

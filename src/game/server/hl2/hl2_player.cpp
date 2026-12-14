@@ -1095,6 +1095,7 @@ static int SelectSafeCharacterSequence(CHL2_Player *player, Activity movement)
 static int SelectHL2CharacterSequence( CHL2_Player *pPlayer, Activity preferred,
 	Activity fallback, Activity &selectedActivity )
 {
+	const int current = pPlayer->GetSequence();
 	const Activity candidates[] =
 	{
         MultiplayerCharacterActivity(pPlayer, preferred), pPlayer->Weapon_TranslateActivity(preferred), preferred,
@@ -1103,6 +1104,12 @@ static int SelectHL2CharacterSequence( CHL2_Player *pPlayer, Activity preferred,
 	};
 	for ( int i = 0; i < ARRAYSIZE( candidates ); ++i )
 	{
+		if ( current >= 0 && pPlayer->GetSequenceActivity( current ) == candidates[i] &&
+		     ( preferred == ACT_JUMP || pPlayer->SequenceLoops() || !pPlayer->IsSequenceFinished() ) )
+		{
+			selectedActivity = candidates[i];
+			return current;
+		}
 		int sequence = pPlayer->SelectWeightedSequence( candidates[i] );
 		if ( sequence >= 0 )
 		{
@@ -1190,7 +1197,12 @@ void CHL2_Player::SetAnimation( PLAYER_ANIM playerAnim )
 		return;
 	}
 	SetActivity( selectedActivity );
-	if ( GetSequence() != sequence || ( !SequenceLoops() && IsSequenceFinished() ) )
+	// A short jump clip can finish before the player lands. Hold its last pose
+	// until landing instead of sending another sequence reset to every client.
+	const bool airborne = preferred == ACT_JUMP;
+	const bool jumpRequested = playerAnim == PLAYER_JUMP || playerAnim == PLAYER_SUPERJUMP;
+	if ( GetSequence() != sequence ||
+	     ( !SequenceLoops() && ( airborne ? jumpRequested : IsSequenceFinished() ) ) )
 	{
 		ResetSequence( sequence );
 		SetCycle( 0.0f );
@@ -1265,6 +1277,9 @@ void CHL2_Player::PlayerRunCommand(CUserCmd *ucmd, IMoveHelper *moveHelper)
 //-----------------------------------------------------------------------------
 void CHL2_Player::Spawn(void)
 {
+	if ( IsRagdoll() )
+		m_nRenderFX = kRenderFxNone;
+	RemoveFlag( FL_TRANSRAGDOLL );
     ResetWeaponPickup();
     m_bWeaponPickupConsumed = false;
     m_bAllowWeaponPickup = false;
@@ -1277,6 +1292,8 @@ void CHL2_Player::Spawn(void)
 #endif
 
 	BaseClass::Spawn();
+	// Death makes the player non-solid. A live respawn must be hittable again.
+	RemoveSolidFlags( FSOLID_NOT_SOLID );
 	SCPApplyPlayerModel( this );
 
 	//
@@ -1307,6 +1324,14 @@ void CHL2_Player::Spawn(void)
 
 #ifdef HL2MP
 	UpdateLastKnownArea();
+#endif
+#ifdef LUA_SDK
+    if ( g_bLuaInitialized )
+    {
+        BEGIN_LUA_CALL_HOOK( "PlayerSpawnFinished" );
+        lua_pushplayer( L, this );
+        END_LUA_CALL_HOOK( 1, 0 );
+    }
 #endif
 }
 

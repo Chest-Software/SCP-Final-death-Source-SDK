@@ -7,6 +7,9 @@
 #include "cbase.h"
 #include "usermessages.h"
 #include <bitbuf.h>
+#if defined( CLIENT_DLL ) && defined( LUA_SDK )
+#include "luamanager.h"
+#endif
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
@@ -14,9 +17,28 @@
 void RegisterScriptMessages( void )
 {
 	usermessages->Register( "SavedConvar", -1 );
+#ifdef LUA_SDK
+    usermessages->Register( "LuaMessage", -1 );
+#endif
 }
 
 void RegisterUserMessages( void );
+
+#if defined( CLIENT_DLL ) && defined( LUA_SDK )
+USER_MESSAGE( LuaMessage )
+{
+    char channel[32], payload[192];
+    if ( !msg.ReadString( channel, sizeof( channel ) ) ||
+         !msg.ReadString( payload, sizeof( payload ) ) ||
+         !g_bLuaInitialized || !L )
+        return;
+
+    BEGIN_LUA_CALL_HOOK( "ServerMessage" );
+    lua_pushstring( L, channel );
+    lua_pushstring( L, payload );
+    END_LUA_CALL_HOOK( 2, 0 );
+}
+#endif
 
 //-----------------------------------------------------------------------------
 // Purpose: Force registration on .dll load

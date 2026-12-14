@@ -1,0 +1,13 @@
+"VertexLitGeneric"
+{
+	"$baseTexture" "models\humans\male\ted_facemap"
+                "$bumpmap"    "models\humans\male\ted_facemap_n"
+                "$phong" "1"
+	"$phongexponent" "5"
+	"$phongboost" "1"	
+	"$phongfresnelranges"	"[.1 0.2 1]"
+	"$halflambert" "1"
+	"$nocull" 1
+
+ "$color2" "[0.72 0.8 0.72]"
+}

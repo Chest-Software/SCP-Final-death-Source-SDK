@@ -9,6 +9,7 @@ $Macro GAMENAME 	"hl2" [!$SOURCESDK]
 $Macro GAMENAME 	"mod_hl2" [$SOURCESDK]
 
 $Include "$SRCDIR\game\server\server_base.vpc"
+$Include "$SRCDIR\game\server\nav_mesh.vpc"
 
 $Configuration
 {
@@ -234,6 +235,7 @@ $Project "Server (HL2)"
 			$File	"hl2\npc_vortigaunt_episodic.cpp"
 			$File	"hl2\npc_vortigaunt_episodic.h"
 			$File	"hl2\npc_zombie.cpp"
+			$File "hl2\npc_scp_infected.cpp"
 			$File	"hl2\point_apc_controller.cpp"
 			$File	"hl2\prop_combine_ball.cpp"
 			$File	"hl2\prop_combine_ball.h"

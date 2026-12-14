@@ -172,6 +172,64 @@ static ConVar r_eyewaterepsilon( "r_eyewaterepsilon", "10.0f", FCVAR_CHEAT );
 static ConVar pyro_dof( "pyro_dof", "1", FCVAR_ARCHIVE );
 #endif
 
+// Depth-of-field focus planes follow Alien Swarm's near/far focus model.
+// The camera depth pass keeps viewmodels and HUD outside the blur.
+static ConVar scp_dof( "scp_dof", "0", FCVAR_ARCHIVE, "Enable scene depth of field." );
+static ConVar scp_dof_near_blur( "scp_dof_near_blur", "0", FCVAR_ARCHIVE, "Near full-blur distance in Source units.", true, 0, true, 32768 );
+static ConVar scp_dof_near_focus( "scp_dof_near_focus", "0", FCVAR_ARCHIVE, "Near edge of sharp focus in Source units.", true, 0, true, 32768 );
+static ConVar scp_dof_far_focus( "scp_dof_far_focus", "1200", FCVAR_ARCHIVE, "Far edge of sharp focus in Source units.", true, 0, true, 32768 );
+static ConVar scp_dof_far_blur( "scp_dof_far_blur", "4000", FCVAR_ARCHIVE, "Far full-blur distance in Source units.", true, 0, true, 32768 );
+static ConVar scp_dof_radius( "scp_dof_radius", "4", FCVAR_ARCHIVE, "Maximum blur radius in pixels at 1080p.", true, 0, true, 16 );
+static ConVar scp_dof_debug( "scp_dof_debug", "0", FCVAR_CHEAT, "Show linear scene depth instead of blur." );
+
+static bool SCPDepthOfFieldEnabled()
+{
+    return scp_dof.GetBool() && scp_dof_radius.GetFloat() > 0 &&
+        engine->IsInGame() && !engine->IsLevelMainMenuBackground() &&
+        !building_cubemaps.GetBool() && g_pMaterialSystemHardwareConfig->SupportsPixelShaders_2_b();
+}
+
+static void SCPDrawDepthOfField( const CViewSetup &view )
+{
+    if ( !SCPDepthOfFieldEnabled() || view.width <= 0 || view.height <= 0 )
+        return;
+
+    IMaterial *material = materials->FindMaterial( "effects/scp_dof", TEXTURE_GROUP_OTHER );
+    ITexture *depth = materials->FindTexture( "_rt_SCPDepth", TEXTURE_GROUP_RENDER_TARGET );
+    if ( material->IsErrorMaterial() || depth->IsError() || depth->GetImageFormat() != IMAGE_FORMAT_NV_INTZ )
+        return;
+
+    Rect_t source;
+    UpdateScreenEffectTexture( 0, view.x, view.y, view.width, view.height, false, &source );
+    ITexture *frame = GetFullFrameFrameBufferTexture( 0 );
+    if ( frame->IsError() || source.width <= 0 || source.height <= 0 )
+        return;
+
+    const float nearBlur = scp_dof_near_blur.GetFloat();
+    const float nearFocus = MAX( nearBlur, scp_dof_near_focus.GetFloat() );
+    const float farFocus = MAX( nearFocus, scp_dof_far_focus.GetFloat() );
+    const float farBlur = MAX( farFocus + 1.0f, scp_dof_far_blur.GetFloat() );
+    const float values[] = {
+        nearBlur, nearFocus, farFocus, farBlur,
+        scp_dof_radius.GetFloat() * view.height / 1080.0f / frame->GetActualWidth(),
+        scp_dof_radius.GetFloat() * view.height / 1080.0f / frame->GetActualHeight(),
+        view.zFar, scp_dof_debug.GetFloat(),
+        source.x / (float)frame->GetActualWidth(), source.y / (float)frame->GetActualHeight(),
+        source.width / (float)frame->GetActualWidth(), source.height / (float)frame->GetActualHeight(),
+        0.0f, view.zNear,
+        view.width / (float)depth->GetActualWidth(), view.height / (float)depth->GetActualHeight()
+    };
+    const char *names[] = { "$c0_x", "$c0_y", "$c0_z", "$c0_w", "$c1_x", "$c1_y", "$c1_z", "$c1_w",
+        "$c2_x", "$c2_y", "$c2_z", "$c2_w", "$c3_x", "$c3_y", "$c3_z", "$c3_w" };
+    for ( int i = 0; i < ARRAYSIZE(values); ++i )
+        material->FindVar( names[i], NULL )->SetFloatValue( values[i] );
+
+    CMatRenderContextPtr context( materials );
+    context->DrawScreenSpaceRectangle( material, view.x, view.y, view.width, view.height,
+        source.x, source.y, source.x + source.width - 1, source.y + source.height - 1,
+        frame->GetActualWidth(), frame->GetActualHeight() );
+}
+
 extern ConVar cl_leveloverview;
 
 extern ConVar localplayer_visionflags;
@@ -797,6 +855,7 @@ CLIENTEFFECT_REGISTER_BEGIN( PrecachePostProcessingEffects )
 	CLIENTEFFECT_MATERIAL( "dev/copyfullframefb" )
 	CLIENTEFFECT_MATERIAL( "dev/engine_post" )
 	CLIENTEFFECT_MATERIAL( "dev/motion_blur" )
+    CLIENTEFFECT_MATERIAL( "effects/scp_dof" )
 	CLIENTEFFECT_MATERIAL( "dev/upscale" )
 
 #ifdef TF_CLIENT_DLL
@@ -2119,6 +2178,20 @@ void CViewRender::RenderView( const CViewSetup &viewRender, int nClearFlags, int
 			}
 		}
 
+        bool hasDepthOfFieldTexture = false;
+        if ( SCPDepthOfFieldEnabled() && !g_pIntroData && materials->SupportsShadowDepthTextures() )
+        {
+            ITexture *depth = materials->FindTexture( "_rt_SCPDepth", TEXTURE_GROUP_RENDER_TARGET );
+            ITexture *dummy = materials->FindTexture( "_rt_SCPDepthDummy", TEXTURE_GROUP_RENDER_TARGET );
+            if ( !depth->IsError() && !dummy->IsError() && depth->GetImageFormat() == IMAGE_FORMAT_NV_INTZ )
+            {
+                CViewSetup depthView = viewRender;
+                depthView.x = depthView.y = 0;
+                depthView.m_bDoBloomAndToneMapping = false;
+                hasDepthOfFieldTexture = UpdateShadowDepthTexture( dummy, depth, depthView );
+            }
+        }
+
 		// Render world and all entities, particles, etc.
 		if( !g_pIntroData )
 		{
@@ -2161,6 +2234,9 @@ void CViewRender::RenderView( const CViewSetup &viewRender, int nClearFlags, int
 		}
 
 		GetClientModeNormal()->DoPostScreenSpaceEffects( &viewRender );
+
+        if ( hasDepthOfFieldTexture )
+            SCPDrawDepthOfField( viewRender );
 
 		// Now actually draw the viewmodel
 		DrawViewModels( viewRender, whatToDraw & RENDERVIEW_DRAWVIEWMODEL );
@@ -5477,12 +5553,8 @@ void CBaseWorldView::DrawSetup( float waterHeight, int nSetupFlags, float waterZ
 	}
 
 #ifdef TF_CLIENT_DLL
-	bool bVisionOverride = ( localplayer_visionflags.GetInt() & ( 0x01 ) ); // Pyro-vision Goggles
-
-	if ( savedViewID == VIEW_MAIN && bVisionOverride && pyro_dof.GetBool() )
-	{
-		SSAO_DepthPass();
-	}
+    if ( savedViewID == VIEW_MAIN && (localplayer_visionflags.GetInt() & 0x01) && pyro_dof.GetBool() )
+        SSAO_DepthPass();
 #endif
 
 	g_CurrentViewID = savedViewID;
@@ -5561,6 +5633,14 @@ void CBaseWorldView::DrawExecute( float waterHeight, view_id_t viewID, float wat
 	{
 		DrawWorld( waterZAdjust );
 		DrawOpaqueRenderables( DepthMode );
+
+#ifdef HL2_CLIENT_DLL
+		if ( viewID == VIEW_MAIN && !( m_DrawFlags & ( DF_RENDER_REFLECTION | DF_RENDER_REFRACTION ) ) )
+		{
+			extern void SCPDrawFirstPersonLegs();
+			SCPDrawFirstPersonLegs();
+		}
+#endif
 
 #ifdef TF_CLIENT_DLL
 		bool bVisionOverride = ( localplayer_visionflags.GetInt() & ( 0x01 ) ); // Pyro-vision Goggles

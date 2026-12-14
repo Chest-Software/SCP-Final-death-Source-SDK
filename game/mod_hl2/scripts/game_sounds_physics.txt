@@ -15,8 +15,10 @@
 	"volume"			"1.0"
 	"rndwave"
 	{
-		"wave"		"player/footsteps/concrete1.wav"
-		"wave"		"player/footsteps/concrete3.wav"
+		"wave"		"player/footsteps/scpcb/step1.wav"
+		"wave"		"player/footsteps/scpcb/step3.wav"
+		"wave"		"player/footsteps/scpcb/step5.wav"
+		"wave"		"player/footsteps/scpcb/step7.wav"
 	}
 }
 
@@ -27,8 +29,10 @@
 	"volume"			"1.0"
 	"rndwave"
 	{
-		"wave"		"player/footsteps/concrete2.wav"
-		"wave"		"player/footsteps/concrete4.wav"
+		"wave"		"player/footsteps/scpcb/step2.wav"
+		"wave"		"player/footsteps/scpcb/step4.wav"
+		"wave"		"player/footsteps/scpcb/step6.wav"
+		"wave"		"player/footsteps/scpcb/step8.wav"
 	}
 }
 
@@ -94,8 +98,10 @@
 	"volume"		"1.0"
 	"rndwave"
 	{
-		"wave"		"player/footsteps/metal1.wav"
-		"wave"		"player/footsteps/metal3.wav"
+		"wave"		"player/footsteps/scpcb/stepmetal1.wav"
+		"wave"		"player/footsteps/scpcb/stepmetal3.wav"
+		"wave"		"player/footsteps/scpcb/stepmetal5.wav"
+		"wave"		"player/footsteps/scpcb/stepmetal7.wav"
 	}
 }
 
@@ -106,8 +112,10 @@
 	"volume"		"1.0"
 	"rndwave"
 	{
-		"wave"		"player/footsteps/metal2.wav"
-		"wave"		"player/footsteps/metal4.wav"
+		"wave"		"player/footsteps/scpcb/stepmetal2.wav"
+		"wave"		"player/footsteps/scpcb/stepmetal4.wav"
+		"wave"		"player/footsteps/scpcb/stepmetal6.wav"
+		"wave"		"player/footsteps/scpcb/stepmetal8.wav"
 	}
 }
 
@@ -188,8 +196,8 @@
 	"volume"		"1.0"
 	"rndwave"
 	{
-		"wave"		"player/footsteps/dirt1.wav"
-		"wave"		"player/footsteps/dirt3.wav"
+		"wave"		"player/footsteps/scpcb/stepforest1.wav"
+		"wave"		"player/footsteps/scpcb/stepforest3.wav"
 	}
 }
 
@@ -200,8 +208,8 @@
 	"volume"		"1.0"
 	"rndwave"
 	{
-		"wave"		"player/footsteps/dirt2.wav"
-		"wave"		"player/footsteps/dirt4.wav"
+		"wave"		"player/footsteps/scpcb/stepforest2.wav"
+		"wave"		"player/footsteps/scpcb/stepforest3.wav"
 	}
 }
 
@@ -290,8 +298,8 @@
 	"pitch"			"PITCH_NORM"
 	"rndwave"
 	{
-		"wave"		"player/footsteps/grass1.wav"
-		"wave"		"player/footsteps/grass3.wav"
+		"wave"		"player/footsteps/scpcb/stepforest1.wav"
+		"wave"		"player/footsteps/scpcb/stepforest3.wav"
 	}
 }
 
@@ -302,8 +310,8 @@
 	"pitch"			"PITCH_NORM"
 	"rndwave"
 	{
-		"wave"		"player/footsteps/grass2.wav"
-		"wave"		"player/footsteps/grass4.wav"
+		"wave"		"player/footsteps/scpcb/stepforest2.wav"
+		"wave"		"player/footsteps/scpcb/stepforest3.wav"
 	}
 }
 
@@ -314,8 +322,10 @@
 	"pitch"			"PITCH_NORM"
 	"rndwave"
 	{
-		"wave"		"player/footsteps/metalgrate1.wav"
-		"wave"		"player/footsteps/metalgrate3.wav"
+		"wave"		"player/footsteps/scpcb/stepmetal1.wav"
+		"wave"		"player/footsteps/scpcb/stepmetal3.wav"
+		"wave"		"player/footsteps/scpcb/stepmetal5.wav"
+		"wave"		"player/footsteps/scpcb/stepmetal7.wav"
 	}
 }
 
@@ -326,8 +336,10 @@
 	"pitch"			"PITCH_NORM"
 	"rndwave"
 	{
-		"wave"		"player/footsteps/metalgrate2.wav"
-		"wave"		"player/footsteps/metalgrate4.wav"
+		"wave"		"player/footsteps/scpcb/stepmetal2.wav"
+		"wave"		"player/footsteps/scpcb/stepmetal4.wav"
+		"wave"		"player/footsteps/scpcb/stepmetal6.wav"
+		"wave"		"player/footsteps/scpcb/stepmetal8.wav"
 	}
 }
 
@@ -393,8 +405,10 @@
 	"pitch"			"PITCH_NORM"
 	"rndwave"
 	{
-		"wave"		"player/footsteps/duct2.wav"
-		"wave"		"player/footsteps/duct4.wav"
+		"wave"		"player/footsteps/scpcb/stepmetal1.wav"
+		"wave"		"player/footsteps/scpcb/stepmetal3.wav"
+		"wave"		"player/footsteps/scpcb/stepmetal5.wav"
+		"wave"		"player/footsteps/scpcb/stepmetal7.wav"
 	}
 }
 
@@ -404,8 +418,10 @@
 	"volume"		"1.0"
 	"rndwave"
 	{
-		"wave"		"player/footsteps/duct1.wav"
-		"wave"		"player/footsteps/duct3.wav"
+		"wave"		"player/footsteps/scpcb/stepmetal2.wav"
+		"wave"		"player/footsteps/scpcb/stepmetal4.wav"
+		"wave"		"player/footsteps/scpcb/stepmetal6.wav"
+		"wave"		"player/footsteps/scpcb/stepmetal8.wav"
 	}
 }
 
@@ -430,8 +446,10 @@
 	"pitch"			"PITCH_NORM"
 	"rndwave"
 	{
-		"wave"		"player/footsteps/tile1.wav"
-		"wave"		"player/footsteps/tile3.wav"
+		"wave"		"player/footsteps/scpcb/step1.wav"
+		"wave"		"player/footsteps/scpcb/step3.wav"
+		"wave"		"player/footsteps/scpcb/step5.wav"
+		"wave"		"player/footsteps/scpcb/step7.wav"
 	}
 }
 
@@ -442,8 +460,10 @@
 	"pitch"			"PITCH_NORM"
 	"rndwave"
 	{
-		"wave"		"player/footsteps/tile2.wav"
-		"wave"		"player/footsteps/tile4.wav"
+		"wave"		"player/footsteps/scpcb/step2.wav"
+		"wave"		"player/footsteps/scpcb/step4.wav"
+		"wave"		"player/footsteps/scpcb/step6.wav"
+		"wave"		"player/footsteps/scpcb/step8.wav"
 	}
 }
 
@@ -584,8 +604,10 @@
 	"pitch"			"PITCH_NORM"
 	"rndwave"
 	{
-		"wave"		"player/footsteps/ladder1.wav"
-		"wave"		"player/footsteps/ladder3.wav"
+		"wave"		"player/footsteps/scpcb/stepmetal1.wav"
+		"wave"		"player/footsteps/scpcb/stepmetal3.wav"
+		"wave"		"player/footsteps/scpcb/stepmetal5.wav"
+		"wave"		"player/footsteps/scpcb/stepmetal7.wav"
 	}
 }
 
@@ -596,8 +618,10 @@
 	"pitch"			"PITCH_NORM"
 	"rndwave"
 	{
-		"wave"		"player/footsteps/ladder2.wav"
-		"wave"		"player/footsteps/ladder4.wav"
+		"wave"		"player/footsteps/scpcb/stepmetal2.wav"
+		"wave"		"player/footsteps/scpcb/stepmetal4.wav"
+		"wave"		"player/footsteps/scpcb/stepmetal6.wav"
+		"wave"		"player/footsteps/scpcb/stepmetal8.wav"
 	}
 }
 
@@ -852,8 +876,10 @@
 	"pitch"			"PITCH_NORM"
 	"rndwave"
 	{
-		"wave"		"player/footsteps/concrete1.wav"
-		"wave"		"player/footsteps/concrete3.wav"
+		"wave"		"player/footsteps/scpcb/step1.wav"
+		"wave"		"player/footsteps/scpcb/step3.wav"
+		"wave"		"player/footsteps/scpcb/step5.wav"
+		"wave"		"player/footsteps/scpcb/step7.wav"
 	}
 }
 
@@ -864,8 +890,10 @@
 	"pitch"			"PITCH_NORM"
 	"rndwave"
 	{
-		"wave"		"player/footsteps/concrete2.wav"
-		"wave"		"player/footsteps/concrete4.wav"
+		"wave"		"player/footsteps/scpcb/step2.wav"
+		"wave"		"player/footsteps/scpcb/step4.wav"
+		"wave"		"player/footsteps/scpcb/step6.wav"
+		"wave"		"player/footsteps/scpcb/step8.wav"
 	}
 }
 
@@ -1044,8 +1072,10 @@
 	"pitch"			"PITCH_NORM"
 	"rndwave"
 	{
-		"wave"		"player/footsteps/chainlink1.wav"
-		"wave"		"player/footsteps/chainlink3.wav"
+		"wave"		"player/footsteps/scpcb/stepmetal1.wav"
+		"wave"		"player/footsteps/scpcb/stepmetal3.wav"
+		"wave"		"player/footsteps/scpcb/stepmetal5.wav"
+		"wave"		"player/footsteps/scpcb/stepmetal7.wav"
 	}
 }
 
@@ -1056,8 +1086,10 @@
 	"pitch"			"PITCH_NORM"
 	"rndwave"
 	{
-		"wave"		"player/footsteps/chainlink2.wav"
-		"wave"		"player/footsteps/chainlink4.wav"
+		"wave"		"player/footsteps/scpcb/stepmetal2.wav"
+		"wave"		"player/footsteps/scpcb/stepmetal4.wav"
+		"wave"		"player/footsteps/scpcb/stepmetal6.wav"
+		"wave"		"player/footsteps/scpcb/stepmetal8.wav"
 	}
 }
 
@@ -1833,8 +1865,10 @@
 	"pitch"			"PITCH_NORM"
 	"rndwave"
 	{
-		"wave"		"physics/plaster/ceiling_tile_step1.wav"
-		"wave"		"physics/plaster/ceiling_tile_step3.wav"
+		"wave"		"player/footsteps/scpcb/step1.wav"
+		"wave"		"player/footsteps/scpcb/step3.wav"
+		"wave"		"player/footsteps/scpcb/step5.wav"
+		"wave"		"player/footsteps/scpcb/step7.wav"
 	}
 }
 
@@ -1845,8 +1879,10 @@
 	"pitch"			"PITCH_NORM"
 	"rndwave"
 	{
-		"wave"		"physics/plaster/ceiling_tile_step2.wav"
-		"wave"		"physics/plaster/ceiling_tile_step4.wav"
+		"wave"		"player/footsteps/scpcb/step2.wav"
+		"wave"		"player/footsteps/scpcb/step4.wav"
+		"wave"		"player/footsteps/scpcb/step6.wav"
+		"wave"		"player/footsteps/scpcb/step8.wav"
 	}
 }
 
@@ -1926,8 +1962,10 @@
 	"pitch"			"PITCH_NORM"
 	"rndwave"
 	{
-		"wave"		"physics/plaster/drywall_footstep1.wav"
-		"wave"		"physics/plaster/drywall_footstep3.wav"
+		"wave"		"player/footsteps/scpcb/step1.wav"
+		"wave"		"player/footsteps/scpcb/step3.wav"
+		"wave"		"player/footsteps/scpcb/step5.wav"
+		"wave"		"player/footsteps/scpcb/step7.wav"
 	}
 }
 
@@ -1938,8 +1976,10 @@
 	"pitch"			"PITCH_NORM"
 	"rndwave"
 	{
-		"wave"		"physics/plaster/drywall_footstep2.wav"
-		"wave"		"physics/plaster/drywall_footstep4.wav"
+		"wave"		"player/footsteps/scpcb/step2.wav"
+		"wave"		"player/footsteps/scpcb/step4.wav"
+		"wave"		"player/footsteps/scpcb/step6.wav"
+		"wave"		"player/footsteps/scpcb/step8.wav"
 	}
 }
 
@@ -3550,8 +3590,10 @@
 	"pitch"			"PITCH_NORM"
 	"rndwave"
 	{
-		"wave"		"physics/metal/metal_box_footstep1.wav"
-		"wave"		"physics/metal/metal_box_footstep3.wav"
+		"wave"		"player/footsteps/scpcb/stepmetal1.wav"
+		"wave"		"player/footsteps/scpcb/stepmetal3.wav"
+		"wave"		"player/footsteps/scpcb/stepmetal5.wav"
+		"wave"		"player/footsteps/scpcb/stepmetal7.wav"
 	}
 }
 
@@ -3562,8 +3604,10 @@
 	"pitch"			"PITCH_NORM"
 	"rndwave"
 	{
-		"wave"		"physics/metal/metal_box_footstep2.wav"
-		"wave"		"physics/metal/metal_box_footstep4.wav"
+		"wave"		"player/footsteps/scpcb/stepmetal2.wav"
+		"wave"		"player/footsteps/scpcb/stepmetal4.wav"
+		"wave"		"player/footsteps/scpcb/stepmetal6.wav"
+		"wave"		"player/footsteps/scpcb/stepmetal8.wav"
 	}
 }
 

@@ -22,7 +22,9 @@ static ConVar cl_scp_playerskin( "cl_scp_playerskin", "0", FCVAR_USERINFO,
 bool GamepadUICanOpenAdminMenu()
 {
     ConVarRef cheats( "sv_cheats" );
-    return GamepadUI::GetInstance().IsInLevel() && cheats.IsValid() && cheats.GetBool();
+    ConVarRef access( "cl_scp_admin_access", true );
+    return GamepadUI::GetInstance().IsInLevel() &&
+        ( ( cheats.IsValid() && cheats.GetBool() ) || ( access.IsValid() && access.GetBool() ) );
 }
 
 namespace
@@ -367,12 +369,14 @@ public:
         if ( !V_strnicmp( command, "self ", 5 ) )
         {
             const char *action = command + 5;
-            if ( !V_stricmp( action, "noclip" ) ) Send( "noclip" );
-            else
+            const char *allowed[] = { "health", "armor", "ammo", "god", "noclip" };
+            for ( const char *name : allowed )
             {
-                const char *allowed[] = { "health", "armor", "ammo", "god" };
-                for ( int i = 0; i < ARRAYSIZE( allowed ); ++i )
-                    if ( !V_stricmp( action, allowed[i] ) ) { char cmd[64]; V_snprintf( cmd, sizeof( cmd ), "cmd scp_admin %s", allowed[i] ); Send( cmd ); }
+                if ( V_stricmp( action, name ) ) continue;
+                char cmd[64];
+                V_snprintf( cmd, sizeof( cmd ), "cmd scp_admin %s", name );
+                Send( cmd );
+                break;
             }
             return;
         }
@@ -888,7 +892,7 @@ void GamepadUIOpenAdminMenu()
     else s_AdminMenuPanel = new AdminMenuPanel();
 }
 
-CON_COMMAND_F( scp_adminmenu, "Open the admin menu (in-game, sv_cheats 1).", FCVAR_CHEAT )
+CON_COMMAND( scp_adminmenu, "Open the admin menu when permitted." )
 {
     GamepadUIOpenAdminMenu();
 }

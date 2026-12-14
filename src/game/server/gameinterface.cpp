@@ -12,6 +12,9 @@
 #include "game.h"
 #include "entityapi.h"
 #include "client.h"
+#ifdef HL2_DLL
+#include "hl2/scp_admin.h"
+#endif
 #include "saverestore.h"
 #include "entitylist.h"
 #include "gamerules.h"
@@ -959,10 +962,71 @@ bool CServerGameDLL::IsRestoring()
 
 float g_flServerCurTime = 0.0f;
 
+static ConVar scp_server_verbose_startup( "scp_server_verbose_startup", "0", 0,
+    "Show known bundled asset diagnostics during server startup." );
+
+namespace
+{
+SpewOutputFunc_t s_PreviousStartupSpew = nullptr;
+
+SpewRetval_t ServerStartupSpew( SpewType_t type, const tchar *message )
+{
+    if ( type == SPEW_WARNING || type == SPEW_MESSAGE )
+    {
+        // Keep Lua errors, missing models and diagnostics from custom content visible.
+        if ( V_stristr( message, "Missing SCP client resource: materials/detail/metal_detail_01.vtf" ) ||
+             V_stristr( message, "Missing SCP client resource: materials/models/effects/vol_light001.vmt" ) ||
+             ( ( V_stristr( message, "KeyValues Error:" ) || V_stristr( message, "is multiply defined in material" ) ) &&
+               ( V_stristr( message, "models/weapons/tfa_ins2/akm/akm_grips.vmt" ) ||
+                 V_stristr( message, "models/weapons/tfa_ins2/akm/akm_compensator.vmt" ) ||
+                 V_stristr( message, "models/weapons/tfa_ins2/hk416/mag" ) ||
+                 V_stristr( message, "models/weapons/tfa_ins2/spas12_bri/shotgun_diffuse.vmt" ) ||
+                 V_stristr( message, "models/weapons/tfa_ins2/imi_uzi/uzidiffuse" ) ||
+                 V_stristr( message, "models/weapons/tfa_nmrih/me_abrasivesaw/" ) ||
+                 V_stristr( message, "models/weapons/tfa_nmrih/me_kitknife/" ) ||
+                 V_stristr( message, "models/weapons/tfa_nmrih/me_pickaxe/" ) ||
+                 V_stristr( message, "models/weapons/v_models/msr/msr_barrel.vmt" ) ||
+                 V_stristr( message, "hassty/scpmtfr/wep_1stp_ak12.vmt" ) ) ) ||
+             ( V_stristr( message, "TFACubemapMultiplier" ) &&
+               ( V_stristr( message, "models/weapons/tfa_grovez/ak12/" ) ||
+                 V_stristr( message, "models/weapons/tfa_grovez/ammo/545x39/7n6" ) ) ) ||
+             V_stristr( message, "Script not found (scripts/vscripts/mapspawn.nut)" ) ||
+             V_stristr( message, "Error loading cfg/vscript_convar_allowlist.txt" ) )
+            return SPEW_CONTINUE;
+    }
+    return s_PreviousStartupSpew( type, message );
+}
+
+class ScopedServerStartupSpew
+{
+public:
+    explicit ScopedServerStartupSpew( bool background = false )
+    {
+        if ( background || gpGlobals->maxClients <= 1 || scp_server_verbose_startup.GetBool() )
+            return;
+        SpewOutputFunc_t previous = GetSpewOutputFunc();
+        if ( !previous || previous == ServerStartupSpew )
+            return;
+        s_PreviousStartupSpew = previous;
+        SpewOutputFunc( ServerStartupSpew );
+        m_Installed = true;
+    }
+
+    ~ScopedServerStartupSpew()
+    {
+        if ( m_Installed && GetSpewOutputFunc() == ServerStartupSpew )
+            SpewOutputFunc( s_PreviousStartupSpew );
+    }
+private:
+    bool m_Installed = false;
+};
+}
+
 // Called any time a new level is started (after GameInit() also on level transitions within a game)
 bool CServerGameDLL::LevelInit( const char *pMapName, char const *pMapEntities, char const *pOldLevel, char const *pLandmarkName, bool loadGame, bool background )
 {
 	VPROF("CServerGameDLL::LevelInit");
+	ScopedServerStartupSpew startupSpew( background );
 
 	g_flServerCurTime = gpGlobals->curtime;
 
@@ -988,6 +1052,11 @@ bool CServerGameDLL::LevelInit( const char *pMapName, char const *pMapEntities, 
 	luasrc_LoadWeapons();
 	luasrc_LoadEntities();
 	// luasrc_LoadEffects();
+
+    // The background map and ordinary saves use campaign rules. Explicit
+    // GamepadUI sessions set their mode after disconnecting from this map.
+    if ( background || ( loadGame && !V_stricmp( gamemode.GetString(), "breach" ) ) )
+        gamemode.SetValue( "campaign" );
 
 	// Mount this mode before its init.lua/cl_init.lua can require content modules.
     luasrc_MountGamemodeContent(gamemode.GetString());
@@ -1150,6 +1219,7 @@ bool g_bCheckForChainedActivate;
 
 void CServerGameDLL::ServerActivate( edict_t *pEdictList, int edictCount, int clientMax )
 {
+	ScopedServerStartupSpew startupSpew;
 	// HACKHACK: UNDONE: We need to redesign the main loop with respect to save/load/server activate
 	if ( g_InRestore )
 		return;
@@ -2750,6 +2820,10 @@ void CServerGameEnts::CheckTransmit( CCheckTransmitInfo *pInfo, const unsigned s
 
 
 CServerGameClients g_ServerGameClients;
+#if defined( LUA_SDK )
+static ConVar breach_max_players( "breach_max_players", "0", FCVAR_ARCHIVE,
+	"Maximum human players in NUS. Zero uses the server's available slots.", true, 0.0f, false, 0.0f );
+#endif
 // INTERFACEVERSION_SERVERGAMECLIENTS_VERSION_3 is compatible with the latest since we're only adding things to the end, so expose that as well.
 EXPOSE_SINGLE_INTERFACE_GLOBALVAR(CServerGameClients, IServerGameClients003, INTERFACEVERSION_SERVERGAMECLIENTS_VERSION_3, g_ServerGameClients );
 EXPOSE_SINGLE_INTERFACE_GLOBALVAR(CServerGameClients, IServerGameClients004, INTERFACEVERSION_SERVERGAMECLIENTS_VERSION_4, g_ServerGameClients );
@@ -2770,7 +2844,32 @@ bool CServerGameClients::ClientConnect( edict_t *pEdict, const char *pszName, co
 {	
 	if ( !g_pGameRules )
 		return false;
-	
+
+#if defined( LUA_SDK )
+	if ( g_bLuaInitialized && gpGlobals->eLoadType != MapLoad_Background )
+	{
+		int connectedPlayers = 0;
+		const int joiningSlot = engine->IndexOfEdict( pEdict );
+		for ( int slot = 1; slot <= gpGlobals->maxClients; ++slot )
+		{
+			if ( slot != joiningSlot && engine->GetPlayerNetInfo( slot ) )
+				++connectedPlayers;
+		}
+
+		const int stackTop = lua_gettop( L );
+		BEGIN_LUA_CALL_HOOK( "ClientConnect" );
+		lua_pushinteger( L, connectedPlayers );
+		END_LUA_CALL_HOOK( 1, 1 );
+		if ( lua_gettop( L ) > stackTop && lua_type( L, -1 ) == LUA_TSTRING )
+		{
+			V_strncpy( reject, lua_tostring( L, -1 ), maxrejectlen );
+			lua_settop( L, stackTop );
+			return false;
+		}
+		lua_settop( L, stackTop );
+	}
+#endif
+
 	return g_pGameRules->ClientConnected( pEdict, pszName, pszAddress, reject, maxrejectlen );
 }
 
@@ -2844,6 +2943,9 @@ void CServerGameClients::ClientDisconnect( edict_t *pEdict )
 	CBasePlayer *player = ( CBasePlayer * )CBaseEntity::Instance( pEdict );
 	if ( player )
 	{
+#ifdef HL2_DLL
+		SCPAdminClientDisconnect( player );
+#endif
 		if ( !g_fGameOver )
 		{
 			player->SetMaxSpeed( 0.0f );

@@ -399,34 +399,37 @@ static bool SCPPrepareStartup(int showWindow, int& exitStatus)
         exitStatus = ShowStartupError(L"Could not read the launch arguments.", GetLastError());
         return true;
     }
-    bool hasGame = false, hasGamepad = false, disableGamepad = false, hasDisplayMode = false;
+    bool hasGame = false, hasGamepad = false, disableGamepad = false;
+    bool hasStartupAction = false;
+    const wchar_t *gameArgument = nullptr;
     std::wstring command = QuoteArgument(executable);
     for (int i = 1; i < count; ++i)
     {
         hasGame |= !_wcsicmp(arguments[i], L"-game");
+        if (!_wcsicmp(arguments[i], L"-game") && i + 1 < count)
+            gameArgument = arguments[i + 1];
         hasGamepad |= !_wcsicmp(arguments[i], L"-gamepadui");
         disableGamepad |= !_wcsicmp(arguments[i], L"-nogamepadui");
-        hasDisplayMode |= !_wcsicmp(arguments[i], L"-windowed") ||
-            !_wcsicmp(arguments[i], L"-sw") ||
-            !_wcsicmp(arguments[i], L"-fullscreen") ||
-            !_wcsicmp(arguments[i], L"+mat_setvideomode");
+        hasStartupAction |= !_wcsicmp(arguments[i], L"+map") ||
+            !_wcsicmp(arguments[i], L"+map_background") || !_wcsicmp(arguments[i], L"+load") ||
+            !_wcsicmp(arguments[i], L"+connect") || !_wcsicmp(arguments[i], L"+exec") ||
+            !_wcsicmp(arguments[i], L"-dedicated");
         command += L" " + QuoteArgument(arguments[i]);
     }
+    std::wstring mod = gameArgument ? gameArgument : directory + L"\\mod_scp";
     LocalFree(arguments);
-    if (hasGame && (hasGamepad || disableGamepad) && hasDisplayMode)
+    if (!hasGame && GetFileAttributesW((mod + L"\\gameinfo.txt").c_str()) == INVALID_FILE_ATTRIBUTES)
+        mod = directory + L"\\scp";
+    const bool startMenuMap = !disableGamepad && !hasStartupAction &&
+        GetFileAttributesW((mod + L"\\maps\\background_scp049.bsp").c_str()) != INVALID_FILE_ATTRIBUTES;
+    if (hasGame && (hasGamepad || disableGamepad) && !startMenuMap)
         return false;
     if (!hasGame)
-    {
-        // ИЗМЕНЕНО: теперь проверяем mod_scp, а затем scp вместо hl2
-        std::wstring mod = directory + L"\\mod_scp";
-        if (GetFileAttributesW((mod + L"\\gameinfo.txt").c_str()) == INVALID_FILE_ATTRIBUTES)
-            mod = directory + L"\\scp";
         command += L" -game " + QuoteArgument(mod);
-    }
     if (!hasGamepad && !disableGamepad)
         command += L" -gamepadui";
-    if (!hasDisplayMode)
-        command += L" -windowed +mat_setvideomode 1280 720 1";
+    if (startMenuMap)
+        command += L" +map_background background_scp049";
     if (command.size() >= 32767)
     {
         exitStatus = ShowStartupError(L"The launch command line is too long.");

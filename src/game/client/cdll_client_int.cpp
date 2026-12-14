@@ -1757,13 +1757,12 @@ void CHLClient::LevelInitPreEntity( char const* pMapName )
 	luasrc_dofolder(L, LUA_PATH_GAME_SHARED);
 	luasrc_dofolder(L, LUA_PATH_GAME_CLIENT);
 
+	// Install paths before resolving modules used by weapons in a listen server.
+    luasrc_MountGamemodeContent(gamemode.GetString());
 	luasrc_LoadWeapons();
 	if (gpGlobals->maxClients>1) luasrc_LoadWeapons(LUA_PATH_CACHE "/");
 	luasrc_LoadEntities();
 	// luasrc_LoadEffects();
-
-	// Mount this mode before its init.lua/cl_init.lua can require content modules.
-    luasrc_MountGamemodeContent(gamemode.GetString());
 
     //Andrew; loadup base gamemode.
 	luasrc_LoadGamemode(LUA_BASE_GAMEMODE);
@@ -2448,6 +2447,10 @@ void OnRenderStart()
 
 	// Finally, link all the entities into the leaf system right before rendering.
 	C_BaseEntity::AddVisibleEntities();
+#ifdef HL2_CLIENT_DLL
+	extern void SCPPrepareFirstPersonLegs();
+	SCPPrepareFirstPersonLegs();
+#endif
 }
 
 

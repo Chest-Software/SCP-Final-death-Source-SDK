@@ -31,7 +31,7 @@
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 
-ConVar gamemode( "gamemode", "campaign", FCVAR_ARCHIVE | FCVAR_REPLICATED );
+ConVar gamemode( "gamemode", "campaign", FCVAR_REPLICATED );
 static char contentSearchPath[MAX_PATH];
 static char contentRelativePath[MAX_PATH];
 
@@ -395,6 +395,17 @@ LUA_API void luasrc_dumpstack(lua_State *L) {
   lua_pop(L, 1);  /* pop function */
 }
 
+static bool IsModeContentInBaseScan( const char *path, char *fullpath )
+{
+    if ( path[0] || !contentSearchPath[0] )
+        return false;
+    char mountedPrefix[MAX_PATH];
+    V_snprintf( mountedPrefix, sizeof( mountedPrefix ), "%s/", contentSearchPath );
+    V_FixSlashes( mountedPrefix, '/' );
+    V_FixSlashes( fullpath, '/' );
+    return !V_strnicmp( fullpath, mountedPrefix, V_strlen( mountedPrefix ) );
+}
+
 void luasrc_LoadEntities (const char *path)
 {
 	FileFindHandle_t fh;
@@ -430,6 +441,11 @@ void luasrc_LoadEntities (const char *path)
 				if ( filesystem->FileExists( filename, "MOD" ) )
 				{
 					filesystem->RelativePathToFullPath( filename, "MOD", fullpath, sizeof( fullpath ) );
+                    if ( IsModeContentInBaseScan( path, fullpath ) )
+                    {
+                        fn = filesystem->FindNext( fh );
+                        continue;
+                    }
 					lua_newtable( L );
 					char entDir[ MAX_PATH ];
 					Q_snprintf( entDir, sizeof( entDir ), "entities\\%s", className );
@@ -572,6 +588,11 @@ void luasrc_LoadWeapons (const char *path)
 				if ( filesystem->FileExists( filename, "MOD" ) )
 				{
 					filesystem->RelativePathToFullPath( filename, "MOD", fullpath, sizeof( fullpath ) );
+                    if ( IsModeContentInBaseScan( path, fullpath ) )
+                    {
+                        fn = filesystem->FindNext( fh );
+                        continue;
+                    }
 					lua_newtable( L );
 					char entDir[ MAX_PATH ];
 					Q_snprintf( entDir, sizeof( entDir ), "weapons\\%s", className );

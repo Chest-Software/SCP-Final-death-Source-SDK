@@ -1,0 +1,5 @@
+Footsteps from SCP - Containment Breach by Regalis and contributors.
+https://github.com/Regalis11/scpcb/tree/master/SFX/Step
+Creative Commons Attribution-ShareAlike 3.0
+https://creativecommons.org/licenses/by-sa/3.0/
+Converted from Ogg Vorbis to mono PCM WAV for Source.

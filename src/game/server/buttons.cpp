@@ -42,7 +42,7 @@ BEGIN_DATADESC( CBaseButton )
 	DEFINE_FIELD( m_bUnlockedSound, FIELD_CHARACTER ),	
 	DEFINE_FIELD( m_bUnlockedSentence, FIELD_CHARACTER ),
 	DEFINE_FIELD( m_bLocked, FIELD_BOOLEAN ),
-	DEFINE_FIELD( m_sNoise, FIELD_SOUNDNAME ),
+	DEFINE_KEYFIELD( m_sNoise, FIELD_SOUNDNAME, "presssound" ),
 	DEFINE_FIELD( m_flUseLockedTime, FIELD_TIME ),
 	DEFINE_FIELD( m_bSolidBsp, FIELD_BOOLEAN ),
 	

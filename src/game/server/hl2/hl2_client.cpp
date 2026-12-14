@@ -15,6 +15,7 @@
 
 #include "cbase.h"
 #include "hl2_player.h"
+#include "scp_admin.h"
 #include "scp_playermodels.h"
 #include "scp_gamemode.h"
 #include "hl2_gamerules.h"
@@ -67,6 +68,20 @@ void ClientActive( edict_t *pEdict, bool bLoadGame )
 	{
 		pPlayer->Spawn();
 	}
+	SCPAdminClientActive( pPlayer );
+
+	// The background map keeps a player slot for the engine, but it has
+	// its own camera. Enable it here so the local player already exists.
+	if ( !engine->IsDedicatedServer() && FStrEq( STRING( gpGlobals->mapname ), "background_scp049" ) )
+	{
+		CBaseEntity *camera = gEntList.FindEntityByName( nullptr, "scp_menu_camera" );
+		if ( camera && FClassnameIs( camera, "point_viewcontrol" ) )
+		{
+			camera->AcceptInput( "Enable", pPlayer, pPlayer, variant_t(), 0 );
+			if ( pPlayer->GetViewEntity() == camera )
+				DevMsg( "[SCP] Main menu camera is active.\n" );
+		}
+	}
 }
 
 
@@ -108,6 +123,16 @@ CBaseEntity* FindEntity( edict_t *pEdict, char *classname)
 void ClientGamePrecache( void )
 {
 	SCPPrecachePlayerModels();
+	for ( const char *family : { "step", "stepmetal", "stepforest" } )
+	{
+		const int count = FStrEq( family, "stepforest" ) ? 3 : 8;
+		for ( int i = 1; i <= count; ++i )
+		{
+			char sound[MAX_PATH];
+			V_snprintf( sound, sizeof( sound ), "player/footsteps/scpcb/%s%d.wav", family, i );
+			CBaseEntity::PrecacheSound( sound );
+		}
+	}
 	CBaseEntity::PrecacheModel("models/player.mdl");
 	CBaseEntity::PrecacheModel( "models/gibs/agibs.mdl" );
 	CBaseEntity::PrecacheModel ("models/weapons/v_hands.mdl");

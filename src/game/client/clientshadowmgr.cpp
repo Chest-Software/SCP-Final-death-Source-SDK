@@ -91,13 +91,18 @@ static ConVar r_flashlightmodels( "r_flashlightmodels", "1" );
 static ConVar r_shadowrendertotexture( "r_shadowrendertotexture", "0" );
 static ConVar r_flashlight_version2( "r_flashlight_version2", "0", FCVAR_CHEAT | FCVAR_DEVELOPMENTONLY );
 
-ConVar r_flashlightdepthtexture( "r_flashlightdepthtexture", "1", FCVAR_ALLOWED_IN_COMPETITIVE );
+ConVar r_flashlightdepthtexture( "r_flashlightdepthtexture", "1", FCVAR_ARCHIVE | FCVAR_ALLOWED_IN_COMPETITIVE );
 
 #if defined( _X360 )
 ConVar r_flashlightdepthres( "r_flashlightdepthres", "512" );
 #else
 ConVar r_flashlightdepthres( "r_flashlightdepthres", "1024" );
 #endif
+
+// Alien Swarm-style pool: nearest lights receive the high-resolution maps.
+static ConVar scp_shadow_maps( "scp_shadow_maps", "8", FCVAR_ARCHIVE, "Concurrent projected shadow maps.", true, 1, true, 16 );
+static ConVar scp_shadow_highres_maps( "scp_shadow_highres_maps", "2", FCVAR_ARCHIVE, "High-resolution maps in the shadow pool.", true, 0, true, 16 );
+static ConVar r_flashlightdepthreshigh( "r_flashlightdepthreshigh", "2048", FCVAR_ARCHIVE, "High-resolution shadow map size.", true, 256, true, 4096 );
 
 ConVar r_threaded_client_shadow_manager( "r_threaded_client_shadow_manager", "0" );
 
@@ -967,6 +972,8 @@ private:
 	// If either changes in a frame, PreRender() will catch it and do the appropriate allocation, deallocation or reallocation
 	bool m_bDepthTextureActive;
 	int m_nDepthTextureResolution; // Assume square (height == width)
+    int m_nDepthTextureResolutionHigh;
+    int m_nHighResDepthTextures;
 
 	CUtlVector< CTextureReference > m_DepthTextureCache;
 	CUtlVector< bool > m_DepthTextureCacheLocks;
@@ -1170,7 +1177,9 @@ CClientShadowMgr::CClientShadowMgr() :
 	m_RenderToTextureActive( false ),
 	m_bDepthTextureActive( false )
 {
-	m_nDepthTextureResolution = r_flashlightdepthres.GetInt();
+	m_nDepthTextureResolution = clamp( r_flashlightdepthres.GetInt(), 256, 4096 );
+    m_nDepthTextureResolutionHigh = r_flashlightdepthreshigh.GetInt();
+    m_nHighResDepthTextures = MIN( scp_shadow_highres_maps.GetInt(), scp_shadow_maps.GetInt() );
 	m_bThreaded = false;
 }
 
@@ -1291,7 +1300,7 @@ bool CClientShadowMgr::Init()
 	SetShadowBlobbyCutoffArea( 0.005 );
 
 	bool bTools = CommandLine()->CheckParm( "-tools" ) != NULL;
-	m_nMaxDepthTextureShadows = bTools ? 4 : 1;	// Just one shadow depth texture in games, more in tools
+	m_nMaxDepthTextureShadows = MAX( bTools ? 4 : 1, scp_shadow_maps.GetInt() );	// Keep the tool minimum while allowing several lights in game.
 
 	bool bLowEnd = ( g_pMaterialSystemHardwareConfig->GetDXSupportLevel() < 80 );
 
@@ -1338,7 +1347,12 @@ void CClientShadowMgr::InitDepthTextureShadows()
 
 	if( !m_bDepthTextureActive )
 	{
-		m_bDepthTextureActive = true;
+        m_bDepthTextureActive = true;
+        m_nDepthTextureResolution = clamp( r_flashlightdepthres.GetInt(), 256, 4096 );
+        m_nDepthTextureResolutionHigh = r_flashlightdepthreshigh.GetInt();
+        m_nMaxDepthTextureShadows = MAX( engine->IsInEditMode() ? 4 : 1, scp_shadow_maps.GetInt() );
+        m_nHighResDepthTextures = MIN( scp_shadow_highres_maps.GetInt(), m_nMaxDepthTextureShadows );
+        r_flashlightdepthres.SetValue( m_nDepthTextureResolution );
 
 		ImageFormat dstFormat  = materials->GetShadowDepthTextureFormat();	// Vendor-dependent depth texture format
 #if !defined( _X360 )
@@ -1349,10 +1363,10 @@ void CClientShadowMgr::InitDepthTextureShadows()
 #if defined( _X360 )
 		// For the 360, we'll be rendering depth directly into the dummy depth and Resolve()ing to the depth texture.
 		// only need the dummy surface, don't care about color results
-		m_DummyColorTexture.InitRenderTargetTexture( r_flashlightdepthres.GetInt(), r_flashlightdepthres.GetInt(), RT_SIZE_OFFSCREEN, IMAGE_FORMAT_BGR565, MATERIAL_RT_DEPTH_SHARED, false, "_rt_ShadowDummy" );
-		m_DummyColorTexture.InitRenderTargetSurface( r_flashlightdepthres.GetInt(), r_flashlightdepthres.GetInt(), IMAGE_FORMAT_BGR565, true );
+		m_DummyColorTexture.InitRenderTargetTexture( MAX( m_nDepthTextureResolution, m_nDepthTextureResolutionHigh ), MAX( m_nDepthTextureResolution, m_nDepthTextureResolutionHigh ), RT_SIZE_OFFSCREEN, IMAGE_FORMAT_BGR565, MATERIAL_RT_DEPTH_SHARED, false, "_rt_ShadowDummy" );
+		m_DummyColorTexture.InitRenderTargetSurface( MAX( m_nDepthTextureResolution, m_nDepthTextureResolutionHigh ), MAX( m_nDepthTextureResolution, m_nDepthTextureResolutionHigh ), IMAGE_FORMAT_BGR565, true );
 #else
-		m_DummyColorTexture.InitRenderTarget( r_flashlightdepthres.GetInt(), r_flashlightdepthres.GetInt(), RT_SIZE_OFFSCREEN, nullFormat, MATERIAL_RT_DEPTH_NONE, false, "_rt_ShadowDummy" );
+		m_DummyColorTexture.InitRenderTarget( MAX( m_nDepthTextureResolution, m_nDepthTextureResolutionHigh ), MAX( m_nDepthTextureResolution, m_nDepthTextureResolutionHigh ), RT_SIZE_OFFSCREEN, nullFormat, MATERIAL_RT_DEPTH_NONE, false, "_rt_ShadowDummy" );
 #endif
 
 		// Create some number of depth-stencil textures
@@ -1361,7 +1375,8 @@ void CClientShadowMgr::InitDepthTextureShadows()
 		for( int i=0; i < m_nMaxDepthTextureShadows; i++ )
 		{
 			CTextureReference depthTex;	// Depth-stencil surface
-			bool bFalse = false;
+            bool bFalse = false;
+            const int resolution = i < m_nHighResDepthTextures ? m_nDepthTextureResolutionHigh : m_nDepthTextureResolution;
 
 			char strRTName[64];
 			Q_snprintf( strRTName, ARRAYSIZE( strRTName ), "_rt_ShadowDepthTexture_%d", i );
@@ -1369,18 +1384,23 @@ void CClientShadowMgr::InitDepthTextureShadows()
 #if defined( _X360 )
 			// create a render target to use as a resolve target to get the shared depth buffer
 			// surface is effectively never used
-			depthTex.InitRenderTargetTexture( m_nDepthTextureResolution, m_nDepthTextureResolution, RT_SIZE_OFFSCREEN, dstFormat, MATERIAL_RT_DEPTH_NONE, false, strRTName );
+			depthTex.InitRenderTargetTexture( resolution, resolution, RT_SIZE_OFFSCREEN, dstFormat, MATERIAL_RT_DEPTH_NONE, false, strRTName );
 			depthTex.InitRenderTargetSurface( 1, 1, dstFormat, false );
 #else
-			depthTex.InitRenderTarget( m_nDepthTextureResolution, m_nDepthTextureResolution, RT_SIZE_OFFSCREEN, dstFormat, MATERIAL_RT_DEPTH_NONE, false, strRTName );
+			depthTex.InitRenderTarget( resolution, resolution, RT_SIZE_OFFSCREEN, dstFormat, MATERIAL_RT_DEPTH_NONE, false, strRTName );
 #endif
 
-			if ( i == 0 )
-			{
-				// Shadow may be resized during allocation (due to resolution constraints etc)
-				m_nDepthTextureResolution = depthTex->GetActualWidth();
-				r_flashlightdepthres.SetValue( m_nDepthTextureResolution );
-			}
+            // Persist the size actually provided by the driver to avoid reallocating every frame.
+            if ( i < m_nHighResDepthTextures )
+            {
+                m_nDepthTextureResolutionHigh = depthTex->GetActualWidth();
+                r_flashlightdepthreshigh.SetValue( m_nDepthTextureResolutionHigh );
+            }
+            else
+            {
+                m_nDepthTextureResolution = depthTex->GetActualWidth();
+                r_flashlightdepthres.SetValue( m_nDepthTextureResolution );
+            }
 
 			m_DepthTextureCache.AddToTail( depthTex );
 			m_DepthTextureCacheLocks.AddToTail( bFalse );
@@ -2888,31 +2908,16 @@ void CClientShadowMgr::PreRender()
 			ShutdownDepthTextureShadows();	
 		}
 
-		bool bDepthTextureActive     = r_flashlightdepthtexture.GetBool();
-		int  nDepthTextureResolution = r_flashlightdepthres.GetInt();
-
-		// If shadow depth texture size or enable/disable changed, do appropriate deallocation/(re)allocation
-		if ( ( bDepthTextureActive != m_bDepthTextureActive ) || ( nDepthTextureResolution != m_nDepthTextureResolution ) )
-		{
-			// If shadow depth texturing remains on, but resolution changed, shut down and reinitialize depth textures
-			if ( ( bDepthTextureActive == true ) && ( m_bDepthTextureActive == true ) &&
-				 ( nDepthTextureResolution != m_nDepthTextureResolution ) )
-			{
-				ShutdownDepthTextureShadows();	
-				InitDepthTextureShadows();
-			}
-			else
-			{
-				if ( m_bDepthTextureActive && !bDepthTextureActive )		// Turning off shadow depth texturing
-				{
-					ShutdownDepthTextureShadows();
-				}
-				else if ( bDepthTextureActive && !m_bDepthTextureActive)	// Turning on shadow depth mapping
-				{
-					InitDepthTextureShadows();
-				}
-			}
-		}
+        const bool active = r_flashlightdepthtexture.GetBool() && materials->SupportsShadowDepthTextures();
+        const int maps = MAX( engine->IsInEditMode() ? 4 : 1, scp_shadow_maps.GetInt() );
+        const bool changed = clamp( r_flashlightdepthres.GetInt(), 256, 4096 ) != m_nDepthTextureResolution ||
+            r_flashlightdepthreshigh.GetInt() != m_nDepthTextureResolutionHigh ||
+            maps != m_nMaxDepthTextureShadows ||
+            MIN( scp_shadow_highres_maps.GetInt(), maps ) != m_nHighResDepthTextures;
+        if ( m_bDepthTextureActive && (!active || changed) )
+            ShutdownDepthTextureShadows();
+        if ( active && !m_bDepthTextureActive )
+            InitDepthTextureShadows();
 	}
 
 	//
@@ -3884,7 +3889,20 @@ int CClientShadowMgr::BuildActiveShadowDepthList( const CViewSetup &viewSetup, i
 			continue;
 		}
 
-		pActiveDepthShadows[nActiveDepthShadowCount++] = i;
+        // A stable nearest-first order assigns the high-resolution part of the pool.
+        const float distance = (shadowmgr->GetFlashlightState( shadow.m_ShadowHandle ).m_vecLightOrigin - viewSetup.origin).LengthSqr();
+        int insert = nActiveDepthShadowCount;
+        while ( insert > 0 )
+        {
+            const ClientShadow_t &previous = m_Shadows[pActiveDepthShadows[insert - 1]];
+            const float previousDistance = (shadowmgr->GetFlashlightState( previous.m_ShadowHandle ).m_vecLightOrigin - viewSetup.origin).LengthSqr();
+            if ( previousDistance <= distance )
+                break;
+            pActiveDepthShadows[insert] = pActiveDepthShadows[insert - 1];
+            --insert;
+        }
+        pActiveDepthShadows[insert] = i;
+        ++nActiveDepthShadowCount;
 	}
 	return nActiveDepthShadowCount;
 }
@@ -3938,15 +3956,7 @@ void CClientShadowMgr::ComputeShadowDepthTextures( const CViewSetup &viewSetup )
 		bool bGotShadowDepthTexture = LockShadowDepthTexture( &shadowDepthTexture );
 		if ( !bGotShadowDepthTexture )
 		{
-			// If we don't get one, that means we have too many this frame so bind no depth texture
-			static int mapCount = 0;
-			if( mapCount < 10 )
-			{
-				Warning( "Too many shadow maps this frame!\n"  );
-				mapCount++;
-			}
-
-			Assert(0);
+			// The pool is full. Remaining lights stay active without shadow maps.
 			shadowmgr->SetFlashlightDepthTexture( shadow.m_ShadowHandle, NULL, 0 );
 			continue;
 		}

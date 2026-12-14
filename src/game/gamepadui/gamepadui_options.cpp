@@ -423,7 +423,8 @@ public:
 
     bool IsDirty() OVERRIDE
     {
-        return m_cvar.IsValid() && GetCvarValue() != m_Options[m_nSelectedItem].nValue;
+        return m_cvar.IsValid() && m_Options.IsValidIndex( m_nSelectedItem ) &&
+            GetCvarValue() != m_Options[m_nSelectedItem].nValue;
     }
 
     virtual void Paint()
@@ -503,7 +504,7 @@ public:
 
     bool IsConVarEnabled() const OVERRIDE
     {
-        return !!m_Options[m_nSelectedItem].nValue;
+        return m_Options.IsValidIndex( m_nSelectedItem ) && m_Options[m_nSelectedItem].nValue != 0;
     }
 
 private:
@@ -526,6 +527,47 @@ public:
         , m_flStep( flStep )
         , nTextPrecision( nTextPrecision )
     {
+    }
+
+    void OnMousePressed( vgui::MouseCode code ) OVERRIDE
+    {
+        int x, y;
+        vgui::input()->GetCursorPos( x, y );
+        ScreenToLocal( x, y );
+        if ( code != MOUSE_LEFT || !m_cvar.IsValid() ||
+             x < m_flWidth - m_flTextOffsetX - m_flSliderWidth || x > m_flWidth - m_flTextOffsetX )
+        {
+            BaseClass::OnMousePressed( code );
+            return;
+        }
+        RequestFocus();
+        m_bDragging = true;
+        vgui::input()->SetMouseCapture( GetVPanel() );
+        MoveSlider( x );
+    }
+
+    void OnCursorMoved( int x, int y ) OVERRIDE
+    {
+        BaseClass::OnCursorMoved( x, y );
+        if ( m_bDragging )
+            MoveSlider( x );
+    }
+
+    void OnMouseReleased( vgui::MouseCode code ) OVERRIDE
+    {
+        if ( code == MOUSE_LEFT && m_bDragging )
+        {
+            m_bDragging = false;
+            vgui::input()->SetMouseCapture( 0 );
+            return;
+        }
+        BaseClass::OnMouseReleased( code );
+    }
+
+    void OnMouseCaptureLost() OVERRIDE
+    {
+        m_bDragging = false;
+        BaseClass::OnMouseCaptureLost();
     }
 
     void OnKeyCodePressed( vgui::KeyCode code )
@@ -604,7 +646,7 @@ public:
     void SetToDefault() OVERRIDE
     {
         if ( m_cvar.IsValid() )
-            m_flValue = m_cvar.GetFloat();
+            m_flValue = Clamp( m_cvar.GetFloat(), m_flMin, m_flMax );
     }
 
     void RunAnimations( ButtonState state ) OVERRIDE
@@ -617,7 +659,20 @@ public:
 
 private:
 
+    void MoveSlider( int x )
+    {
+        const float left = m_flWidth - m_flTextOffsetX - m_flSliderWidth;
+        const float fraction = Clamp( ( x - left ) / Max( 1.0f, m_flSliderWidth ), 0.0f, 1.0f );
+        float value = fraction * ( m_flMax - m_flMin );
+        if ( m_flStep > 0.0f )
+            value = floorf( value / m_flStep + 0.5f ) * m_flStep;
+        m_flValue = Clamp( m_flMin + value, m_flMin, m_flMax );
+        if ( m_bInstantApply )
+            UpdateConVar();
+    }
+
     float m_flValue = 0.0f;
+    bool m_bDragging = false;
 
     float m_flMin = 0.0f;
     float m_flMax = 1.0f;
@@ -1407,16 +1462,19 @@ void GamepadUIOptionsPanel::OnCommand( char const* pCommand )
     }
     else if ( !V_strcmp( pCommand, "action_apply" ) )
     {
-        for ( int i = 0; i < m_Tabs[ GetActiveTab() ].pButtons.Count(); i++ )
+        for ( int tab = 0; tab < m_nTabCount; ++tab )
         {
-            GamepadUIConvarButton *pConVarButton = dynamic_cast< GamepadUIConvarButton* >( m_Tabs[ GetActiveTab() ].pButtons[ i ] );
-            if ( pConVarButton )
-                pConVarButton->UpdateConVar();
+            for ( GamepadUIButton *button : m_Tabs[tab].pButtons )
+            {
+                GamepadUIConvarButton *option = dynamic_cast< GamepadUIConvarButton* >( button );
+                if ( option && option->IsDirty() )
+                    option->UpdateConVar();
+            }
         }
 
         FlushHelperConVars();
         ApplyKeyBindings();
-        GamepadUI::GetInstance().GetEngineClient()->ClientCmd_Unrestricted( "exec userconfig.cfg\nhost_writeconfig\nmat_savechanges\n" );
+        GamepadUI::GetInstance().GetEngineClient()->ClientCmd_Unrestricted( "host_writeconfig\nmat_savechanges\n" );
     }
     else if ( !V_strcmp( pCommand, "action_usedefaults" ) )
     {

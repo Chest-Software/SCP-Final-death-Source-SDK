@@ -2,7 +2,7 @@ return {
     name = "Co-op", name_ru = "Кооп",
     description = "Cooperative campaign for 2–4 players", description_ru = "Совместное прохождение для 2–4 игроков",
     order = 1, coop = true, min_players = 2, max_players = 4, default_players = 4,
-    background = "materials/gamepadui/coop_background.tga", badge = "CO-OP", badge_ru = "КООП",
+    background = "", badge = "CO-OP", badge_ru = "КООП",
     logo = "gamepadui/scp_final_death",
     logo_uv_width = 0.52099609375,
     logo_uv_height = 0.935546875,

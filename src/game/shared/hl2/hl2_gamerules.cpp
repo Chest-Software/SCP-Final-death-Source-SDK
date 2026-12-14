@@ -25,6 +25,11 @@
 	#include "globalstate.h"
 	#include "ai_basenpc.h"
 	#include "weapon_physcannon.h"
+#ifdef LUA_SDK
+    #include "luamanager.h"
+    #include "lbaseentity_shared.h"
+    #include "lbaseplayer_shared.h"
+#endif
 #endif
 
 // memdbgon must be the last include file in a .cpp file!!!
@@ -294,6 +299,42 @@ ConVar  alyx_darkness_force( "alyx_darkness_force", "0", FCVAR_CHEAT | FCVAR_REP
 	{
 	}
 
+#ifdef LUA_SDK
+    static bool LuaPlayerRule( const char *hookName, CBasePlayer *player, CBaseEntity *entity, bool includeEntity, bool defaultValue )
+    {
+        if ( !g_bLuaInitialized || !L )
+            return defaultValue;
+
+        const int top = lua_gettop( L );
+        BEGIN_LUA_CALL_HOOK( hookName );
+        lua_pushplayer( L, player );
+        if ( includeEntity )
+            lua_pushentity( L, entity );
+        END_LUA_CALL_HOOK( includeEntity ? 2 : 1, 1 );
+
+        const bool result = lua_gettop( L ) > top && lua_isboolean( L, -1 )
+            ? lua_toboolean( L, -1 ) != 0 : defaultValue;
+        lua_settop( L, top );
+        return result;
+    }
+
+    bool CHalfLife2::FPlayerCanRespawn( CBasePlayer *player )
+    {
+        return LuaPlayerRule( "PlayerCanRespawn", player, NULL, false, BaseClass::FPlayerCanRespawn( player ) );
+    }
+
+    bool CHalfLife2::FPlayerCanTakeDamage( CBasePlayer *player, CBaseEntity *attacker, const CTakeDamageInfo &info )
+    {
+        return LuaPlayerRule( "PlayerCanTakeDamage", player, attacker, true, BaseClass::FPlayerCanTakeDamage( player, attacker, info ) );
+    }
+
+    bool CHalfLife2::CanHavePlayerItem( CBasePlayer *player, CBaseCombatWeapon *weapon )
+    {
+        return BaseClass::CanHavePlayerItem( player, weapon ) &&
+            LuaPlayerRule( "PlayerCanAcquireWeapon", player, weapon, true, true );
+    }
+#endif
+
 	//-----------------------------------------------------------------------------
 	// Purpose: MULTIPLAYER BODY QUE HANDLING
 	//-----------------------------------------------------------------------------
@@ -343,7 +384,8 @@ ConVar  alyx_darkness_force( "alyx_darkness_force", "0", FCVAR_CHEAT | FCVAR_REP
 	//-----------------------------------------------------------------------------
 	void CopyToBodyQue( CBaseAnimating *pCorpse ) 
 	{
-		if ( pCorpse->IsEffectActive( EF_NODRAW ) )
+		if ( pCorpse->IsEffectActive( EF_NODRAW ) || pCorpse->IsRagdoll() ||
+			 ( pCorpse->GetFlags() & FL_TRANSRAGDOLL ) )
 			return;
 
 		CCorpse *pHead	= g_pBodyQueueHead;

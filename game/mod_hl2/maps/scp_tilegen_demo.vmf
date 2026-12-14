@@ -1,0 +1,132 @@
+versioninfo
+{
+"editorversion" "400"
+"mapversion" "1"
+"formatversion" "100"
+}
+world
+{
+"id" "1"
+"classname" "worldspawn"
+"skyname" "sky_day01_01"
+}
+entity
+{
+"id" "2"
+"classname" "func_instance"
+"targetname" "room_2"
+"file" "../tilegen/roomtemplates/scp_demo/start.vmf"
+"origin" "768 768 0"
+"angles" "0 180 0"
+"fixup_style" "0"
+}
+entity
+{
+"id" "3"
+"classname" "func_instance"
+"targetname" "room_3"
+"file" "../tilegen/roomtemplates/scp_demo/junction.vmf"
+"origin" "-768 0 0"
+"angles" "0 0 0"
+"fixup_style" "0"
+}
+entity
+{
+"id" "4"
+"classname" "func_instance"
+"targetname" "room_4"
+"file" "../tilegen/roomtemplates/scp_demo/straight.vmf"
+"origin" "0 768 0"
+"angles" "0 90 0"
+"fixup_style" "0"
+}
+entity
+{
+"id" "5"
+"classname" "func_instance"
+"targetname" "room_5"
+"file" "../tilegen/roomtemplates/scp_demo/junction.vmf"
+"origin" "-1536 0 0"
+"angles" "0 0 0"
+"fixup_style" "0"
+}
+entity
+{
+"id" "6"
+"classname" "func_instance"
+"targetname" "room_6"
+"file" "../tilegen/roomtemplates/scp_demo/junction.vmf"
+"origin" "-1536 768 0"
+"angles" "0 180 0"
+"fixup_style" "0"
+}
+entity
+{
+"id" "7"
+"classname" "func_instance"
+"targetname" "room_7"
+"file" "../tilegen/roomtemplates/scp_demo/corner.vmf"
+"origin" "-2304 0 0"
+"angles" "0 270 0"
+"fixup_style" "0"
+}
+entity
+{
+"id" "8"
+"classname" "func_instance"
+"targetname" "room_8"
+"file" "../tilegen/roomtemplates/scp_demo/corner.vmf"
+"origin" "-3072 768 0"
+"angles" "0 270 0"
+"fixup_style" "0"
+}
+entity
+{
+"id" "9"
+"classname" "func_instance"
+"targetname" "room_9"
+"file" "../tilegen/roomtemplates/scp_demo/corner.vmf"
+"origin" "-768 768 0"
+"angles" "0 90 0"
+"fixup_style" "0"
+}
+entity
+{
+"id" "10"
+"classname" "func_instance"
+"targetname" "room_10"
+"file" "../tilegen/roomtemplates/scp_demo/end.vmf"
+"origin" "0 1536 0"
+"angles" "0 90 0"
+"fixup_style" "0"
+}
+entity
+{
+"id" "11"
+"classname" "func_instance"
+"targetname" "room_11"
+"file" "../tilegen/roomtemplates/scp_demo/end.vmf"
+"origin" "-1536 -768 0"
+"angles" "0 0 0"
+"fixup_style" "0"
+}
+entity
+{
+"id" "12"
+"classname" "func_instance"
+"targetname" "room_12"
+"file" "../tilegen/roomtemplates/scp_demo/corner.vmf"
+"origin" "-2304 1536 0"
+"angles" "0 180 0"
+"fixup_style" "0"
+}
+entity
+{
+"id" "13"
+"classname" "func_instance"
+"targetname" "room_13"
+"file" "../tilegen/roomtemplates/scp_demo/straight.vmf"
+"origin" "-1536 1536 0"
+"angles" "0 180 0"
+"fixup_style" "0"
+}

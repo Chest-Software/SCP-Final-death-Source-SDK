@@ -1,0 +1,4 @@
+"GamemodeDefaults"
+{
+    "default_mode" "breach"
+}

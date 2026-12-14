@@ -9,12 +9,19 @@
 #include "ivmodemanager.h"
 #include "clientmode_hlnormal.h"
 #include "panelmetaclassmgr.h"
+#include "usermessages.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 
 // default FOV for HL2
 ConVar default_fov( "default_fov", "75", FCVAR_CHEAT );
+static ConVar cl_scp_admin_access( "cl_scp_admin_access", "0", FCVAR_HIDDEN | FCVAR_DONTRECORD );
+
+USER_MESSAGE( SCPAdminAccess )
+{
+	cl_scp_admin_access.SetValue( msg.ReadByte() == 1 );
+}
 
 // The current client mode. Always ClientModeNormal in HL.
 IClientMode *g_pClientMode = NULL;
@@ -68,6 +75,7 @@ void CHLModeManager::LevelInit( const char *newmap )
 
 void CHLModeManager::LevelShutdown( void )
 {
+	cl_scp_admin_access.SetValue( false );
 	g_pClientMode->LevelShutdown();
 }
 

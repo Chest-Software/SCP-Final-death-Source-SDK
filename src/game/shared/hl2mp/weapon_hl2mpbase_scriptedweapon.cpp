@@ -1813,7 +1813,6 @@ int CHL2MPScriptedWeapon::CapabilitiesGet( void )
 #else
 int CHL2MPScriptedWeapon::DrawModel( int flags )
 {
-    DrawSWEPModules(this, flags, true);
 #ifdef LUA_SDK
     LuaWeaponFrame luaFrame(L);
 #endif
@@ -1826,7 +1825,10 @@ int CHL2MPScriptedWeapon::DrawModel( int flags )
 	RETURN_LUA_INTEGER();
 #endif
 
-	return BaseClass::DrawModel( flags );
+    const int drawn = BaseClass::DrawModel( flags );
+    if ( drawn )
+        DrawSWEPModules( this, flags, true );
+    return drawn;
 }
 #endif
 

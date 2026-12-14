@@ -1,0 +1,34 @@
+// Alien Swarm near/far focus model on the SDK 2013 linear-depth pass.
+sampler Frame : register(s0);
+sampler Depth : register(s1);
+float4 Planes : register(c0); // near blur, near focus, far focus, far blur (Source units)
+float4 Blur : register(c1); // UV radius.xy, depth scale, debug
+float4 FrameRect : register(c2);
+float4 DepthRect : register(c3); // near clip in y, depth viewport UV scale in zw
+
+float4 main(float2 uv : TEXCOORD0) : COLOR
+{
+    float2 localUV = (uv - FrameRect.xy) / FrameRect.zw;
+    float deviceDepth = tex2D(Depth, localUV * DepthRect.zw).r;
+    float nearClip = DepthRect.y;
+    float depth = nearClip * Blur.z / max(Blur.z - deviceDepth * (Blur.z - nearClip), nearClip);
+    float nearAmount = saturate((Planes.y - depth) / max(Planes.y - Planes.x, 1.0));
+    float farAmount = saturate((depth - Planes.z) / max(Planes.w - Planes.z, 1.0));
+    float amount = max(nearAmount, farAmount);
+    float2 radius = Blur.xy * amount;
+    float2 lowUV = FrameRect.xy + Blur.xy * 0.01;
+    float2 highUV = FrameRect.xy + FrameRect.zw - Blur.xy * 0.01;
+    float4 centre = tex2D(Frame, uv);
+    float3 colour = centre.rgb * 2.0;
+    colour += tex2D(Frame, clamp(uv + radius * float2(1,0), lowUV, highUV)).rgb;
+    colour += tex2D(Frame, clamp(uv + radius * float2(-1,0), lowUV, highUV)).rgb;
+    colour += tex2D(Frame, clamp(uv + radius * float2(0,1), lowUV, highUV)).rgb;
+    colour += tex2D(Frame, clamp(uv + radius * float2(0,-1), lowUV, highUV)).rgb;
+    colour += tex2D(Frame, clamp(uv + radius * float2(0.707,0.707), lowUV, highUV)).rgb;
+    colour += tex2D(Frame, clamp(uv + radius * float2(-0.707,0.707), lowUV, highUV)).rgb;
+    colour += tex2D(Frame, clamp(uv + radius * float2(0.707,-0.707), lowUV, highUV)).rgb;
+    colour += tex2D(Frame, clamp(uv + radius * float2(-0.707,-0.707), lowUV, highUV)).rgb;
+    float3 result = lerp(centre.rgb, colour * 0.1, amount);
+    result = lerp(result, saturate(depth / max(Planes.w, 1.0)).xxx, saturate(Blur.w));
+    return float4(result, centre.a);
+}

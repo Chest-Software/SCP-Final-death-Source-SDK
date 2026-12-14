@@ -60,6 +60,15 @@ void CBaseClientRenderTargets::InitClientRenderTargets( IMaterialSystem* pMateri
 
 	// Monitors
 	m_CameraTexture.Init( CreateCameraTexture( pMaterialSystem, iCameraTextureSize ) );
+	if ( pMaterialSystem->SupportsShadowDepthTextures() )
+	{
+		m_SCPDepth.Init( pMaterialSystem->CreateNamedRenderTargetTextureEx2(
+			"_rt_SCPDepth", 1, 1, RT_SIZE_FULL_FRAME_BUFFER, IMAGE_FORMAT_NV_INTZ,
+			MATERIAL_RT_DEPTH_NONE, TEXTUREFLAGS_CLAMPS | TEXTUREFLAGS_CLAMPT | TEXTUREFLAGS_POINTSAMPLE, 0 ) );
+		m_SCPDepthDummy.Init( pMaterialSystem->CreateNamedRenderTargetTextureEx2(
+			"_rt_SCPDepthDummy", 1, 1, RT_SIZE_FULL_FRAME_BUFFER, pMaterialSystem->GetNullTextureFormat(),
+			MATERIAL_RT_DEPTH_NONE, 0, 0 ) );
+	}
 }
 
 //-----------------------------------------------------------------------------
@@ -75,4 +84,6 @@ void CBaseClientRenderTargets::ShutdownClientRenderTargets()
 
 	// Monitors
 	m_CameraTexture.Shutdown();
+	m_SCPDepth.Shutdown();
+	m_SCPDepthDummy.Shutdown();
 }

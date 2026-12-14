@@ -63,6 +63,41 @@ static bool g_bWasSkipping = (bool)-1;
 static bool g_bWasThreaded =(bool)-1;
 static int  g_nThreadModeTicks = 0;
 
+namespace
+{
+// Queued studio draws can still refer to the renderable and its model data.
+// Drain those draws before replacing the model or destroying the renderable.
+class CScopedStudioModelMutation
+{
+public:
+	explicit CScopedStudioModelMutation( ModelInstanceHandle_t instance )
+		: m_locked( instance != MODEL_INSTANCE_INVALID && IsQueued() )
+		, m_lock( m_locked ? materials->Lock() : MaterialLock_t() )
+	{
+	}
+
+	~CScopedStudioModelMutation()
+	{
+		if ( m_locked )
+			materials->Unlock( m_lock );
+	}
+
+private:
+	static bool IsQueued()
+	{
+		if ( !materials || !ThreadInMainThread() ||
+			materials->GetThreadMode() != MATERIAL_QUEUED_THREADED )
+			return false;
+
+		CRefPtr<IMatRenderContext> context( materials->GetRenderContext() );
+		return context && context->GetCallQueue();
+	}
+
+	bool m_locked;
+	MaterialLock_t m_lock;
+};
+}
+
 void cc_cl_interp_all_changed( IConVar *pConVar, const char *pOldString, float flOldValue )
 {
 	ConVarRef var( pConVar );
@@ -1260,6 +1295,7 @@ const CBaseHandle& C_BaseEntity::GetRefEHandle() const
 //-----------------------------------------------------------------------------
 void C_BaseEntity::Release()
 {
+	CScopedStudioModelMutation renderGuard( m_ModelInstance );
 	{
 		C_BaseAnimating::AutoAllowBoneAccess boneaccess( true, true );
 		UnlinkFromHierarchy();
@@ -1820,6 +1856,7 @@ void C_BaseEntity::SetModelPointer( const model_t *pModel )
 {
 	if ( pModel != model )
 	{
+		CScopedStudioModelMutation renderGuard( m_ModelInstance );
 		DestroyModelInstance();
 		model = pModel;
 		OnNewModel();
@@ -3847,6 +3884,7 @@ void C_BaseEntity::RemoveAllDecals( void )
 
 bool C_BaseEntity::SnatchModelInstance( C_BaseEntity *pToEntity )
 {
+	CScopedStudioModelMutation renderGuard( m_ModelInstance );
 	if ( !modelrender->ChangeInstance(  GetModelInstance(), pToEntity ) )
 		return false;  // engine could move modle handle
 

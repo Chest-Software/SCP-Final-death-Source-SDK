@@ -461,7 +461,7 @@ bool C_BaseCombatWeapon::ShouldDraw( void )
 	if ( pOwner->IsPlayer() )
 	{
 		// Show it if it's active...
-		return bIsActive;
+		return bIsActive && pOwner->IsAlive() && !pOwner->IsDormant();
 	}
 
 	// FIXME: We may want to only show active weapons on NPCs
@@ -535,9 +535,27 @@ int C_BaseCombatWeapon::CalcOverrideModelIndex()
 	}
 }
 
+const Vector &C_BaseCombatWeapon::GetRenderOrigin()
+{
+	C_BaseCombatCharacter *owner = GetOwner();
+	if ( owner && owner->IsPlayer() && GetMoveParent() == owner && IsEffectActive( EF_BONEMERGE ) )
+		return owner->GetRenderOrigin();
+
+	return BaseClass::GetRenderOrigin();
+}
+
+const QAngle &C_BaseCombatWeapon::GetRenderAngles()
+{
+	C_BaseCombatCharacter *owner = GetOwner();
+	if ( owner && owner->IsPlayer() && GetMoveParent() == owner && IsEffectActive( EF_BONEMERGE ) )
+		return owner->GetRenderAngles();
+
+	return BaseClass::GetRenderAngles();
+}
+
 bool C_BaseCombatWeapon::PredictionErrorShouldResetLatchedForAllPredictables( void )
 {
-#ifdef HL2MP
+#if defined( HL2MP ) || defined( HL2_CLIENT_DLL )
 	// misyl: Although I have tried to fix many of the pred errors in HL2MP.
 	// Still many remain, and many things remain unpredictable without a rewrite of the weapon code.
 	//
