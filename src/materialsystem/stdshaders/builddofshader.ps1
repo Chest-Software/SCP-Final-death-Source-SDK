@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Chest-Software (REKISX)
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 param([string]$GameDirectory = (Join-Path $PSScriptRoot '..\..\..\game\mod_hl2'), [uint32]$Threads = 2)
 $ErrorActionPreference = 'Stop'
 $compiler = Join-Path $PSScriptRoot '..\..\devtools\bin\ShaderCompile2.exe'

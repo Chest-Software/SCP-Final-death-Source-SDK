@@ -160,9 +160,11 @@ KeyValues* ReadEncryptedKVFile( IFileSystem *filesystem, const char *szFilenameW
 
 // Each game implements this. It can return a derived class and override Parse() if it wants.
 extern FileWeaponInfo_t* CreateWeaponInfo();
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef LUA_SDK
 WEAPON_FILE_INFO_HANDLE InsertFileWeaponInfoFromLUA(FileWeaponInfo_t* weapondata);
 #endif
+// ---> Chest-Software
 
 
 #endif // WEAPON_PARSE_H

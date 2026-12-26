@@ -11,7 +11,9 @@
 #endif
 #include "zip/XUnzip.h"
 #include "utldict.h"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #include "tier1/utlbuffer.h"
+// ---> Chest-Software
 #include "luamanager.h"
 #include "luacachefile.h"
 
@@ -46,11 +48,14 @@ LUA_API IZip* luasrc_GetLcfFile( void )
 //-----------------------------------------------------------------------------
 LUA_API void luasrc_AddFileToLcf( const char *relativename, const char *fullpath )
 {
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	luasrc_GetLcfFile()->AddFileToZip( relativename, fullpath );
+	// ---> Chest-Software
 }
 
 #ifdef CLIENT_DLL
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 static bool SafeClientPath(const char *path)
 {
     if (!path || !path[0] || V_strlen(path)>=MAX_PATH || path[0]=='/' || path[0]=='\\'
@@ -59,8 +64,10 @@ static bool SafeClientPath(const char *path)
         if ((unsigned char)*p<32 || *p=='*' || *p=='?' || *p=='"' || *p=='|') return false;
     return true;
 }
+// ---> Chest-Software
 LUA_API void luasrc_ExtractLcf()
 {
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     INetworkStringTable *downloads=networkstringtable->FindTable("downloadables");
     if (!downloads) return;
     for (int n=0;n<downloads->GetNumStrings();++n)
@@ -94,11 +101,13 @@ LUA_API void luasrc_ExtractLcf()
         CloseZip(zip);
     }
 }
+    // ---> Chest-Software
 
 #else
 
 static CUtlDict< char *, int > m_LcfDatabase;
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 bool luasrc_QueueClientFile(const char *input)
 {
     if (gpGlobals->maxClients<=1) return true;
@@ -140,6 +149,7 @@ static int luasrc_sendfile(lua_State *L)
     V_snprintf(full,sizeof(full),"%s/%s",directory,file);
     if (!filesystem->FullPathToRelativePathEx(full,"MOD",relative,sizeof(relative)) || !luasrc_QueueClientFile(relative))
         return luaL_error(L,"sendfile: file cannot be sent");
+// ---> Chest-Software
     return 0;
 }
 
@@ -226,7 +236,9 @@ extern void lcf_close (lua_State *L) {
 	int c = m_LcfDatabase.Count(); 
 	for ( int i = 0; i < c; ++i )
 	{
+		// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 		free(m_LcfDatabase[ i ]);
+		// ---> Chest-Software
 	}
 	m_LcfDatabase.RemoveAll();
 #else
@@ -253,23 +265,29 @@ extern void lcf_preparecachefile (void) {
 	}
 	// force create this directory incase it doesn't exist
 	filesystem->CreateDirHierarchy( "cache", "MOD");
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     CUtlBuffer archive;
     pZip->SaveToBuffer(archive);
     const int size = archive.TellPut();
     if (size <= 0 || size > 64 * 1024 * 1024)
     {
         Warning("Invalid Lua cache archive size\n");
+    // ---> Chest-Software
         return;
     }
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     if (!filesystem->WriteFile("cache/cache_temp.lcf", "MOD", archive))
     {
         Warning("Cannot write Lua cache archive\n");
         return;
     }
+    // ---> Chest-Software
 
     CRC32_t crc;
     CRC32_Init(&crc);
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     CRC32_ProcessBuffer(&crc, archive.Base(), size);
+    // ---> Chest-Software
     CRC32_Final(&crc);
 
 	char filename[ MAX_PATH ];
@@ -286,7 +304,9 @@ extern void lcf_preparecachefile (void) {
 	}
 
 	INetworkStringTable *downloadables = networkstringtable->FindTable( "downloadables" );
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     if (downloadables) downloadables->AddString(true,filename,-1);
+    // ---> Chest-Software
 	IZip::ReleaseZip( pZip );
 	s_lcfFile = 0;
 }

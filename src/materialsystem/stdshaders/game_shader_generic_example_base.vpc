@@ -12,8 +12,10 @@ $Configuration	"Debug"
 {
 	$General
 	{
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 		$OutputDirectory		"Debug_dx9_$GAMENAME$PLATSUBDIR\$BUILD_YEAR" [$WINDOWS]
 		$IntermediateDirectory	"Debug_dx9_$GAMENAME$PLATSUBDIR\$BUILD_YEAR" [$WINDOWS]
+// ---> Chest-Software
 	}
 }
 
@@ -21,8 +23,10 @@ $Configuration	"Release"
 {
 	$General
 	{
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 		$OutputDirectory		"Release_dx9_$GAMENAME$PLATSUBDIR\$BUILD_YEAR" [$WINDOWS]
 		$IntermediateDirectory	"Release_dx9_$GAMENAME$PLATSUBDIR\$BUILD_YEAR" [$WINDOWS]
+// ---> Chest-Software
 	}
 }
 
@@ -53,7 +57,9 @@ $Project
 
 		$File	"sdk_bloom.cpp"
 		$File	"sdk_screenspace_general.cpp"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 		$File	"pbr_dx9.cpp"
+// ---> Chest-Software
 	}
 
 	$Folder	"Header Files"
@@ -67,7 +73,9 @@ $Project
 		$File	"shader_constant_register_map.h"
 
 		$File	"example_model_dx9_helper.h"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 		$File	"pbr_common_ps2_3_x.h"
+// ---> Chest-Software
 	}
 
 	$Folder "Link Libraries"
@@ -78,11 +86,15 @@ $Project
     }
 
 	$File	"buildsdkshaders.bat"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	$File	"buildpbrshaders.ps1"
+// ---> Chest-Software
 	$File	"buildshaders.bat"
 
 	$Shaders	"sdkshaders_dx9_20b.txt"
 	$Shaders	"sdkshaders_dx9_30.txt"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	$Shaders	"mymod_dx9_20b.txt"
 	$Shaders	"mymod_dx9_30.txt"
+// ---> Chest-Software
 }

@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Chest-Software (REKISX)
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Build individual estimated PBR maps locally; preserve source images and special shaders.
 
 Requires Pillow/numpy and the game's Valve vtex.exe/vtf2tga.exe. Color cannot
@@ -239,7 +241,7 @@ class Pipeline:
             p[:] = [v for v in p if v.key.lower() not in ('$normaltexture', '$ssbump')]
         elif kv.prop(p, '$normaltexture'): kv.set_prop(p, '$bumpmap', normal_ref)
         existing_mrao = kv.prop(p, '$mraotexture')
-        if not existing_mrao or existing_mrao.startswith('scp_pbr/mrao_'):
+        if not existing_mrao or existing_mrao.startswith(('scp_pbr/mrao_', 'scp_pbr/generated/')):
             image = Image.fromarray(np.clip(np.rint(mrao * 255), 0, 255).astype('uint8'))
             if max(image.size) > self.map_size:
                 ratio = self.map_size / max(image.size)
@@ -275,7 +277,7 @@ class Pipeline:
         kv.parse(result.decode(job['encoding']))
         # Image assets are decoded and verified before the material references them.
         kv.atomic_write(job['path'], result)
-        return {'normal': normal_mode, 'estimated_mrao': not existing_mrao or existing_mrao.startswith('scp_pbr/mrao_'),
+        return {'normal': normal_mode, 'estimated_mrao': not existing_mrao or existing_mrao.startswith(('scp_pbr/mrao_', 'scp_pbr/generated/')),
                 'emission_preserved': emission, 'detail_baked': bool(detail), 'assets': assets,
                 'material_sha256': hashlib.sha256(result).hexdigest()}
 

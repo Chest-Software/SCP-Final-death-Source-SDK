@@ -42,8 +42,25 @@ C_Sun::C_Sun()
 }
 
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+// env_sun supplies a direction and tint, but no directional shadow map.
+static C_Sun *s_volumeSun;
+void SCPVolumeSun(float *direction,float *color)
+{
+    if (!s_volumeSun || s_volumeSun->IsDormant()) return;
+    const C_SunGlowOverlay &overlay=s_volumeSun->m_Overlay;
+    for (int i=0;i<3;i++) {
+        direction[i]=s_volumeSun->m_vDirection[i];
+        color[i]=overlay.m_Sprites[0].m_vColor[i]*overlay.m_flHDRColorScale;
+    }
+}
+// ---> Chest-Software
+
 C_Sun::~C_Sun()
 {
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    if (s_volumeSun==this) s_volumeSun=NULL;
+    // ---> Chest-Software
 }
 
 
@@ -127,12 +144,18 @@ void C_Sun::OnDataChanged( DataUpdateType_t updateType )
 	// Either activate or deactivate.
 	if ( m_bOn )
 	{
-		m_Overlay.Activate();
+		// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+		s_volumeSun=this;
+		// ---> Chest-Software
+        m_Overlay.Activate();
 		m_GlowOverlay.Activate();
 	}
 	else
 	{
-		m_Overlay.Deactivate();
+		// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+		if (s_volumeSun==this) s_volumeSun=NULL;
+		// ---> Chest-Software
+        m_Overlay.Deactivate();
 		m_GlowOverlay.Deactivate();
 	}
 }

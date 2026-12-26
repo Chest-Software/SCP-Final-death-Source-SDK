@@ -5,7 +5,9 @@
 #endif
 
 #include "igamepadui.h"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #include "../shared/scp_ui_font.h"
+// ---> Chest-Software
 
 #include "cdll_int.h"
 #include "engine/IEngineSound.h"
@@ -28,7 +30,9 @@
 
 class GamepadUIBasePanel;
 class GamepadUIMainMenu;
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 class IInputSystem;
+// ---> Chest-Software
 
 #define GAMEPADUI_RESOURCE_FOLDER "gamepadui" CORRECT_PATH_SEPARATOR_S
 
@@ -81,9 +85,11 @@ public:
     CSteamAPIContext* GetSteamAPIContext() { return &m_SteamAPIContext; }
 	
     float GetScreenRatio() const { return m_flScreenRatio; }
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     void RefreshVideoLayout();
     void UpdateMenuInput();
     void ToggleConsole();
+    // ---> Chest-Software
 
 private:
 
@@ -97,7 +103,9 @@ private:
     IVRenderView            *m_pRenderView             = NULL;
 
     IGameUI                 *m_pGameUI                 = NULL;
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     IInputSystem            *m_pInputSystem            = NULL;
+    // ---> Chest-Software
     IAchievementMgr         *m_pAchievementMgr         = NULL;
 
     vgui::AnimationController *m_pAnimationController = NULL;
@@ -109,6 +117,7 @@ private:
     GamepadUIMainMenu* GetMainMenu() const;
 	
     float   m_flScreenRatio = 1.0f;
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     bool m_bVideoRefreshPending = false;
     int m_nVideoWidth = 0;
     int m_nVideoHeight = 0;
@@ -117,6 +126,7 @@ private:
     double m_flNextBackgroundUnpause = 0.0;
     bool m_bConsoleKeyDown = false;
     double m_flLastConsoleToggle = -1.0;
+    // ---> Chest-Software
 
     static GamepadUI *s_pGamepadUI;
 };

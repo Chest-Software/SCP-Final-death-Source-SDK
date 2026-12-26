@@ -7,9 +7,11 @@
 // If we are going to include windows.h then we need to disable protected_things.h
 // or else we get many warnings.
 #undef PROTECTED_THINGS_ENABLE
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 // This utility reads files through the CRT, including when built into the server.
 // Undo the server's fopen alias before platform.h includes the CRT declarations.
 #undef fopen
+// ---> Chest-Software
 #include <tier0/platform.h>
 #ifdef IS_WINDOWS_PC
 #include <windows.h>

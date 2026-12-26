@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Chest-Software (REKISX)
+// SPDX-License-Identifier: LicenseRef-MITNC-1.0
 #include "cbase.h"
 #include "scp_admin.h"
 #include "../../shared/scp_admin_catalog.h"

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Chest-Software (REKISX)
+// SPDX-License-Identifier: LicenseRef-MITNC-1.0
 #include "scp_gamemode_config.h"
 #include "filesystem.h"
 #include "tier1/utlbuffer.h"

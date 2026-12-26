@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Chest-Software (REKISX)
+// SPDX-License-Identifier: LicenseRef-MITNC-1.0
 #pragma once
 
 enum { SCP_WEAPON_MODULE_SLOTS = 8, SCP_WEAPON_MODULE_OPTIONS = 16 };

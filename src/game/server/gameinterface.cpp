@@ -12,9 +12,11 @@
 #include "game.h"
 #include "entityapi.h"
 #include "client.h"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef HL2_DLL
 #include "hl2/scp_admin.h"
 #endif
+// ---> Chest-Software
 #include "saverestore.h"
 #include "entitylist.h"
 #include "gamerules.h"
@@ -962,6 +964,7 @@ bool CServerGameDLL::IsRestoring()
 
 float g_flServerCurTime = 0.0f;
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 static ConVar scp_server_verbose_startup( "scp_server_verbose_startup", "0", 0,
     "Show known bundled asset diagnostics during server startup." );
 
@@ -1021,12 +1024,15 @@ private:
     bool m_Installed = false;
 };
 }
+// ---> Chest-Software
 
 // Called any time a new level is started (after GameInit() also on level transitions within a game)
 bool CServerGameDLL::LevelInit( const char *pMapName, char const *pMapEntities, char const *pOldLevel, char const *pLandmarkName, bool loadGame, bool background )
 {
 	VPROF("CServerGameDLL::LevelInit");
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	ScopedServerStartupSpew startupSpew( background );
+	// ---> Chest-Software
 
 	g_flServerCurTime = gpGlobals->curtime;
 
@@ -1053,6 +1059,7 @@ bool CServerGameDLL::LevelInit( const char *pMapName, char const *pMapEntities, 
 	luasrc_LoadEntities();
 	// luasrc_LoadEffects();
 
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     // The background map and ordinary saves use campaign rules. Explicit
     // GamepadUI sessions set their mode after disconnecting from this map.
     if ( background || ( loadGame && !V_stricmp( gamemode.GetString(), "breach" ) ) )
@@ -1060,6 +1067,7 @@ bool CServerGameDLL::LevelInit( const char *pMapName, char const *pMapEntities, 
 
 	// Mount this mode before its init.lua/cl_init.lua can require content modules.
     luasrc_MountGamemodeContent(gamemode.GetString());
+    // ---> Chest-Software
 
     //Andrew; loadup base gamemode.
 	luasrc_LoadGamemode(LUA_BASE_GAMEMODE);
@@ -1219,7 +1227,9 @@ bool g_bCheckForChainedActivate;
 
 void CServerGameDLL::ServerActivate( edict_t *pEdictList, int edictCount, int clientMax )
 {
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	ScopedServerStartupSpew startupSpew;
+	// ---> Chest-Software
 	// HACKHACK: UNDONE: We need to redesign the main loop with respect to save/load/server activate
 	if ( g_InRestore )
 		return;
@@ -1332,12 +1342,16 @@ void CServerGameDLL::GameFrame( bool simulating )
 		gpGlobals->frametime *= 2.0f;
 	}
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef LUA_SDK
+    if (g_bLuaInitialized)
+        luasrc_UpdateReload();
     if(simulating && g_bLuaInitialized) {
         BEGIN_LUA_CALL_HOOK("Think");
         END_LUA_CALL_HOOK(0,0);
     }
 #endif
+// ---> Chest-Software
 	g_flServerCurTime = gpGlobals->curtime;
 	float oldframetime = gpGlobals->frametime;
 
@@ -2820,10 +2834,12 @@ void CServerGameEnts::CheckTransmit( CCheckTransmitInfo *pInfo, const unsigned s
 
 
 CServerGameClients g_ServerGameClients;
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #if defined( LUA_SDK )
 static ConVar breach_max_players( "breach_max_players", "0", FCVAR_ARCHIVE,
 	"Maximum human players in NUS. Zero uses the server's available slots.", true, 0.0f, false, 0.0f );
 #endif
+// ---> Chest-Software
 // INTERFACEVERSION_SERVERGAMECLIENTS_VERSION_3 is compatible with the latest since we're only adding things to the end, so expose that as well.
 EXPOSE_SINGLE_INTERFACE_GLOBALVAR(CServerGameClients, IServerGameClients003, INTERFACEVERSION_SERVERGAMECLIENTS_VERSION_3, g_ServerGameClients );
 EXPOSE_SINGLE_INTERFACE_GLOBALVAR(CServerGameClients, IServerGameClients004, INTERFACEVERSION_SERVERGAMECLIENTS_VERSION_4, g_ServerGameClients );
@@ -2845,6 +2861,7 @@ bool CServerGameClients::ClientConnect( edict_t *pEdict, const char *pszName, co
 	if ( !g_pGameRules )
 		return false;
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #if defined( LUA_SDK )
 	if ( g_bLuaInitialized && gpGlobals->eLoadType != MapLoad_Background )
 	{
@@ -2869,6 +2886,7 @@ bool CServerGameClients::ClientConnect( edict_t *pEdict, const char *pszName, co
 		lua_settop( L, stackTop );
 	}
 #endif
+// ---> Chest-Software
 
 	return g_pGameRules->ClientConnected( pEdict, pszName, pszAddress, reject, maxrejectlen );
 }
@@ -2943,9 +2961,11 @@ void CServerGameClients::ClientDisconnect( edict_t *pEdict )
 	CBasePlayer *player = ( CBasePlayer * )CBaseEntity::Instance( pEdict );
 	if ( player )
 	{
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef HL2_DLL
 		SCPAdminClientDisconnect( player );
 #endif
+// ---> Chest-Software
 		if ( !g_fGameOver )
 		{
 			player->SetMaxSpeed( 0.0f );

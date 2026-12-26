@@ -1,0 +1,46 @@
+// Copyright (c) 2026 Chest-Software (REKISX)
+// SPDX-License-Identifier: LicenseRef-MITNC-1.0
+$Macro SRCDIR "..\.."
+$Include "$SRCDIR\vpc_scripts\platform_dirs.vpc"
+$Include "$SRCDIR\vpc_scripts\source_win32_base.vpc"
+$Configuration
+{
+    $General
+    {
+        $ConfigurationType "Dynamic Library (.dll)"
+        $TargetName "materialsystem"
+        $TargetExtension ".dll"
+        $OutputDirectory "$SRCDIR\..\..\native-build\vpc\$(Configuration)"
+        $IntermediateDirectory ".\obj\$(Configuration)"
+    }
+    $Compiler
+    {
+        $AdditionalIncludeDirectories ".;$(IntDir);$SRCDIR\public;$SRCDIR\public\tier0;$SRCDIR\public\tier1"
+        $PreprocessorDefinitions "WIN32_LEAN_AND_MEAN;NOMINMAX;PLATFORM_64BITS;COMPILER_MSVC;COMPILER_MSVC64;SCP_NATIVE_MATERIALS;_CRT_SECURE_NO_WARNINGS"
+        $RuntimeLibrary "Multi-threaded (/MT)"
+        $AdditionalOptions "/std:c++17 /utf-8 /EHsc /MP4"
+        $TreatWarningsAsErrors "No"
+    }
+    $PreBuildEvent
+    {
+        $CommandLine "call ..\native\generate_dx11.cmd $(IntDir)interfaces"
+    }
+    $Linker
+    {
+        $AdditionalLibraryDirectories "$SRCDIR\lib\public$PLATSUBDIR"
+        $AdditionalDependencies "tier0.lib tier1.lib vstdlib.lib user32.lib vtf.lib bitmap.lib mathlib.lib"
+        $OutputFile "$(OutDir)materialsystem.dll"
+    }
+}
+$Project "materialsystem_native"
+{
+    $File "materialsystem.cpp"
+    $File "$SRCDIR\public\tier0\memoverride.cpp"
+    $File "atlas.h"
+    $File "context.h"
+    $File "identity_color.h"
+    $File "library.h"
+    $File "sdk.h"
+    $File "targets.h"
+    $File "variable.h"
+}

@@ -7,9 +7,11 @@
 #include "cbase.h"
 #include "usermessages.h"
 #include <bitbuf.h>
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #if defined( CLIENT_DLL ) && defined( LUA_SDK )
 #include "luamanager.h"
 #endif
+// ---> Chest-Software
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
@@ -17,13 +19,16 @@
 void RegisterScriptMessages( void )
 {
 	usermessages->Register( "SavedConvar", -1 );
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef LUA_SDK
     usermessages->Register( "LuaMessage", -1 );
 #endif
+// ---> Chest-Software
 }
 
 void RegisterUserMessages( void );
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #if defined( CLIENT_DLL ) && defined( LUA_SDK )
 USER_MESSAGE( LuaMessage )
 {
@@ -39,6 +44,7 @@ USER_MESSAGE( LuaMessage )
     END_LUA_CALL_HOOK( 2, 0 );
 }
 #endif
+// ---> Chest-Software
 
 //-----------------------------------------------------------------------------
 // Purpose: Force registration on .dll load

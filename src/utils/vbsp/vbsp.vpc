@@ -19,7 +19,9 @@ $Configuration
 
 	$Linker
 	{
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 		$GenerateProgramDatabaseFile			"$(OutDir)$(TargetName).pdb"
+// ---> Chest-Software
 		$AdditionalDependencies				"$BASE ws2_32.lib odbc32.lib odbccp32.lib winmm.lib"
 		$EnableLargeAddresses				"Support Addresses Larger Than 2 Gigabytes (/LARGEADDRESSAWARE)" [$WIN32]
 	}

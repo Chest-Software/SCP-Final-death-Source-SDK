@@ -91,7 +91,9 @@ static ConVar r_flashlightmodels( "r_flashlightmodels", "1" );
 static ConVar r_shadowrendertotexture( "r_shadowrendertotexture", "0" );
 static ConVar r_flashlight_version2( "r_flashlight_version2", "0", FCVAR_CHEAT | FCVAR_DEVELOPMENTONLY );
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 ConVar r_flashlightdepthtexture( "r_flashlightdepthtexture", "1", FCVAR_ARCHIVE | FCVAR_ALLOWED_IN_COMPETITIVE );
+// ---> Chest-Software
 
 #if defined( _X360 )
 ConVar r_flashlightdepthres( "r_flashlightdepthres", "512" );
@@ -99,10 +101,12 @@ ConVar r_flashlightdepthres( "r_flashlightdepthres", "512" );
 ConVar r_flashlightdepthres( "r_flashlightdepthres", "1024" );
 #endif
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 // Alien Swarm-style pool: nearest lights receive the high-resolution maps.
 static ConVar scp_shadow_maps( "scp_shadow_maps", "8", FCVAR_ARCHIVE, "Concurrent projected shadow maps.", true, 1, true, 16 );
 static ConVar scp_shadow_highres_maps( "scp_shadow_highres_maps", "2", FCVAR_ARCHIVE, "High-resolution maps in the shadow pool.", true, 0, true, 16 );
 static ConVar r_flashlightdepthreshigh( "r_flashlightdepthreshigh", "2048", FCVAR_ARCHIVE, "High-resolution shadow map size.", true, 256, true, 4096 );
+// ---> Chest-Software
 
 ConVar r_threaded_client_shadow_manager( "r_threaded_client_shadow_manager", "0" );
 
@@ -752,6 +756,9 @@ public:
 
 	// Kicks off rendering into shadow depth maps (if any)
 	void ComputeShadowDepthTextures( const CViewSetup &view );
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    void SubmitUnshadowedSpots();
+    // ---> Chest-Software
 
 	// Frees shadow depth textures for use in subsequent view/frame
 	void FreeShadowDepthTextures();
@@ -972,8 +979,10 @@ private:
 	// If either changes in a frame, PreRender() will catch it and do the appropriate allocation, deallocation or reallocation
 	bool m_bDepthTextureActive;
 	int m_nDepthTextureResolution; // Assume square (height == width)
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     int m_nDepthTextureResolutionHigh;
     int m_nHighResDepthTextures;
+    // ---> Chest-Software
 
 	CUtlVector< CTextureReference > m_DepthTextureCache;
 	CUtlVector< bool > m_DepthTextureCacheLocks;
@@ -1177,9 +1186,11 @@ CClientShadowMgr::CClientShadowMgr() :
 	m_RenderToTextureActive( false ),
 	m_bDepthTextureActive( false )
 {
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	m_nDepthTextureResolution = clamp( r_flashlightdepthres.GetInt(), 256, 4096 );
     m_nDepthTextureResolutionHigh = r_flashlightdepthreshigh.GetInt();
     m_nHighResDepthTextures = MIN( scp_shadow_highres_maps.GetInt(), scp_shadow_maps.GetInt() );
+	// ---> Chest-Software
 	m_bThreaded = false;
 }
 
@@ -1300,7 +1311,9 @@ bool CClientShadowMgr::Init()
 	SetShadowBlobbyCutoffArea( 0.005 );
 
 	bool bTools = CommandLine()->CheckParm( "-tools" ) != NULL;
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	m_nMaxDepthTextureShadows = MAX( bTools ? 4 : 1, scp_shadow_maps.GetInt() );	// Keep the tool minimum while allowing several lights in game.
+	// ---> Chest-Software
 
 	bool bLowEnd = ( g_pMaterialSystemHardwareConfig->GetDXSupportLevel() < 80 );
 
@@ -1348,11 +1361,14 @@ void CClientShadowMgr::InitDepthTextureShadows()
 	if( !m_bDepthTextureActive )
 	{
         m_bDepthTextureActive = true;
+
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
         m_nDepthTextureResolution = clamp( r_flashlightdepthres.GetInt(), 256, 4096 );
         m_nDepthTextureResolutionHigh = r_flashlightdepthreshigh.GetInt();
         m_nMaxDepthTextureShadows = MAX( engine->IsInEditMode() ? 4 : 1, scp_shadow_maps.GetInt() );
         m_nHighResDepthTextures = MIN( scp_shadow_highres_maps.GetInt(), m_nMaxDepthTextureShadows );
         r_flashlightdepthres.SetValue( m_nDepthTextureResolution );
+        // ---> Chest-Software
 
 		ImageFormat dstFormat  = materials->GetShadowDepthTextureFormat();	// Vendor-dependent depth texture format
 #if !defined( _X360 )
@@ -1363,10 +1379,14 @@ void CClientShadowMgr::InitDepthTextureShadows()
 #if defined( _X360 )
 		// For the 360, we'll be rendering depth directly into the dummy depth and Resolve()ing to the depth texture.
 		// only need the dummy surface, don't care about color results
+		// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 		m_DummyColorTexture.InitRenderTargetTexture( MAX( m_nDepthTextureResolution, m_nDepthTextureResolutionHigh ), MAX( m_nDepthTextureResolution, m_nDepthTextureResolutionHigh ), RT_SIZE_OFFSCREEN, IMAGE_FORMAT_BGR565, MATERIAL_RT_DEPTH_SHARED, false, "_rt_ShadowDummy" );
 		m_DummyColorTexture.InitRenderTargetSurface( MAX( m_nDepthTextureResolution, m_nDepthTextureResolutionHigh ), MAX( m_nDepthTextureResolution, m_nDepthTextureResolutionHigh ), IMAGE_FORMAT_BGR565, true );
+		// ---> Chest-Software
 #else
+		// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 		m_DummyColorTexture.InitRenderTarget( MAX( m_nDepthTextureResolution, m_nDepthTextureResolutionHigh ), MAX( m_nDepthTextureResolution, m_nDepthTextureResolutionHigh ), RT_SIZE_OFFSCREEN, nullFormat, MATERIAL_RT_DEPTH_NONE, false, "_rt_ShadowDummy" );
+		// ---> Chest-Software
 #endif
 
 		// Create some number of depth-stencil textures
@@ -1376,7 +1396,9 @@ void CClientShadowMgr::InitDepthTextureShadows()
 		{
 			CTextureReference depthTex;	// Depth-stencil surface
             bool bFalse = false;
+            // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
             const int resolution = i < m_nHighResDepthTextures ? m_nDepthTextureResolutionHigh : m_nDepthTextureResolution;
+            // ---> Chest-Software
 
 			char strRTName[64];
 			Q_snprintf( strRTName, ARRAYSIZE( strRTName ), "_rt_ShadowDepthTexture_%d", i );
@@ -1384,12 +1406,17 @@ void CClientShadowMgr::InitDepthTextureShadows()
 #if defined( _X360 )
 			// create a render target to use as a resolve target to get the shared depth buffer
 			// surface is effectively never used
+			// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 			depthTex.InitRenderTargetTexture( resolution, resolution, RT_SIZE_OFFSCREEN, dstFormat, MATERIAL_RT_DEPTH_NONE, false, strRTName );
+			// ---> Chest-Software
 			depthTex.InitRenderTargetSurface( 1, 1, dstFormat, false );
 #else
+			// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 			depthTex.InitRenderTarget( resolution, resolution, RT_SIZE_OFFSCREEN, dstFormat, MATERIAL_RT_DEPTH_NONE, false, strRTName );
+			// ---> Chest-Software
 #endif
 
+            // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
             // Persist the size actually provided by the driver to avoid reallocating every frame.
             if ( i < m_nHighResDepthTextures )
             {
@@ -1398,6 +1425,7 @@ void CClientShadowMgr::InitDepthTextureShadows()
             }
             else
             {
+            // ---> Chest-Software
                 m_nDepthTextureResolution = depthTex->GetActualWidth();
                 r_flashlightdepthres.SetValue( m_nDepthTextureResolution );
             }
@@ -1925,7 +1953,12 @@ void CClientShadowMgr::UpdateFlashlightState( ClientShadowHandle_t shadowHandle,
 {
 	VPROF_BUDGET( "CClientShadowMgr::UpdateFlashlightState", VPROF_BUDGETGROUP_SHADOW_DEPTH_TEXTURING );
 
-	BuildPerspectiveWorldToFlashlightMatrix( m_Shadows[shadowHandle].m_WorldToShadow, flashlightState );
+	// A flashlight can outlive a change of shadow quality.
+    if (flashlightState.m_bEnableShadows && r_flashlightdepthtexture.GetBool())
+        m_Shadows[shadowHandle].m_Flags |= SHADOW_FLAGS_USE_DEPTH_TEXTURE;
+    else
+        m_Shadows[shadowHandle].m_Flags &= ~SHADOW_FLAGS_USE_DEPTH_TEXTURE;
+    BuildPerspectiveWorldToFlashlightMatrix( m_Shadows[shadowHandle].m_WorldToShadow, flashlightState );
 											
 	shadowmgr->UpdateFlashlightState( m_Shadows[shadowHandle].m_ShadowHandle, flashlightState );
 }
@@ -2908,6 +2941,7 @@ void CClientShadowMgr::PreRender()
 			ShutdownDepthTextureShadows();	
 		}
 
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
         const bool active = r_flashlightdepthtexture.GetBool() && materials->SupportsShadowDepthTextures();
         const int maps = MAX( engine->IsInEditMode() ? 4 : 1, scp_shadow_maps.GetInt() );
         const bool changed = clamp( r_flashlightdepthres.GetInt(), 256, 4096 ) != m_nDepthTextureResolution ||
@@ -2915,8 +2949,11 @@ void CClientShadowMgr::PreRender()
             maps != m_nMaxDepthTextureShadows ||
             MIN( scp_shadow_highres_maps.GetInt(), maps ) != m_nHighResDepthTextures;
         if ( m_bDepthTextureActive && (!active || changed) )
+        // ---> Chest-Software
             ShutdownDepthTextureShadows();
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
         if ( active && !m_bDepthTextureActive )
+        // ---> Chest-Software
             InitDepthTextureShadows();
 	}
 
@@ -3889,6 +3926,7 @@ int CClientShadowMgr::BuildActiveShadowDepthList( const CViewSetup &viewSetup, i
 			continue;
 		}
 
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
         // A stable nearest-first order assigns the high-resolution part of the pool.
         const float distance = (shadowmgr->GetFlashlightState( shadow.m_ShadowHandle ).m_vecLightOrigin - viewSetup.origin).LengthSqr();
         int insert = nActiveDepthShadowCount;
@@ -3903,6 +3941,7 @@ int CClientShadowMgr::BuildActiveShadowDepthList( const CViewSetup &viewSetup, i
         }
         pActiveDepthShadows[insert] = i;
         ++nActiveDepthShadowCount;
+        // ---> Chest-Software
 	}
 	return nActiveDepthShadowCount;
 }
@@ -3935,6 +3974,28 @@ void CClientShadowMgr::SetViewFlashlightState( int nActiveFlashlightCount, Clien
 //-----------------------------------------------------------------------------
 // Re-render shadow depth textures that lie in the leaf list
 //-----------------------------------------------------------------------------
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+void CClientShadowMgr::SubmitUnshadowedSpots()
+{
+    int submitted=0;
+    for (ClientShadowHandle_t i=m_Shadows.Head(); i!=m_Shadows.InvalidIndex() && submitted<4; i=m_Shadows.Next(i)) {
+        const ClientShadow_t &s=m_Shadows[i];
+        if (!(s.m_Flags & SHADOW_FLAGS_FLASHLIGHT)) continue;
+        const FlashlightState_t &light=shadowmgr->GetFlashlightState(s.m_ShadowHandle);
+        if ((s.m_Flags & SHADOW_FLAGS_USE_DEPTH_TEXTURE) && light.m_bEnableShadows &&
+            r_flashlightdepthtexture.GetBool()) continue;
+        extern void SCPUnshadowedSpot(const FlashlightState_t &,const VMatrix &);
+        SCPUnshadowedSpot(light,s.m_WorldToShadow);
+        ++submitted;
+    }
+}
+
+void SCPSubmitUnshadowedSpots()
+{
+    s_ClientShadowMgr.SubmitUnshadowedSpots();
+}
+// ---> Chest-Software
+
 void CClientShadowMgr::ComputeShadowDepthTextures( const CViewSetup &viewSetup )
 {
 	VPROF_BUDGET( "CClientShadowMgr::ComputeShadowDepthTextures", VPROF_BUDGETGROUP_SHADOW_DEPTH_TEXTURING );
@@ -3989,7 +4050,14 @@ void CClientShadowMgr::ComputeShadowDepthTextures( const CViewSetup &viewSetup )
 		pRenderContextMat->SetShadowDepthBiasFactors( flashlightState.m_flShadowSlopeScaleDepthBias, flashlightState.m_flShadowDepthBias );
 
 		// Render to the shadow depth texture with appropriate view
-		view->UpdateShadowDepthTexture( m_DummyColorTexture, shadowDepthTexture, shadowView );
+		// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+		extern void SCPSetVolumeSpot(const FlashlightState_t *);
+        SCPSetVolumeSpot(&flashlightState);
+		// ---> Chest-Software
+        view->UpdateShadowDepthTexture( m_DummyColorTexture, shadowDepthTexture, shadowView );
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        SCPSetVolumeSpot(NULL);
+        // ---> Chest-Software
 
 		// Associate the shadow depth texture and stencil bit with the flashlight for use during scene rendering
 		shadowmgr->SetFlashlightDepthTexture( shadow.m_ShadowHandle, shadowDepthTexture, 0 );

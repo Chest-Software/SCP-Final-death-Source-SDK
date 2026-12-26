@@ -9,7 +9,9 @@ $Macro GAMENAME 	"hl2" [!$SOURCESDK]
 $Macro GAMENAME 	"mod_hl2" [$SOURCESDK]
 
 $Include "$SRCDIR\game\server\server_base.vpc"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 $Include "$SRCDIR\game\server\nav_mesh.vpc"
+// ---> Chest-Software
 
 $Configuration
 {
@@ -24,6 +26,7 @@ $Project "Server (HL2)"
 {
 	$Folder	"Source Files"
 	{
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 		$File "hl2\scp_playermodels.cpp"
 		$File "hl2\scp_admin.cpp"
         $File "hl2\scp_gamemode.cpp"
@@ -44,16 +47,19 @@ $Project "Server (HL2)"
 		$File "$SRCDIR\game\shared\scp_admin_catalog.h"
 		$File "hl2\scp_playermodels.h"
 		$File "$SRCDIR\game\shared\scp_playermodels.h"
+// ---> Chest-Software
 		$File	"ai_eventresponse.cpp"
 		$File	"ai_eventresponse.h"
 		$File	"ai_relationship.cpp"
 		$File	"base_gameinterface.cpp"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 		$File "hl2\spmp_saveload.cpp"
 		$File "hl2\spmp_saveload.h"
         $File "$SRCDIR\game\shared\hl2\scp_player_movement.cpp"
         $File "$SRCDIR\game\shared\scp_save_file.cpp"
         $File "$SRCDIR\game\shared\scp_save_file.h"
         $File "$SRCDIR\game\shared\scp_save_format.h"
+// ---> Chest-Software
 		$File	"basegrenade_concussion.cpp"
 		$File	"basegrenade_contact.cpp"
 		$File	"basegrenade_timed.cpp"
@@ -235,7 +241,9 @@ $Project "Server (HL2)"
 			$File	"hl2\npc_vortigaunt_episodic.cpp"
 			$File	"hl2\npc_vortigaunt_episodic.h"
 			$File	"hl2\npc_zombie.cpp"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 			$File "hl2\npc_scp_infected.cpp"
+// ---> Chest-Software
 			$File	"hl2\point_apc_controller.cpp"
 			$File	"hl2\prop_combine_ball.cpp"
 			$File	"hl2\prop_combine_ball.h"

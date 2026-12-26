@@ -9,10 +9,27 @@
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+// A fullscreen child can be created after its parent's last scheme reload.
+// Fit once at construction, then again only when the parent actually resizes.
+static void FitFullscreenFrame( vgui::Panel *frame )
+{
+    vgui::Panel *parent = frame->GetParent();
+    if ( !parent ) return;
+    int wide, tall;
+    parent->GetSize( wide, tall );
+    if ( wide > 0 && tall > 0 && ( frame->GetWide() != wide || frame->GetTall() != tall ) )
+        frame->SetBounds( 0, 0, wide, tall );
+}
+// ---> Chest-Software
+
 GamepadUIFrame::GamepadUIFrame( vgui::Panel *pParent, const char *pszPanelName, bool bShowTaskbarIcon, bool bPopup )
     : BaseClass( pParent, pszPanelName, bShowTaskbarIcon, bPopup )
 {
     SetConsoleStylePanel( true );
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    FitFullscreenFrame( this );
+    // ---> Chest-Software
     // bodge to disable the frames title image and display our own
     // (the frames title has an invalid zpos and does not draw over the garnish)
     Frame::SetTitle( "", false );
@@ -37,21 +54,28 @@ void GamepadUIFrame::ApplySchemeSettings( vgui::IScheme* pScheme )
     SetPaintBackgroundEnabled( false );
     SetPaintBorderEnabled( false );
     SetTitleBarVisible( false );
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     // Full-screen menu layers must not inherit native console window fades.
     DisableFadeEffect();
+    // ---> Chest-Software
 
 	int nParentW, nParentH;
 	GetParent()->GetSize( nParentW, nParentH );
 	SetBounds( 0, 0, nParentW, nParentH );
     UpdateSchemeProperties( this, pScheme );
 
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     m_hTitleFont = SCPUIGetTextFont( vgui::surface(), pScheme, "Title.Font", true );
     m_hGenericFont = SCPUIGetTextFont( vgui::surface(), pScheme, "Generic.Text.Font", true );
+    // ---> Chest-Software
 }
 
 void GamepadUIFrame::OnThink()
 {
     BaseClass::OnThink();
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    FitFullscreenFrame( this );
+    // ---> Chest-Software
 
     LayoutFooterButtons();
 }
@@ -66,11 +90,13 @@ void GamepadUIFrame::Paint()
 
 void GamepadUIFrame::UpdateGradients()
 {
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     const float time = GamepadUI::GetInstance().GetTime();
     GradientHelper *gradients = GamepadUI::GetInstance().GetGradientHelper();
     gradients->ResetTargets( time );
     gradients->SetTargetGradient( GradientSide::Up, { 1.0f, 1.0f }, time );
     gradients->SetTargetGradient( GradientSide::Down, { 1.0f, 1.0f }, time );
+    // ---> Chest-Software
 }
 
 void GamepadUIFrame::PaintBackgroundGradients()

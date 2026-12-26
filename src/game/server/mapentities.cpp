@@ -19,10 +19,18 @@
 #include "world.h"
 #include "toolframework/iserverenginetools.h"
 #include "vscript_server.h"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+#include "Sprite.h"
+#include "igamesystem.h"
+// ---> Chest-Software
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 
+
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+#include "site19_sprites.inl"
+// ---> Chest-Software
 
 struct HierarchicalSpawnMapData_t
 {
@@ -563,6 +571,10 @@ const char *MapEntity_ParseEntity(CBaseEntity *&pEntity, const char *pEntData, I
 	}
 
 	pEntity = NULL;
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	if ( FStrEq(className,"env_sprite") && Site19PoolCandidate(entData) )
+		Q_strncpy(className, "site19_lamp", sizeof(className));
+	// ---> Chest-Software
 	if ( !pFilter || pFilter->ShouldCreateEntity( className ) )
 	{
 		//

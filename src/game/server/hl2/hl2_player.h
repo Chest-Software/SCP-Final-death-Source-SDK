@@ -100,8 +100,11 @@ public:
 	virtual void		Activate( void );
 	virtual void		CheatImpulseCommands( int iImpulse );
 	virtual void		PlayerRunCommand( CUserCmd *ucmd, IMoveHelper *moveHelper);
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	virtual void		SetAnimation( PLAYER_ANIM playerAnim ) OVERRIDE;
+	// ---> Chest-Software
 	virtual void		PlayerUse ( void );
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     virtual CBaseEntity *GiveNamedItem(const char *name, int subtype = 0) OVERRIDE;
     bool UpdateWeaponPickup();
     void ResetWeaponPickup();
@@ -111,6 +114,7 @@ public:
     float m_flNextWeaponDrop = 0.0f;
     bool m_bAllowWeaponPickup = false;
     bool m_bWeaponPickupConsumed = false;
+    // ---> Chest-Software
 	virtual void		SuspendUse( float flDuration ) { m_flTimeUseSuspended = gpGlobals->curtime + flDuration; }
 	virtual void		UpdateClientData( void );
 	virtual void		OnRestore();
@@ -317,7 +321,9 @@ private:
 	CNetworkVarEmbedded( CHL2PlayerLocalData, m_HL2Local );
 
 	bool				m_bSprintEnabled;		// Used to disable sprint temporarily
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	CNetworkVar( bool, m_bSprintAllowed );
+	// ---> Chest-Software
 	bool				m_bIsAutoSprinting;		// A proxy for holding down the sprint key.
 	float				m_fAutoSprintMinTime;	// Minimum time to maintain autosprint regardless of player speed. 
 
@@ -344,7 +350,9 @@ private:
 	float				m_flAdmireGlovesAnimTime;
 
 	float				m_flNextFlashlightCheckTime;
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	CNetworkVar( float, m_flFlashlightPowerDrainScale );
+	// ---> Chest-Software
 
 	// Aiming heuristics code
 	float				m_flIdleTime;		//Amount of time we've been motionless

@@ -143,7 +143,9 @@ BEGIN_DATADESC_NO_BASE( CFourWheelVehiclePhysics )
 
 	DEFINE_FIELD( m_flVehicleVolume, FIELD_FLOAT ),
 	DEFINE_FIELD( m_bIsOn, FIELD_BOOLEAN ),
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	DEFINE_FIELD( m_bEngineDisabled, FIELD_BOOLEAN ),
+	// ---> Chest-Software
 	DEFINE_FIELD( m_bLastThrottle, FIELD_BOOLEAN ),
 	DEFINE_FIELD( m_bLastBoost, FIELD_BOOLEAN ),
 	DEFINE_FIELD( m_bLastSkid, FIELD_BOOLEAN ),
@@ -155,8 +157,10 @@ END_DATADESC()
 //-----------------------------------------------------------------------------
 CFourWheelVehiclePhysics::CFourWheelVehiclePhysics( CBaseAnimating *pOuter )
 {
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	m_pVehicle = NULL;
 	m_bEngineDisabled = false;
+	// ---> Chest-Software
 	m_flVehicleVolume = 0.5;
 	m_pOuter = NULL;
 	m_pOuterServerVehicle = NULL;
@@ -168,6 +172,7 @@ CFourWheelVehiclePhysics::CFourWheelVehiclePhysics( CBaseAnimating *pOuter )
 //-----------------------------------------------------------------------------
 CFourWheelVehiclePhysics::~CFourWheelVehiclePhysics ()
 {
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	ShutdownController();
 }
 
@@ -175,6 +180,7 @@ void CFourWheelVehiclePhysics::ShutdownController()
 {
 	if ( m_pVehicle && physenv ) physenv->DestroyVehicleController( m_pVehicle );
 	m_pVehicle = NULL;
+	// ---> Chest-Software
 }
 
 //-----------------------------------------------------------------------------
@@ -421,6 +427,7 @@ bool CFourWheelVehiclePhysics::Initialize( const char *pVehicleScript, unsigned 
 
 
 //-----------------------------------------------------------------------------
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 // Rebind a fresh controller to the restored chassis (Valve SDK issue #629).
 bool CFourWheelVehiclePhysics::RebuildControllerAfterRestore( const char *pScriptName, unsigned int nVehicleType )
 {
@@ -484,6 +491,7 @@ void CFourWheelVehiclePhysics::CaptureControllerStateForSave()
 }
 
 //-----------------------------------------------------------------------------
+// ---> Chest-Software
 // Various steering parameters
 //-----------------------------------------------------------------------------
 void CFourWheelVehiclePhysics::SetThrottle( float flThrottle )
@@ -1491,7 +1499,9 @@ bool CFourWheelVehiclePhysics::IsBoosting( void )
 //-----------------------------------------------------------------------------
 void CFourWheelVehiclePhysics::SetDisableEngine( bool bDisable )
 {
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	m_bEngineDisabled = bDisable;
+	// ---> Chest-Software
 	// Set the engine state.
 	m_pVehicle->SetEngineDisabled( bDisable );
 }

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Chest-Software (REKISX)
+// SPDX-License-Identifier: LicenseRef-MITNC-1.0
 #pragma once
 
 // Preparation-only repair. Valve's 25-unit sampling can leave a gap between

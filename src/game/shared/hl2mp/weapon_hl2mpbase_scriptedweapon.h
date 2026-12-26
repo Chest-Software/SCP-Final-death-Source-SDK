@@ -4,8 +4,10 @@
 //
 //=============================================================================//
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #include "basecombatweapon_shared.h"
 #include "scp_weapon_module.h"
+// ---> Chest-Software
 #include "luamanager.h"
 
 #ifndef BASEHLCOMBATWEAPON_H
@@ -31,6 +33,7 @@ public:
 	~CHL2MPScriptedWeapon();
 
 	bool			IsScripted( void ) const { return true; }
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     bool IsAiming() const { return m_bSWEPAiming; }
     void SetAimState(bool aiming) { m_bSWEPAiming = aiming; }
     bool IsNativeSWEP() const;
@@ -55,6 +58,7 @@ public:
 #endif
     bool IsSafetyOn() const { return m_bSWEPSafety; }
     void SetSafetyState(bool enabled) { m_bSWEPSafety = enabled; }
+    // ---> Chest-Software
 	
 	DECLARE_NETWORKCLASS(); 
 	DECLARE_PREDICTABLE();
@@ -63,8 +67,10 @@ public:
 	acttable_t m_acttable[LUA_MAX_WEAPON_ACTIVITIES];
 	acttable_t *ActivityList( void );
 	int ActivityListCount( void );
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	acttable_t *ActivityList(int &count) OVERRIDE { count = ActivityListCount(); return ActivityList(); }
     Activity ActivityOverride(Activity activity, bool *required) OVERRIDE;
+	// ---> Chest-Software
 
 	void			Precache( void );
 	void			InitScriptedWeapon( void );
@@ -86,6 +92,7 @@ public:
 
 #ifdef CLIENT_DLL
 	virtual void	OnDataChanged( DataUpdateType_t updateType );
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     void AddViewmodelBob(CBaseViewModel *viewmodel, Vector &origin, QAngle &angles) OVERRIDE;
     float GetSWEPViewModelFOV(float fallback) const;
     void GetAimEntOrigin(IClientEntity *attachedTo, Vector *origin, QAngle *angles) OVERRIDE;
@@ -97,6 +104,7 @@ public:
     float m_flSWEPStepPhase = 0.0f;
     int m_iSWEPPreviousClip = -2;
     int m_nSWEPViewFrame = -1;
+    // ---> Chest-Software
 	virtual const char *GetScriptedClassname( void );
 #endif
 
@@ -142,9 +150,11 @@ private:
 	CHL2MPScriptedWeapon( const CHL2MPScriptedWeapon & );
 
 	CNetworkString( m_iScriptedClassname, MAX_WEAPON_STRING );
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     CNetworkVar(bool, m_bSWEPAiming);
     CNetworkVar(bool, m_bSWEPSafety);
     CNetworkArray(int, m_iSWEPModules, SCP_WEAPON_MODULE_SLOTS);
+    // ---> Chest-Software
 
 };
 

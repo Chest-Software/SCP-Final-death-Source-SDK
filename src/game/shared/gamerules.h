@@ -409,9 +409,11 @@ public:
 
 #endif
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #if defined(LUA_SDK) && defined(CLIENT_DLL)
 	virtual void Think(void) {}
 #endif
+// ---> Chest-Software
 	virtual const char *GetGameTypeName( void ){ return NULL; }
 	virtual int GetGameType( void ){ return 0; }
 

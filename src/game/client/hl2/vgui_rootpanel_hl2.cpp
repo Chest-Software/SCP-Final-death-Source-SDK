@@ -104,6 +104,7 @@ vgui::Panel* VGui_GetINGamePanel(void)
 }
 #endif
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef LUA_SDK
 C_ScriptedBaseGameUIPanel::C_ScriptedBaseGameUIPanel(vgui::VPANEL parent)
 	: BaseClass(NULL, "ScriptedBaseGameUIPanel")
@@ -150,6 +151,7 @@ void C_ScriptedBaseGameUIPanel::LevelInit(void)
 void C_ScriptedBaseGameUIPanel::LevelShutdown(void)
 {
 }
+// ---> Chest-Software
 
 C_ScriptedBaseINGamePanel::C_ScriptedBaseINGamePanel(vgui::VPANEL parent)
 	: BaseClass(NULL, "ScriptedBaseINGamePanel")

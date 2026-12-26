@@ -1,18 +1,26 @@
 #include "gamepadui_interface.h"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #include "gamepadui_basepanel.h"
 #include "gamepadui_mode.h"
 #include "gamepadui_language.h"
+// ---> Chest-Software
 #include "gamepadui_image.h"
 #include "gamepadui_frame.h"
 #include "gamepadui_genericconfirmation.h"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #include "../shared/scp_save_format.h"
+// ---> Chest-Software
 #include "vgui/ISurface.h"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #include "vgui_controls/Button.h"
 #include "vgui_controls/TextEntry.h"
 #include "filesystem.h"
+// ---> Chest-Software
 #include "KeyValues.h"
 #include "icommandline.h"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #include "tier1/utlstring.h"
+// ---> Chest-Software
 #include "tier0/memdbgon.h"
 
 bool GameHasCommentary()
@@ -31,6 +39,7 @@ bool GameHasBonusMaps()
 }
 
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 namespace
 {
 const char *const SESSION_SCHEME = GAMEPADUI_RESOURCE_FOLDER "schemesession.res";
@@ -56,7 +65,9 @@ void SessionText( vgui::HFont font, const char *text, int x, int y, int width, C
 class SessionButton : public GamepadUIActionButton
 {
     DECLARE_CLASS_SIMPLE( SessionButton, GamepadUIActionButton );
+// ---> Chest-Software
 public:
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     SessionButton( vgui::Panel *parent, const char *name, const char *text, const char *command )
         : BaseClass( parent, name, text, command ) {}
     void OnKeyCodePressed( vgui::KeyCode code ) OVERRIDE
@@ -65,12 +76,16 @@ public:
         else BaseClass::OnKeyCodePressed( code );
     }
     void OnMouseWheeled( int delta ) OVERRIDE { GetParent()->OnMouseWheeled( delta ); }
+    // ---> Chest-Software
 };
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 class SessionEntry : public vgui::TextEntry
 {
     DECLARE_CLASS_SIMPLE( SessionEntry, vgui::TextEntry );
+// ---> Chest-Software
 public:
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     SessionEntry( vgui::Panel *parent, const char *name ) : BaseClass( parent, name )
     {
         SetAllowNonAsciiCharacters( true ); SetMultiline( false );
@@ -133,8 +148,10 @@ public:
             if ( g_pFullFileSystem->FileExists( path, "GAME" ) ) m_Image.SetImage( map.image );
         }
     }
+    // ---> Chest-Software
     void Paint() OVERRIDE
     {
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
         const int captionH = Max( 26, GetTall() / 5 );
         const int imageH = GetTall() - captionH;
         vgui::surface()->DrawSetTexture( -1 );
@@ -142,7 +159,9 @@ public:
         vgui::surface()->DrawFilledRect( 0, 0, GetWide(), GetTall() );
         if ( m_Image.IsValid() )
         {
+        // ---> Chest-Software
             vgui::surface()->DrawSetTexture( m_Image );
+            // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
             vgui::surface()->DrawSetColor( Color( 255, 255, 255, 190 + m_colLeftBorder.a() * 65 / 255 ) );
             vgui::surface()->DrawTexturedRect( 1, 1, GetWide() - 1, imageH );
         }
@@ -165,11 +184,15 @@ public:
             GetWide() - 24, m_colTextColor );
         m_bNavigateTo = false;
     }
+            // ---> Chest-Software
 private:
     GamepadUIImage m_Image;
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     char m_ImagePath[MAX_PATH] = "";
+    // ---> Chest-Software
 };
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 class GamepadUISessionPanel;
 vgui::DHANDLE<GamepadUISessionPanel> s_SessionPanel;
 
@@ -426,7 +449,9 @@ private:
     bool m_Coop = false, m_Cheats = false, m_Online = false, m_Chapters = true;
     float m_Scale = 1;
     int m_X = 0, m_Y = 0, m_W = 0, m_H = 0, m_Left = 0, m_Right = 0, m_RightW = 0, m_GridW = 0, m_GridY = 0, m_Footer = 0;
+// ---> Chest-Software
 };
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 }
 
 CON_COMMAND( gamepadui_opennewgamedialog, "Open the session creation menu." )
@@ -434,3 +459,4 @@ CON_COMMAND( gamepadui_opennewgamedialog, "Open the session creation menu." )
     if ( s_SessionPanel.Get() ) s_SessionPanel->Activate();
     else s_SessionPanel = new GamepadUISessionPanel();
 }
+// ---> Chest-Software

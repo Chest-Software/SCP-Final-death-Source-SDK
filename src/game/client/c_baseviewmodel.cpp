@@ -6,7 +6,9 @@
 // $NoKeywords: $
 //=============================================================================//
 #include "cbase.h"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #include "hl2mp/weapon_hl2mpbase_scriptedweapon.h"
+// ---> Chest-Software
 #include "c_baseviewmodel.h"
 #include "model_types.h"
 #include "hud.h"
@@ -19,9 +21,11 @@
 #include "tools/bonelist.h"
 #include <KeyValues.h>
 #include "hltvcamera.h"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef LUA_SDK
 #include "luamanager.h"
 #endif
+// ---> Chest-Software
 #ifdef TF_CLIENT_DLL
 	#include "c_tf_player.h"
 	#include "tf_weaponbase.h"
@@ -201,7 +205,9 @@ bool C_BaseViewModel::Interpolate( float currentTime )
 	float dt = elapsed_time * GetSequenceCycleRate( pStudioHdr, GetSequence() ) * GetPlaybackRate();
 	if ( dt >= 1.0f )
 	{
+		// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 		if ( !m_bScriptedSequenceLoop && !IsSequenceLooping( GetSequence() ) )
+		// ---> Chest-Software
 		{
 			dt = 0.999f;
 		}
@@ -302,6 +308,7 @@ bool C_BaseViewModel::ShouldDraw()
 // Purpose: Render the weapon. Draw the Viewmodel if the weapon's being carried
 //			by this player, otherwise draw the worldmodel.
 //-----------------------------------------------------------------------------
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef LUA_SDK
 // Hands share the weapon's animated skeleton and are drawn in the same
 // viewmodel pass. They never enter the world render list or cast a shadow.
@@ -371,11 +378,14 @@ C_BaseAnimating *C_BaseViewModel::GetScriptedHands()
     return m_hScriptedHands.Get();
 }
 #endif
+// ---> Chest-Software
 
 int C_BaseViewModel::DrawModel( int flags )
 {
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     CHL2MPScriptedWeapon *bodyWeapon = dynamic_cast<CHL2MPScriptedWeapon *>(GetWeapon());
     if (bodyWeapon) bodyWeapon->ApplySWEPModules(this, false);
+    // ---> Chest-Software
 	if ( !m_bReadyToDraw )
 		return 0;
 
@@ -424,6 +434,7 @@ int C_BaseViewModel::DrawModel( int flags )
 		ret = BaseClass::DrawModel( flags );
 	}
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef LUA_SDK
     CHL2MPScriptedWeapon *moduleWeapon = dynamic_cast<CHL2MPScriptedWeapon *>(GetWeapon());
     if (moduleWeapon) moduleWeapon->DrawSWEPModules(this, flags, false);
@@ -435,6 +446,7 @@ int C_BaseViewModel::DrawModel( int flags )
         hands->AddEffects(EF_NODRAW);
     }
 #endif
+// ---> Chest-Software
 	// Now that we've rendered, reset the animation restart flag
 	if ( flags & STUDIO_RENDER )
 	{

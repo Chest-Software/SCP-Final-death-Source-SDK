@@ -1129,7 +1129,14 @@ void CGlobalEntityList::OnAddEntity( IHandleEntity *pEnt, CBaseHandle handle )
 	// If it's a CBaseEntity, notify the listeners.
 	CBaseEntity *pBaseEnt = static_cast<IServerUnknown*>(pEnt)->GetBaseEntity();
 	if ( pBaseEnt->edict() )
-		m_iNumEdicts++;
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    {
+        ++m_iNumEdicts;
+        if ( m_iNumEdicts == MAX_EDICTS - 128 || m_iNumEdicts == MAX_EDICTS - 32 )
+            Warning( "[Site19] High edict usage: %d/%d (server entities %d/%d)\n",
+                     m_iNumEdicts, MAX_EDICTS, m_iNumEnts, NUM_ENT_ENTRIES );
+    }
+    // ---> Chest-Software
 	
 	// NOTE: Must be a CBaseEntity on server
 	Assert( pBaseEnt );
@@ -1609,6 +1616,18 @@ private:
 };
 
 
+
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+extern void Site19ReportLamps();
+CON_COMMAND( scp_entity_limits, "Show active server entities and networked edicts." )
+{
+    if ( !UTIL_IsCommandIssuedByServerAdmin() )
+        return;
+    Msg( "[Site19] Server entities: %d/%d, networked edicts: %d/%d\n",
+         gEntList.NumberOfEntities(), NUM_ENT_ENTRIES, gEntList.NumberOfEdicts(), MAX_EDICTS );
+    Site19ReportLamps();
+}
+// ---> Chest-Software
 
 CON_COMMAND(report_entities, "Lists all entities")
 {

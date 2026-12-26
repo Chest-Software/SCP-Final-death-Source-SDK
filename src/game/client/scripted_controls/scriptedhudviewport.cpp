@@ -49,7 +49,9 @@ void CScriptedHudViewport::SetParent(vgui::VPANEL parent)
 
 void CScriptedHudViewport::Paint()
 {
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     if(!g_bLuaInitialized || !L) return;
+    // ---> Chest-Software
 	BEGIN_LUA_CALL_HOOK( "HudViewportPaint" );
 	END_LUA_CALL_HOOK( 0, 0 );
 }

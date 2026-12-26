@@ -74,6 +74,7 @@
   else \
     lua_pop(L, 1);
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 inline void luasrc_pushweapontable(lua_State *state, int reference)
 {
     lua_getref(state, reference);
@@ -92,6 +93,7 @@ inline void luasrc_pushweapontable(lua_State *state, int reference)
     int args = 0; \
 	lua_pushweapon(L, this); \
 	++args;
+// ---> Chest-Software
 
 #define END_LUA_CALL_WEAPON_METHOD(nArgs, nresults) \
 	args += nArgs; \
@@ -100,6 +102,7 @@ inline void luasrc_pushweapontable(lua_State *state, int reference)
   else \
     lua_pop(L, 1);
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #define BEGIN_LUA_CALL_WEAPON_HOOK(functionName, pWeapon) \
   if (pWeapon->IsScripted()) { \
     luasrc_pushweapontable(L, pWeapon->m_nTableReference); \
@@ -108,12 +111,14 @@ inline void luasrc_pushweapontable(lua_State *state, int reference)
     int args = 0; \
     lua_pushweapon(L, pWeapon); \
     ++args;
+// ---> Chest-Software
 
 #define END_LUA_CALL_WEAPON_HOOK(nArgs, nresults) \
     args += nArgs; \
     luasrc_pcall(L, args, nresults, 0); \
   }
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #define BEGIN_LUA_CALL_ENTITY_METHOD(functionName) \
   luasrc_pushweapontable(L, m_nTableReference); \
   lua_getfield(L, -1, functionName); \
@@ -122,6 +127,7 @@ inline void luasrc_pushweapontable(lua_State *state, int reference)
     int args = 0; \
 	lua_pushanimating(L, this); \
 	++args;
+// ---> Chest-Software
 
 #define END_LUA_CALL_ENTITY_METHOD(nArgs, nresults) \
 	args += nArgs; \
@@ -130,6 +136,7 @@ inline void luasrc_pushweapontable(lua_State *state, int reference)
   else \
     lua_pop(L, 1);
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #define BEGIN_LUA_CALL_TRIGGER_METHOD(functionName) \
   luasrc_pushweapontable(L, m_nTableReference); \
   lua_getfield(L, -1, functionName); \
@@ -138,6 +145,7 @@ inline void luasrc_pushweapontable(lua_State *state, int reference)
     int args = 0; \
 	lua_pushentity(L, this); \
 	++args;
+// ---> Chest-Software
 
 #define END_LUA_CALL_TRIGGER_METHOD(nArgs, nresults) \
 	args += nArgs; \
@@ -332,6 +340,10 @@ void       luasrc_shutdown_gameui (void);
 
 void       luasrc_init (void);
 void       luasrc_shutdown (void);
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+void       luasrc_UpdateReload (void);
+void       luasrc_TrackWeaponTable (lua_State *state, const char *className, int reference);
+// ---> Chest-Software
 
 LUA_API int   (luasrc_dostring) (lua_State *L, const char *string);
 LUA_API int   (luasrc_dofile) (lua_State *L, const char *filename);
@@ -345,7 +357,9 @@ LUA_API void  (luasrc_dumpstack) (lua_State *L);
 void       luasrc_LoadEntities (const char *path = 0);
 void       luasrc_LoadWeapons (const char *path = 0);
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 void       luasrc_MountGamemodeContent( const char *gamemode );
+// ---> Chest-Software
 
 bool       luasrc_LoadGamemode (const char *gamemode);
 bool       luasrc_SetGamemode (const char *gamemode);

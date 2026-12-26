@@ -1194,8 +1194,10 @@ void EnableNoClip( CBasePlayer *pPlayer )
 	pPlayer->AddEFlags( EFL_NOCLIP_ACTIVE );
 }
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 void TogglePlayerNoClip( CBasePlayer *pPlayer )
 {
+// ---> Chest-Software
 	CPlayerState *pl = pPlayer->PlayerData();
 	Assert( pl );
 
@@ -1241,11 +1243,13 @@ void TogglePlayerNoClip( CBasePlayer *pPlayer )
 	}
 }
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 void CC_Player_NoClip( void )
 {
 	if ( sv_cheats->GetBool() )
 		if ( CBasePlayer *player = UTIL_GetCommandClient() )
 			TogglePlayerNoClip( player );
+// ---> Chest-Software
 }
 
 static ConCommand noclip("noclip", CC_Player_NoClip, "Toggle. Player becomes non-solid and flies.", FCVAR_CHEAT);

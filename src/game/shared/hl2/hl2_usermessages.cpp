@@ -51,5 +51,7 @@ void RegisterUserMessages( void )
 	RegisterHapticMessages();
 #endif
 	RegisterScriptMessages();
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	usermessages->Register( "SCPAdminAccess", 1 );
+	// ---> Chest-Software
 }

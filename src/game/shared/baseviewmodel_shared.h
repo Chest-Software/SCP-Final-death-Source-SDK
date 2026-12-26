@@ -63,7 +63,9 @@ public:
 	// Returns which viewmodel it is
 	int						ViewModelIndex( ) const;
 
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     void SetScriptedSequenceLoop(bool enabled) { m_bScriptedSequenceLoop = enabled; }
+    // ---> Chest-Software
 	virtual void			Precache( void );
 
 	virtual void			Spawn( void );
@@ -175,11 +177,13 @@ public:
 #endif
 
 private:
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef LUA_SDK
     C_BaseAnimating *GetScriptedHands();
     CHandle<C_BaseAnimating> m_hScriptedHands;
     CHandle<C_BaseAnimating> m_hScriptedHandsRig;
 #endif
+// ---> Chest-Software
 	CBaseViewModel( const CBaseViewModel & ); // not defined, not accessible
 
 #endif
@@ -195,7 +199,9 @@ private:
 
 	// Used to force restart on client, only needs a few bits
 	CNetworkVar( int, m_nAnimationParity );
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     CNetworkVar(bool, m_bScriptedSequenceLoop);
+    // ---> Chest-Software
 
 	// Weapon art
 	string_t				m_sVMName;			// View model of this weapon

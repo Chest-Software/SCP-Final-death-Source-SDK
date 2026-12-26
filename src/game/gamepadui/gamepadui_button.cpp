@@ -11,6 +11,7 @@
 #define DEFAULT_BTN_ARMED_SOUND "ui/buttonrollover.wav"
 #define DEFAULT_BTN_RELEASED_SOUND "ui/buttonclickrelease.wav"
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 GamepadUIActionButton::GamepadUIActionButton( vgui::Panel *parent, const char *name, const char *text, const char *command )
     : BaseClass( parent, parent, GAMEPADUI_RESOURCE_FOLDER "schemeactionbutton.res", command, text, "" )
 {
@@ -82,6 +83,7 @@ void GamepadUIActionButton::Paint()
     vgui::surface()->DrawPrintText( text, length );
     m_bNavigateTo = false;
 }
+// ---> Chest-Software
 
 
 GamepadUIButton::GamepadUIButton( vgui::Panel *pParent, vgui::Panel* pActionSignalTarget, const char *pSchemeFile, const char *pCommand, const char *pText, const char *pDescription )
@@ -126,11 +128,15 @@ void GamepadUIButton::ApplySchemeSettings(vgui::IScheme* pScheme)
 
     UpdateSchemeProperties( this, pScheme );
 
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     m_hTextFont        = SCPUIGetTextFont( vgui::surface(), pScheme, "Button.Text.Font", true );
     m_hTextFontOver    = SCPUIGetTextFont( vgui::surface(), pScheme, "Button.Text.Font.Over", true );
+    // ---> Chest-Software
     if (m_hTextFontOver == vgui::INVALID_FONT )
         m_hTextFontOver = m_hTextFont;
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     m_hDescriptionFont = SCPUIGetTextFont( vgui::surface(), pScheme, "Button.Description.Font", true );
+    // ---> Chest-Software
 
     m_ePreviousState = ButtonStates::Out;
 
@@ -160,11 +166,13 @@ void GamepadUIButton::RunAnimations( ButtonState state )
 {
     GAMEPADUI_RUN_ANIMATION_COMMAND( m_flWidth, vgui::AnimationController::INTERPOLATOR_LINEAR );
     GAMEPADUI_RUN_ANIMATION_COMMAND( m_flHeight, vgui::AnimationController::INTERPOLATOR_LINEAR );
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     RunStyleAnimations( state );
 }
 
 void GamepadUIButton::RunStyleAnimations( ButtonState state )
 {
+    // ---> Chest-Software
     GAMEPADUI_RUN_ANIMATION_COMMAND( m_flTextOffsetX, vgui::AnimationController::INTERPOLATOR_LINEAR );
     GAMEPADUI_RUN_ANIMATION_COMMAND( m_flTextOffsetY, vgui::AnimationController::INTERPOLATOR_LINEAR );
     GAMEPADUI_RUN_ANIMATION_COMMAND( m_flDescriptionOffsetX, vgui::AnimationController::INTERPOLATOR_LINEAR );

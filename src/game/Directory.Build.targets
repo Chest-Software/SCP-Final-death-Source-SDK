@@ -1,0 +1,8 @@
+<!-- Copyright (c) 2026 Chest-Software (REKISX) -->
+<!-- SPDX-License-Identifier: LicenseRef-MITNC-1.0 -->
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- These HL2 targets do not reference protobuf in the packaged SDK. -->
+  <ItemGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x64' and ('$(MSBuildProjectName)' == 'client_win64_hl2' or '$(MSBuildProjectName)' == 'server_win64_hl2')">
+    <Library Remove="..\..\thirdparty\protobuf-2.6.1\bin\win64\2015\staticcrt\release\libprotobuf.lib" Condition="!Exists('$(MSBuildThisFileDirectory)..\thirdparty\protobuf-2.6.1\bin\win64\2015\staticcrt\release\libprotobuf.lib')" />
+  </ItemGroup>
+</Project>

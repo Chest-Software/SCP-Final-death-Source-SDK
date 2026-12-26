@@ -1,0 +1,110 @@
+// Copyright (c) 2026 Chest-Software (REKISX)
+// SPDX-License-Identifier: LicenseRef-MITNC-1.0
+// Standard VPC builds the standalone ShaderAPI only.
+// The separately configured native MaterialSystem CMake build supplies its own shader passes.
+$Macro SRCDIR "..\.."
+$Include "$SRCDIR\vpc_scripts\platform_dirs.vpc"
+$Macro LIBPUBLIC "$SRCDIR\lib\public$PLATSUBDIR"
+$Include "$SRCDIR\vpc_scripts\source_win32_base.vpc"
+$Configuration
+{
+    $General
+    {
+        $ConfigurationType "Dynamic Library (.dll)"
+        $TargetName "shaderapidx11"
+        $TargetExtension ".dll"
+        $OutputDirectory "$SRCDIR\..\game\bin"
+        $IntermediateDirectory ".\obj\$(Configuration)"
+    }
+    $Compiler
+    {
+        $AdditionalIncludeDirectories ".;$(IntDir);$SRCDIR\public;$SRCDIR\public\tier0;$SRCDIR\public\tier1;$SRCDIR\thirdparty\dxup\src"
+        $PreprocessorDefinitions "WIN32_LEAN_AND_MEAN;NOMINMAX;PLATFORM_64BITS;COMPILER_MSVC;COMPILER_MSVC64;_CRT_SECURE_NO_WARNINGS"
+        $RuntimeLibrary "Multi-threaded (/MT)"
+        $AdditionalOptions "/std:c++17 /utf-8 /EHsc /MP4"
+        $TreatWarningsAsErrors "No"
+    }
+    $Linker
+    {
+        $AdditionalLibraryDirectories "$SRCDIR\lib\public$PLATSUBDIR"
+        $AdditionalDependencies "tier0.lib vstdlib.lib user32.lib d3d11.lib dxgi.lib d3dcompiler.lib"
+        $OutputFile "$(OutDir)shaderapidx11.dll"
+    }
+}
+$Configuration "Debug"
+{
+    $Compiler
+    {
+        // Match the static Tier1 library built by Debug|x64.
+        $RuntimeLibrary "Multi-threaded Debug (/MTd)"
+    }
+}
+
+$Project "shaderapidx11"
+{
+    $Folder "Link Libraries"
+    {
+        $Lib tier1
+    }
+
+    $File "..\..\thirdparty\dxup\src\dx9asm\dx9asm_modifiers.cpp"
+    $File "..\..\thirdparty\dxup\src\dx9asm\dx9asm_operand.cpp"
+    $File "..\..\thirdparty\dxup\src\dx9asm\dx9asm_operations.cpp"
+    $File "..\..\thirdparty\dxup\src\dx9asm\dx9asm_register_map.cpp"
+    $File "..\..\thirdparty\dxup\src\dx9asm\dx9asm_standard_operations.cpp"
+    $File "..\..\thirdparty\dxup\src\dx9asm\dx9asm_translator.cpp"
+    $File "..\..\thirdparty\dxup\src\dx9asm\dx9asm_unique_operations.cpp"
+    $File "..\..\thirdparty\dxup\src\dx9asm\dx9asm_util.cpp"
+    $File "..\..\thirdparty\dxup\src\dx9asm\dxbc_bytecode.cpp"
+    $File "..\..\thirdparty\dxup\src\dx9asm\dxbc_chunks.cpp"
+    $File "..\..\thirdparty\dxup\src\dx9asm\dxbc_helpers.cpp"
+    $File "..\..\thirdparty\dxup\src\extern\gpuopen\DXBCChecksum.cpp"
+    $File "..\..\thirdparty\dxup\src\util\config.cpp"
+    $File "..\..\thirdparty\dxup\src\util\log.cpp"
+    $File "..\..\thirdparty\dxup\src\util\shared_conversions.cpp"
+    $File "..\..\utils\lzma\C\LzmaDec.c"
+    $File "contact.hlsl"
+    $File "compile_contact.ps1"
+    $File "contact_bytecode.inc"
+    $File "probe_shader.h"
+    $File "probe_shader.inl"
+    $File "d3d11_device.cpp"
+    $File "d3d11_draw_pass.cpp"
+    $File "d3d11_draw_queue.cpp"
+    $File "d3d11_geometry_buffer.cpp"
+    $File "d3d11_loading_frame.cpp"
+    $File "d3d11_material_pipeline.cpp"
+    $File "d3d11_shader_api.cpp"
+    $File "d3d11_shader_api_commands.cpp"
+    $File "d3d11_shader_api_state.cpp"
+    $File "d3d11_shader_api_textures.cpp"
+    $File "d3d11_shader_api_transforms.cpp"
+    $File "d3d11_shader_api_unported.cpp"
+    $File "d3d11_shader_constants.cpp"
+    $File "d3d11_shader_device.cpp"
+    $File "d3d11_shader_shadow.cpp"
+    $File "d3d11_source_mesh.cpp"
+    $File "d3d11_textures.cpp"
+    $File "d3d11_vertex_layout.cpp"
+    $File "shaderapi_dx11.cpp"
+    $File "source_shader_library.cpp"
+    $File "source_shader_vcs.cpp"
+    $File "d3d11_device.h"
+    $File "d3d11_draw_pass.h"
+    $File "d3d11_draw_queue.h"
+    $File "d3d11_geometry_buffer.h"
+    $File "d3d11_failure_log.h"
+    $File "d3d11_loading_frame.h"
+    $File "d3d11_hardware_config.h"
+    $File "d3d11_material_pipeline.h"
+    $File "d3d11_shader_api.h"
+    $File "d3d11_shader_constants.h"
+    $File "d3d11_shader_device.h"
+    $File "d3d11_shader_shadow.h"
+    $File "d3d11_source_mesh.h"
+    $File "d3d11_textures.h"
+    $File "d3d11_vertex_layout.h"
+    $File "fsr1.h"
+    $File "source_shader_library.h"
+    $File "source_shader_vcs.h"
+}

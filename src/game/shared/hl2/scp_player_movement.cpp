@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Chest-Software (REKISX)
+// SPDX-License-Identifier: LicenseRef-MITNC-1.0
 #include "cbase.h"
 #ifdef CLIENT_DLL
 #include "c_basehlplayer.h"

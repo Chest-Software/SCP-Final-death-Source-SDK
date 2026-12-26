@@ -1,8 +1,12 @@
 $Macro SRCDIR "..\.."
 $Macro OUTBINNAME "game_shader_generic_example"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 $Macro GAMENAME "mod_hl2"
+// ---> Chest-Software
 $Include "$SRCDIR\materialsystem\stdshaders\game_shader_generic_example_base.vpc"
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 $Project "Game Shaders (HL2)"
+// ---> Chest-Software
 {
 }

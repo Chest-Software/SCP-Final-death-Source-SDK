@@ -503,6 +503,19 @@ void CBaseEntity::PostConstructor( const char *szClassname )
 
 	Assert( m_iClassname != NULL_STRING && STRING(m_iClassname) != NULL );
 
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	// Site19 has many light styles and path/portal controllers. Their state
+	// is applied by the server, without a separate client entity.
+	if ( !g_pForceAttachEdict && szClassname && gpGlobals && gpGlobals->mapname != NULL_STRING &&
+	     !Q_stricmp( STRING(gpGlobals->mapname), "rp_scp_site19" ) &&
+	     ( FStrEq(szClassname, "light") || FStrEq(szClassname, "light_spot") ||
+	       FStrEq(szClassname, "path_track") || FStrEq(szClassname, "func_areaportal") ||
+           FStrEq(szClassname, "info_teleport_destination") || FStrEq(szClassname, "info_player_start") ||
+           FStrEq(szClassname, "trigger_soundscape") || FStrEq(szClassname, "trigger_multiple") ||
+           FStrEq(szClassname, "trigger_teleport") || FStrEq(szClassname, "trigger_once") ) )
+		AddEFlags( EFL_SERVER_ONLY );
+	// ---> Chest-Software
+
 	// Possibly get an edict, and add self to global list of entites.
 	if ( IsEFlagSet( EFL_SERVER_ONLY ) )
 	{

@@ -22,7 +22,9 @@ class CPhysCollide;
 
 ISaveRestoreBlockHandler *GetPhysSaveRestoreBlockHandler();
 ISaveRestoreOps *GetPhysObjSaveRestoreOps( PhysInterfaceId_t );
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 void PhysDeferDestroyAfterRestore( IPhysicsObject *pObject );
+// ---> Chest-Software
 
 //-------------------------------------
 

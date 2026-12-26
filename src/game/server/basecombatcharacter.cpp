@@ -2087,10 +2087,12 @@ void CBaseCombatCharacter::Weapon_Equip( CBaseCombatWeapon *pWeapon )
 	// Weapon is now on my team
 	pWeapon->ChangeTeam( GetTeamNumber() );
 
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     // Spawn ammo is awarded once. A dropped gun retains its actual magazine
     // and cannot generate reserve ammo by repeatedly dropping and picking it up.
     if (!pWeapon->HasBeenDropped())
     {
+    // ---> Chest-Software
 	// ----------------------
 	//  Give Primary Ammo
 	// ----------------------

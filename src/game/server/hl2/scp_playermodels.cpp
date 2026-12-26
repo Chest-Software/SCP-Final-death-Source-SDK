@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Chest-Software (REKISX)
+// SPDX-License-Identifier: LicenseRef-MITNC-1.0
 #include "cbase.h"
 #include "scp_playermodels.h"
 #include "scp_admin.h"
@@ -9,6 +11,13 @@ static CUtlVector<SCPPlayerModel> s_PlayerModels;
 
 void SCPPrecachePlayerModels()
 {
+    // The menu camera never uses selectable player models. Clear the
+    // previous level's list before bypassing the model cache on this map.
+    if ( !engine->IsDedicatedServer() && FStrEq( STRING( gpGlobals->mapname ), "background_scp049" ) )
+    {
+        s_PlayerModels.RemoveAll();
+        return;
+    }
     SCPLoadPlayerModels( filesystem, s_PlayerModels );
     FOR_EACH_VEC_BACK( s_PlayerModels, i )
     {

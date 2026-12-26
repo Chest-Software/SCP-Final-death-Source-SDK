@@ -97,6 +97,12 @@ public:
 
 	void SetNeedsRemove( bool needsremove );
 
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	// Panels that compute their own bounds do not need a HudLayout.res entry.
+	void SetLayoutInCode();
+	bool IsLayoutInCode() const;
+	// ---> Chest-Software
+
 	void RegisterForRenderGroup( const char *pszName );
 	void UnregisterForRenderGroup( const char *pszGroupName );
 	void HideLowerPriorityHudElementsInGroup( const char *pszGroupName );

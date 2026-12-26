@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Chest-Software (REKISX)
+// SPDX-License-Identifier: LicenseRef-MITNC-1.0
 #include "cbase.h"
 #include "ScreenSpaceEffects.h"
 #include "clientmode.h"
@@ -89,6 +91,7 @@ class CHudVHSTimestamp : public CHudElement, public vgui::Panel
 public:
     CHudVHSTimestamp(const char *name) : CHudElement(name), BaseClass(NULL, "HudVHSTimestamp")
     {
+        SetLayoutInCode();
         SetParent(g_pClientMode->GetViewport());
         SetPaintBackgroundEnabled(false);
         SetMouseInputEnabled(false);

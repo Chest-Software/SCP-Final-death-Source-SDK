@@ -15,9 +15,11 @@
 
 #include "cbase.h"
 #include "hl2_player.h"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #include "scp_admin.h"
 #include "scp_playermodels.h"
 #include "scp_gamemode.h"
+// ---> Chest-Software
 #include "hl2_gamerules.h"
 #include "gamerules.h"
 #include "teamplay_gamerules.h"
@@ -68,6 +70,7 @@ void ClientActive( edict_t *pEdict, bool bLoadGame )
 	{
 		pPlayer->Spawn();
 	}
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	SCPAdminClientActive( pPlayer );
 
 	// The background map keeps a player slot for the engine, but it has
@@ -82,6 +85,7 @@ void ClientActive( edict_t *pEdict, bool bLoadGame )
 				DevMsg( "[SCP] Main menu camera is active.\n" );
 		}
 	}
+	// ---> Chest-Software
 }
 
 
@@ -122,6 +126,7 @@ CBaseEntity* FindEntity( edict_t *pEdict, char *classname)
 //-----------------------------------------------------------------------------
 void ClientGamePrecache( void )
 {
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	SCPPrecachePlayerModels();
 	for ( const char *family : { "step", "stepmetal", "stepforest" } )
 	{
@@ -133,6 +138,7 @@ void ClientGamePrecache( void )
 			CBaseEntity::PrecacheSound( sound );
 		}
 	}
+	// ---> Chest-Software
 	CBaseEntity::PrecacheModel("models/player.mdl");
 	CBaseEntity::PrecacheModel( "models/gibs/agibs.mdl" );
 	CBaseEntity::PrecacheModel ("models/weapons/v_hands.mdl");
@@ -174,11 +180,13 @@ void respawn( CBaseEntity *pEdict, bool fCopyCorpse )
 void GameStartFrame( void )
 {
 	VPROF("GameStartFrame()");
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	if ( g_pGameRules )
 	{
 		gpGlobals->coop = g_pGameRules->IsCoOp();
 		gpGlobals->deathmatch = g_pGameRules->IsDeathmatch();
 	}
+	// ---> Chest-Software
 	if ( g_fGameOver )
 		return;
 
@@ -194,7 +202,9 @@ extern ConVar gamerules_survival;
 //=========================================================
 void InstallGameRules()
 {
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     SCPGamemodeConfigureServer();
+    // ---> Chest-Software
 #ifdef HL2_EPISODIC
 	if ( gamerules_survival.GetBool() )
 	{

@@ -2,9 +2,14 @@
 #include "gamepadui_mainmenu.h"
 
 #include "icommandline.h"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+#include "vgui/ISurface.h"
+// ---> Chest-Software
 #include "gamepadui_interface.h"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #include "gamepadui_language.h"
 #include "gamepadui_mode.h"
+// ---> Chest-Software
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
@@ -13,31 +18,45 @@ GamepadUIBasePanel::GamepadUIBasePanel( vgui::VPANEL parent ) : BaseClass( NULL,
 {
     SetParent( parent );
     MakePopup( false );
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    SyncToViewport();
+    // ---> Chest-Software
 
     m_bBackgroundMusicEnabled = !CommandLine()->FindParm( "-nostartupsound" );
 
     m_pMainMenu = new GamepadUIMainMenu( this );
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+}
+
+void GamepadUIBasePanel::SyncToViewport()
+{
+    // The engine-owned menu panel can still describe its startup size even
+    // though the VGUI surface and the actual game window already match.
+    int w=0,h=0;
+    if (vgui::surface()) vgui::surface()->GetScreenSize(w,h);
+    if ((w<=0 || h<=0) && GetVParent()) vgui::ipanel()->GetSize(GetVParent(),w,h);
+    if (w>0 && h>0 && (GetWide()!=w || GetTall()!=h)) SetBounds(0,0,w,h);
+// ---> Chest-Software
 }
 
 void GamepadUIBasePanel::ApplySchemeSettings( vgui::IScheme* pScheme )
 {
     BaseClass::ApplySchemeSettings( pScheme );
 
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     // This is a full-screen container above the world, including during play.
     // Console schemes may give ordinary panels an opaque background.
     SetPaintBackgroundEnabled( false );
     SetPaintBorderEnabled( false );
 
-    // Josh: Need to use GetVParent because this is across
-    // a DLL boundary.
-	int nVParentW, nVParentH;
-    vgui::ipanel()->GetSize( GetVParent(), nVParentW, nVParentH );
-	SetBounds( 0, 0, nVParentW, nVParentH );
+    SyncToViewport();
+    // ---> Chest-Software
 
     // Josh:
     // Force the main menu to invalidate itself.
     // There is a weird ordering bug in VGUI we need to workaround.
     m_pMainMenu->InvalidateLayout( false, true );
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 }
 
 void GamepadUIBasePanel::OnThink()
@@ -49,6 +68,7 @@ void GamepadUIBasePanel::OnThink()
     ui.RefreshVideoLayout();
     GamepadUIMaybePromptForLanguage();
     UpdateBackgroundMusic();
+// ---> Chest-Software
 }
 
 GamepadUIMainMenu* GamepadUIBasePanel::GetMainMenuPanel() const
@@ -59,12 +79,17 @@ GamepadUIMainMenu* GamepadUIBasePanel::GetMainMenuPanel() const
 
 void GamepadUIBasePanel::OnMenuStateChanged()
 {
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     m_flNextMusicCheck = 0.0;
     UpdateBackgroundMusic();
+    // ---> Chest-Software
 }
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 void GamepadUIBasePanel::UpdateBackgroundMusic()
+// ---> Chest-Software
 {
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     GamepadUI &ui = GamepadUI::GetInstance();
     if ( !m_bBackgroundMusicEnabled || !ui.IsInBackgroundLevel() ||
         !ui.GetEngineClient()->IsInGame() || ui.GetEngineClient()->IsDrawingLoadingImage() )
@@ -76,11 +101,15 @@ void GamepadUIBasePanel::UpdateBackgroundMusic()
     {
         ReleaseBackgroundMusic();
         return;
+    // ---> Chest-Software
     }
 
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     IEngineSound *sound = ui.GetEngineSound();
     if ( m_nBackgroundMusicGUID && sound->IsSoundStillPlaying( m_nBackgroundMusicGUID ) )
+    // ---> Chest-Software
     {
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
         if ( volume != m_flBackgroundMusicVolume )
         {
             sound->SetVolumeByGuid( m_nBackgroundMusicGUID, volume );
@@ -96,6 +125,7 @@ void GamepadUIBasePanel::UpdateBackgroundMusic()
     sound->EmitAmbientSound( "*#ui/333.mp3", volume );
     m_nBackgroundMusicGUID = sound->GetGuidForLastSoundEmitted();
     m_flBackgroundMusicVolume = volume;
+        // ---> Chest-Software
 }
 
 void GamepadUIBasePanel::ReleaseBackgroundMusic()
@@ -107,5 +137,7 @@ void GamepadUIBasePanel::ReleaseBackgroundMusic()
     // we must release the 2-5MB held by this resource
     GamepadUI::GetInstance().GetEngineSound()->StopSoundByGuid( m_nBackgroundMusicGUID );
     m_nBackgroundMusicGUID = 0;
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     m_flNextMusicCheck = 0.0;
+    // ---> Chest-Software
 }

@@ -29,11 +29,13 @@
 
 #include "globalstate.h"
 #include "entitylist.h"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #if defined(HL2_DLL) && !defined(HL2MP)
 #include "world.h"
 #include "hl2/spmp_saveload.h"
 #include "tier0/memalloc.h"
 #endif
+// ---> Chest-Software
 
 #else
 
@@ -53,6 +55,7 @@ void AddRestoredEntity( C_BaseEntity *pEntity );
 #include "tier0/memdbgon.h"
 
 #define MAX_ENTITYARRAY 1024
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 // Native save allocation is only available inside the engine's save session.
 // SPMP snapshots own their memory independently of that session.
 static void *SaveRestoreAllocMemory( size_t count, size_t elementSize )
@@ -76,6 +79,7 @@ static void SaveRestoreFreeMemory( void *memory )
 #endif
 	engine->SaveFreeMemory(memory);
 }
+// ---> Chest-Software
 #define ZERO_TIME ((FLT_MAX*-0.5))
 // A bit arbitrary, but unlikely to collide with any saved games...
 #define TICK_NEVER_THINK_ENCODE	( INT_MAX - 3 )
@@ -2560,7 +2564,9 @@ void CEntitySaveRestoreBlockHandler::ReadRestoreHeaders( IRestore *pRestore )
 	int nEntities;
 	pRestore->ReadInt( &nEntities );
 
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	entitytable_t *pEntityTable = ( entitytable_t *)SaveRestoreAllocMemory( (sizeof(entitytable_t) * nEntities), sizeof(char) );
+	// ---> Chest-Software
 	if ( !pEntityTable )
 	{
 		return;
@@ -2597,9 +2603,11 @@ void CEntitySaveRestoreBlockHandler::Restore( IRestore *pRestore, bool createPla
 			if ( pEntInfo->edictindex == 0 )	// worldspawn
 			{
 				Assert( i == 0 );
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #if defined(HL2_DLL) && !defined(HL2MP)
 				pent = SpmpIsRestoringWorld() ? GetWorldEntity() : CreateEntityByName( STRING(pEntInfo->classname) );
 #else
+// ---> Chest-Software
 				pent = CreateEntityByName( STRING(pEntInfo->classname) );
 #endif
 				pRestore->SetReadPos( pEntInfo->location );
@@ -2625,11 +2633,13 @@ void CEntitySaveRestoreBlockHandler::Restore( IRestore *pRestore, bool createPla
 
 				edict_t *ed = INDEXENT( pEntInfo->edictindex );
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #if defined(HL2_DLL) && !defined(HL2MP)
 				if ( SpmpIsRestoringWorld() )
 					pent = SpmpPlayerForSavedSlot(pEntInfo->edictindex);
 				else
 #endif
+// ---> Chest-Software
 				if ( ed && createPlayers )
 				{
 					// create the player
@@ -2744,6 +2754,7 @@ void CEntitySaveRestoreBlockHandler::Restore( IRestore *pRestore, bool createPla
 			if ( pEntInfo->classname != NULL_STRING )
 			{
 				pent = CreateEntityByName( STRING(pEntInfo->classname) );
+				// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 				// A saved client class can be unavailable after a DLL update.
 				// Do not dereference a failed factory result or restore an entity
 				// which could not register itself with the client entity list.
@@ -2758,16 +2769,19 @@ void CEntitySaveRestoreBlockHandler::Restore( IRestore *pRestore, bool createPla
 				}
 				else
 				{
+				// ---> Chest-Software
 					pRestore->SetReadPos( pEntInfo->location );
 					if ( RestoreEntity( pent, pRestore, pEntInfo ) >= 0 )
 					{
 						pEntInfo->hEnt = pent;
 						AddRestoredEntity( pent );
 						bRestoredCorrectly = true;
+					// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 					}
 					else
 					{
 						pent->Release();
+					// ---> Chest-Software
 					}
 				}
 			}
@@ -2825,7 +2839,9 @@ bool CEntitySaveRestoreBlockHandler::SaveInitEntities( CSaveRestoreData *pSaveDa
 #else
 	number_of_entities = ClientEntityList().NumberOfEntities( true );
 #endif
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	entitytable_t *pEntityTable = ( entitytable_t *)SaveRestoreAllocMemory( (sizeof(entitytable_t) * number_of_entities), sizeof(char) );
+	// ---> Chest-Software
 	if ( !pEntityTable )
 		return false;
 
@@ -3074,7 +3090,9 @@ CSaveRestoreData *SaveInit( int size )
 	numentities = ClientEntityList().NumberOfEntities();
 #endif
 
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	void *pSaveMemory = SaveRestoreAllocMemory( sizeof(CSaveRestoreData) + (sizeof(entitytable_t) * numentities) + size, sizeof(char) );
+	// ---> Chest-Software
 	if ( !pSaveMemory )
 	{
 		return NULL;
@@ -3084,11 +3102,15 @@ CSaveRestoreData *SaveInit( int size )
 	pSaveData->Init( (char *)(pSaveData + 1), size );	// skip the save structure
 	
 	const int nTokens = 0xfff; // Assume a maximum of 4K-1 symbol table entries(each of some length)
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	pSaveMemory = SaveRestoreAllocMemory( nTokens, sizeof( char * ) );
+	// ---> Chest-Software
 	if ( !pSaveMemory )
 	{
+		// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 		pSaveData->~CSaveRestoreData();
 		SaveRestoreFreeMemory( pSaveData );
+		// ---> Chest-Software
 		return NULL;
 	}
 

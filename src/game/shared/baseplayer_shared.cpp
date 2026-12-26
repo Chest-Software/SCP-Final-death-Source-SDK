@@ -686,6 +686,7 @@ void CBasePlayer::PlayStepSound( Vector &vecOrigin, surfacedata_t *psurface, flo
 	if ( !psurface )
 		return;
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #if defined( HL2_DLL ) || defined( HL2_CLIENT_DLL )
 	// Leave water and ladders on their native surface sounds.
 	if ( GetMoveType() != MOVETYPE_LADDER && GetWaterLevel() == WL_NotInWater )
@@ -712,6 +713,7 @@ void CBasePlayer::PlayStepSound( Vector &vecOrigin, surfacedata_t *psurface, flo
 		return;
 	}
 #endif
+// ---> Chest-Software
 
 	int nSide = m_Local.m_nStepside;
 	unsigned short stepSoundName = nSide ? psurface->sounds.stepleft : psurface->sounds.stepright;

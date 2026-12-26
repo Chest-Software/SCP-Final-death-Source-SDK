@@ -26,9 +26,11 @@
 #include <vgui_controls/AnimationController.h>
 #include <vgui/ISurface.h>
 #include "hud_lcd.h"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef HL2_CLIENT_DLL
 #include "hl2/hud_scp_status.h"
 #endif
+// ---> Chest-Software
 #ifdef LUA_SDK
 #include "luamanager.h"
 #endif
@@ -238,6 +240,22 @@ CHudTexture::~CHudTexture()
 //-----------------------------------------------------------------------------
 // Purpose: Registers the hud element in a global list, in CHud
 //-----------------------------------------------------------------------------
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+// Only panels that actually calculate their own bounds opt out of HudLayout.res.
+static CUtlVector<const CHudElement *> s_ProgrammaticHudLayouts;
+
+void CHudElement::SetLayoutInCode()
+{
+	if ( !IsLayoutInCode() )
+		s_ProgrammaticHudLayouts.AddToTail( this );
+}
+
+bool CHudElement::IsLayoutInCode() const
+{
+	return s_ProgrammaticHudLayouts.Find( this ) != s_ProgrammaticHudLayouts.InvalidIndex();
+}
+// ---> Chest-Software
+
 CHudElement::CHudElement( const char *pElementName )
 {
 	m_bActive = false;
@@ -257,6 +275,9 @@ CHudElement::CHudElement( const char *pElementName )
 //-----------------------------------------------------------------------------
 CHudElement::~CHudElement()
 {
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	s_ProgrammaticHudLayouts.FindAndRemove( this );
+	// ---> Chest-Software
 	if ( m_bNeedsRemove )
 	{
 		gHUD.RemoveHudElement( this );
@@ -293,10 +314,12 @@ void CHudElement::SetHiddenBits( int iBits )
 //-----------------------------------------------------------------------------
 bool CHudElement::ShouldDraw( void )
 {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef HL2_CLIENT_DLL
 	if ( SCPStatusHudReplacesElement( GetName() ) )
 		return false;
 #endif
+// ---> Chest-Software
 #if defined ( LUA_SDK )
 	C_BasePlayer* pPlayer = C_BasePlayer::GetLocalPlayer();
 	if (pPlayer)
@@ -455,11 +478,12 @@ void CHud::Init( void )
 					continue;
 				}
 
-				KeyValues *key = kv->FindKey( pPanel->GetName(), false );
-				if ( !key )
+				// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+				if ( !element->IsLayoutInCode() && !kv->FindKey( pPanel->GetName(), false ) )
 				{
-					Assert( false );
-					Msg( "Hud element '%s' doesn't have an entry '%s' in scripts/HudLayout.res\n", m_HudList[i]->GetName(), pPanel->GetName() );
+					Warning( "Hud element '%s' doesn't have an entry '%s' in scripts/HudLayout.res\n", element->GetName(), pPanel->GetName() );
+					AssertMsg1( false, "Missing entry '%s' in scripts/HudLayout.res", pPanel->GetName() );
+				// ---> Chest-Software
 				}
 
 				// Note:  When a panel is parented to the module root, it's "parent" is returned as NULL.
@@ -995,10 +1019,12 @@ bool CHud::IsHidden( int iHudFlags )
 	if ( ( iHudFlags & HIDEHUD_PLAYERDEAD ) && ( pPlayer->GetHealth() <= 0 && !pPlayer->IsAlive() ) )
 		return true;
 
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	// SCP's HUD and weapon selection are available without an HEV suit.
 #if defined( HL2_CLIENT_DLL )
 	iHudFlags &= ~HIDEHUD_NEEDSUIT;
 #else
+	// ---> Chest-Software
 	if ( ( iHudFlags & HIDEHUD_NEEDSUIT ) && ( !pPlayer->IsSuitEquipped() ) )
 		return true;
 #endif

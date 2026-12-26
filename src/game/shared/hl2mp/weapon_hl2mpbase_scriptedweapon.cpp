@@ -7,21 +7,28 @@
 #include "cbase.h"
 
 #if defined( CLIENT_DLL )
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	#include "hl2/c_basehlplayer.h"
+	// ---> Chest-Software
 #else
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	#include "hl2/hl2_player.h"
+	// ---> Chest-Software
 #endif
 
 #include "weapon_hl2mpbase_scriptedweapon.h"
 #include "in_buttons.h"
 #include "ammodef.h"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #include "model_types.h"
+// ---> Chest-Software
 #include "luamanager.h"
 #include "lbasecombatweapon_shared.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef LUA_SDK
 // A native getter can run inside an existing Lua call (for example DeployModel).
 // Isolate its temporary stack without discarding that caller's arguments.
@@ -44,20 +51,25 @@ public:
     }
 };
 #endif
+// ---> Chest-Software
 
 IMPLEMENT_NETWORKCLASS_ALIASED( HL2MPScriptedWeapon, DT_HL2MPScriptedWeapon )
 
 BEGIN_NETWORK_TABLE( CHL2MPScriptedWeapon, DT_HL2MPScriptedWeapon )
 #ifdef CLIENT_DLL
 	RecvPropString( RECVINFO( m_iScriptedClassname ) ),
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     RecvPropBool(RECVINFO(m_bSWEPAiming)),
     RecvPropBool(RECVINFO(m_bSWEPSafety)),
     RecvPropArray3(RECVINFO_ARRAY(m_iSWEPModules), RecvPropInt(RECVINFO(m_iSWEPModules[0]))),
+    // ---> Chest-Software
 #else
 	SendPropString( SENDINFO( m_iScriptedClassname ) ),
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     SendPropBool(SENDINFO(m_bSWEPAiming)),
     SendPropBool(SENDINFO(m_bSWEPSafety)),
     SendPropArray3(SENDINFO_ARRAY3(m_iSWEPModules), SendPropInt(SENDINFO_ARRAY(m_iSWEPModules), 5, SPROP_UNSIGNED)),
+    // ---> Chest-Software
 #endif
 END_NETWORK_TABLE()
 
@@ -68,8 +80,10 @@ END_PREDICTION_DATA()
 //	>> CHLSelectFireScriptedWeapon
 //=========================================================
 BEGIN_DATADESC( CHL2MPScriptedWeapon )
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     DEFINE_FIELD(m_bSWEPSafety, FIELD_BOOLEAN),
     DEFINE_ARRAY(m_iSWEPModules, FIELD_INTEGER, SCP_WEAPON_MODULE_SLOTS),
+    // ---> Chest-Software
 END_DATADESC()
 
 
@@ -160,6 +174,7 @@ void ResetWeaponFactoryDatabase( void )
 
 // These functions serve as skeletons for the our weapons' actions to be
 // implemented in Lua.
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 // NPC and multiplayer player models use different activity families. Resolve
 // the authored hold type against sequences actually present in the owner's MDL.
 // Legacy Lua weapons retain their explicit m_acttable behavior.
@@ -501,21 +516,26 @@ Activity CHL2MPScriptedWeapon::ActivityOverride(Activity activity, bool *require
 #endif
     return BaseClass::ActivityOverride(activity, required);
 }
+// ---> Chest-Software
 
 acttable_t *CHL2MPScriptedWeapon::ActivityList( void ) {
 #ifdef LUA_SDK
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     LuaWeaponFrame luaFrame(L);
 #endif
 
 #ifdef LUA_SDK
 	luasrc_pushweapontable(L, m_nTableReference);
+    // ---> Chest-Software
 	lua_getfield( L, -1, "m_acttable" );
 	lua_remove( L, -2 );
 	if ( lua_istable( L, -1 ) )
 	{
+		// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 		for( int i = 0 ; i < MIN((int)lua_objlen(L,-1),LUA_MAX_WEAPON_ACTIVITIES) ; i++ )
 		{
 			lua_pushinteger( L, i + 1 );
+		// ---> Chest-Software
 			lua_gettable( L, -2 );
 			if ( lua_istable( L, -1 ) )
 			{
@@ -547,6 +567,7 @@ acttable_t *CHL2MPScriptedWeapon::ActivityList( void ) {
 #endif
 	return m_acttable;
 }
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 int CHL2MPScriptedWeapon::ActivityListCount( void ) {
 #ifdef LUA_SDK
     LuaWeaponFrame luaFrame(L);
@@ -557,6 +578,7 @@ int CHL2MPScriptedWeapon::ActivityListCount( void ) {
     return 0;
 #endif
 }
+// ---> Chest-Software
 
 //-----------------------------------------------------------------------------
 // Purpose: 
@@ -564,9 +586,11 @@ int CHL2MPScriptedWeapon::ActivityListCount( void ) {
 CHL2MPScriptedWeapon::CHL2MPScriptedWeapon( void )
 {
 	m_pLuaWeaponInfo = dynamic_cast< FileWeaponInfo_t* >( CreateWeaponInfo() );
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     m_bSWEPAiming = false;
     m_bSWEPSafety = false;
     for (int slot = 0; slot < SCP_WEAPON_MODULE_SLOTS; ++slot) m_iSWEPModules.Set(slot, 0);
+    // ---> Chest-Software
 }
 
 //-----------------------------------------------------------------------------
@@ -574,6 +598,7 @@ CHL2MPScriptedWeapon::CHL2MPScriptedWeapon( void )
 //-----------------------------------------------------------------------------
 CHL2MPScriptedWeapon::~CHL2MPScriptedWeapon( void )
 {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef CLIENT_DLL
     for (int slot = 0; slot < SCP_WEAPON_MODULE_SLOTS; ++slot)
     {
@@ -582,6 +607,7 @@ CHL2MPScriptedWeapon::~CHL2MPScriptedWeapon( void )
         if (m_hSWEPWorldParts[slot]) m_hSWEPWorldParts[slot]->Release();
     }
 #endif
+// ---> Chest-Software
 	delete m_pLuaWeaponInfo;
 	// Andrew; This is actually done in CBaseEntity. I'm doing it here because
 	// this is the class that initialized the reference.
@@ -598,9 +624,11 @@ extern ConVar hud_fastswitch;
 
 void CHL2MPScriptedWeapon::InitScriptedWeapon( void )
 {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef LUA_SDK
     LuaWeaponFrame luaFrame(L);
 #endif
+// ---> Chest-Software
 
 #if defined ( LUA_SDK )
 #ifndef CLIENT_DLL
@@ -623,10 +651,12 @@ void CHL2MPScriptedWeapon::InitScriptedWeapon( void )
 	// Andrew; This redundancy is pretty annoying.
 	// Classname
 	Q_strncpy( m_pLuaWeaponInfo->szClassName, className, MAX_WEAPON_STRING );
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef CLIENT_DLL
     // The client stores this pointer, so use the network member, not a stack buffer.
     if (m_iScriptedClassname.Get()[0]) SetClassname(m_iScriptedClassname.Get());
 #else
+// ---> Chest-Software
     SetClassname(className);
 #endif
 
@@ -651,12 +681,17 @@ void CHL2MPScriptedWeapon::InitScriptedWeapon( void )
 	}
 
 	m_nTableReference = luaL_ref( L, LUA_REGISTRYINDEX );
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    luasrc_TrackWeaponTable(L, className, m_nTableReference);
+    // ---> Chest-Software
 #ifndef CLIENT_DLL
 	m_pLuaWeaponInfo->bParsedScript = true;
 #endif
 
 	// Printable name
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	luasrc_pushweapontable(L, m_nTableReference);
+	// ---> Chest-Software
 	lua_getfield( L, -1, "printname" );
 	lua_remove( L, -2 );
 	if ( lua_isstring( L, -1 ) )
@@ -669,7 +704,9 @@ void CHL2MPScriptedWeapon::InitScriptedWeapon( void )
 	}
 	lua_pop( L, 1 );
 	// View model & world model
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	luasrc_pushweapontable(L, m_nTableReference);
+	// ---> Chest-Software
 	lua_getfield( L, -1, "viewmodel" );
 	lua_remove( L, -2 );
 	if ( lua_isstring( L, -1 ) )
@@ -677,7 +714,9 @@ void CHL2MPScriptedWeapon::InitScriptedWeapon( void )
 		Q_strncpy( m_pLuaWeaponInfo->szViewModel, lua_tostring( L, -1 ), MAX_WEAPON_STRING );
 	}
 	lua_pop( L, 1 );
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	luasrc_pushweapontable(L, m_nTableReference);
+	// ---> Chest-Software
 	lua_getfield( L, -1, "playermodel" );
 	lua_remove( L, -2 );
 	if ( lua_isstring( L, -1 ) )
@@ -685,7 +724,9 @@ void CHL2MPScriptedWeapon::InitScriptedWeapon( void )
 		Q_strncpy( m_pLuaWeaponInfo->szWorldModel, lua_tostring( L, -1 ), MAX_WEAPON_STRING );
 	}
 	lua_pop( L, 1 );
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	luasrc_pushweapontable(L, m_nTableReference);
+	// ---> Chest-Software
 	lua_getfield( L, -1, "anim_prefix" );
 	lua_remove( L, -2 );
 	if ( lua_isstring( L, -1 ) )
@@ -693,7 +734,9 @@ void CHL2MPScriptedWeapon::InitScriptedWeapon( void )
 		Q_strncpy( m_pLuaWeaponInfo->szAnimationPrefix, lua_tostring( L, -1 ), MAX_WEAPON_PREFIX );
 	}
 	lua_pop( L, 1 );
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	luasrc_pushweapontable(L, m_nTableReference);
+	// ---> Chest-Software
 	lua_getfield( L, -1, "bucket" );
 	lua_remove( L, -2 );
 	if ( lua_isnumber( L, -1 ) )
@@ -705,7 +748,9 @@ void CHL2MPScriptedWeapon::InitScriptedWeapon( void )
 		m_pLuaWeaponInfo->iSlot = 0;
 	}
 	lua_pop( L, 1 );
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	luasrc_pushweapontable(L, m_nTableReference);
+	// ---> Chest-Software
 	lua_getfield( L, -1, "bucket_position" );
 	lua_remove( L, -2 );
 	if ( lua_isnumber( L, -1 ) )
@@ -725,7 +770,9 @@ void CHL2MPScriptedWeapon::InitScriptedWeapon( void )
 	if ( IsX360() )
 #endif
 	{
+		// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 		luasrc_pushweapontable(L, m_nTableReference);
+		// ---> Chest-Software
 		lua_getfield( L, -1, "bucket_360" );
 		lua_remove( L, -2 );
 		if ( lua_isnumber( L, -1 ) )
@@ -733,7 +780,9 @@ void CHL2MPScriptedWeapon::InitScriptedWeapon( void )
 			m_pLuaWeaponInfo->iSlot = lua_tonumber( L, -1 );
 		}
 		lua_pop( L, 1 );
+		// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 		luasrc_pushweapontable(L, m_nTableReference);
+		// ---> Chest-Software
 		lua_getfield( L, -1, "bucket_position_360" );
 		lua_remove( L, -2 );
 		if ( lua_isnumber( L, -1 ) )
@@ -742,7 +791,9 @@ void CHL2MPScriptedWeapon::InitScriptedWeapon( void )
 		}
 		lua_pop( L, 1 );
 	}
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	luasrc_pushweapontable(L, m_nTableReference);
+	// ---> Chest-Software
 	lua_getfield( L, -1, "clip_size" );
 	lua_remove( L, -2 );
 	if ( lua_isnumber( L, -1 ) )
@@ -754,7 +805,9 @@ void CHL2MPScriptedWeapon::InitScriptedWeapon( void )
 		m_pLuaWeaponInfo->iMaxClip1 = WEAPON_NOCLIP;
 	}
 	lua_pop( L, 1 );
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	luasrc_pushweapontable(L, m_nTableReference);
+	// ---> Chest-Software
 	lua_getfield( L, -1, "clip2_size" );
 	lua_remove( L, -2 );
 	if ( lua_isnumber( L, -1 ) )
@@ -766,7 +819,9 @@ void CHL2MPScriptedWeapon::InitScriptedWeapon( void )
 		m_pLuaWeaponInfo->iMaxClip2 = WEAPON_NOCLIP;
 	}
 	lua_pop( L, 1 );
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	luasrc_pushweapontable(L, m_nTableReference);
+	// ---> Chest-Software
 	lua_getfield( L, -1, "default_clip" );
 	lua_remove( L, -2 );
 	if ( lua_isnumber( L, -1 ) )
@@ -778,7 +833,9 @@ void CHL2MPScriptedWeapon::InitScriptedWeapon( void )
 		m_pLuaWeaponInfo->iDefaultClip1 = m_pLuaWeaponInfo->iMaxClip1;
 	}
 	lua_pop( L, 1 );
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	luasrc_pushweapontable(L, m_nTableReference);
+	// ---> Chest-Software
 	lua_getfield( L, -1, "default_clip2" );
 	lua_remove( L, -2 );
 	if ( lua_isnumber( L, -1 ) )
@@ -790,7 +847,9 @@ void CHL2MPScriptedWeapon::InitScriptedWeapon( void )
 		m_pLuaWeaponInfo->iDefaultClip2 = m_pLuaWeaponInfo->iMaxClip2;
 	}
 	lua_pop( L, 1 );
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	luasrc_pushweapontable(L, m_nTableReference);
+	// ---> Chest-Software
 	lua_getfield( L, -1, "weight" );
 	lua_remove( L, -2 );
 	if ( lua_isnumber( L, -1 ) )
@@ -803,7 +862,9 @@ void CHL2MPScriptedWeapon::InitScriptedWeapon( void )
 	}
 	lua_pop( L, 1 );
 
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	luasrc_pushweapontable(L, m_nTableReference);
+	// ---> Chest-Software
 	lua_getfield( L, -1, "rumble" );
 	lua_remove( L, -2 );
 	if ( lua_isnumber( L, -1 ) )
@@ -816,7 +877,9 @@ void CHL2MPScriptedWeapon::InitScriptedWeapon( void )
 	}
 	lua_pop( L, 1 );
 	
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	luasrc_pushweapontable(L, m_nTableReference);
+	// ---> Chest-Software
 	lua_getfield( L, -1, "showusagehint" );
 	lua_remove( L, -2 );
 	if ( lua_isnumber( L, -1 ) )
@@ -828,7 +891,9 @@ void CHL2MPScriptedWeapon::InitScriptedWeapon( void )
 		m_pLuaWeaponInfo->bShowUsageHint = false;
 	}
 	lua_pop( L, 1 );
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	luasrc_pushweapontable(L, m_nTableReference);
+	// ---> Chest-Software
 	lua_getfield( L, -1, "autoswitchto" );
 	lua_remove( L, -2 );
 	if ( lua_isnumber( L, -1 ) )
@@ -840,7 +905,9 @@ void CHL2MPScriptedWeapon::InitScriptedWeapon( void )
 		m_pLuaWeaponInfo->bAutoSwitchTo = true;
 	}
 	lua_pop( L, 1 );
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	luasrc_pushweapontable(L, m_nTableReference);
+	// ---> Chest-Software
 	lua_getfield( L, -1, "autoswitchfrom" );
 	lua_remove( L, -2 );
 	if ( lua_isnumber( L, -1 ) )
@@ -852,7 +919,9 @@ void CHL2MPScriptedWeapon::InitScriptedWeapon( void )
 		m_pLuaWeaponInfo->bAutoSwitchFrom = true;
 	}
 	lua_pop( L, 1 );
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	luasrc_pushweapontable(L, m_nTableReference);
+	// ---> Chest-Software
 	lua_getfield( L, -1, "BuiltRightHanded" );
 	lua_remove( L, -2 );
 	if ( lua_isnumber( L, -1 ) )
@@ -864,7 +933,9 @@ void CHL2MPScriptedWeapon::InitScriptedWeapon( void )
 		m_pLuaWeaponInfo->m_bBuiltRightHanded = true;
 	}
 	lua_pop( L, 1 );
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	luasrc_pushweapontable(L, m_nTableReference);
+	// ---> Chest-Software
 	lua_getfield( L, -1, "AllowFlipping" );
 	lua_remove( L, -2 );
 	if ( lua_isnumber( L, -1 ) )
@@ -876,7 +947,9 @@ void CHL2MPScriptedWeapon::InitScriptedWeapon( void )
 		m_pLuaWeaponInfo->m_bAllowFlipping = true;
 	}
 	lua_pop( L, 1 );
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	luasrc_pushweapontable(L, m_nTableReference);
+	// ---> Chest-Software
 	lua_getfield( L, -1, "MeleeWeapon" );
 	lua_remove( L, -2 );
 	if ( lua_isnumber( L, -1 ) )
@@ -890,7 +963,9 @@ void CHL2MPScriptedWeapon::InitScriptedWeapon( void )
 	lua_pop( L, 1 );
 
 	// Primary ammo used
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	luasrc_pushweapontable(L, m_nTableReference);
+	// ---> Chest-Software
 	lua_getfield( L, -1, "primary_ammo" );
 	lua_remove( L, -2 );
 	if ( lua_isstring( L, -1 ) )
@@ -905,7 +980,9 @@ void CHL2MPScriptedWeapon::InitScriptedWeapon( void )
 	lua_pop( L, 1 );
 	
 	// Secondary ammo used
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	luasrc_pushweapontable(L, m_nTableReference);
+	// ---> Chest-Software
 	lua_getfield( L, -1, "secondary_ammo" );
 	lua_remove( L, -2 );
 	if ( lua_isstring( L, -1 ) )
@@ -921,7 +998,9 @@ void CHL2MPScriptedWeapon::InitScriptedWeapon( void )
 
 	// Now read the weapon sounds
 	memset( m_pLuaWeaponInfo->aShootSounds, 0, sizeof( m_pLuaWeaponInfo->aShootSounds ) );
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	luasrc_pushweapontable(L, m_nTableReference);
+	// ---> Chest-Software
 	lua_getfield( L, -1, "SoundData" );
 	lua_remove( L, -2 );
 	if ( lua_istable( L, -1 ) )
@@ -942,7 +1021,9 @@ void CHL2MPScriptedWeapon::InitScriptedWeapon( void )
 	}
 	lua_pop( L, 1 );
 
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	luasrc_pushweapontable(L, m_nTableReference);
+	// ---> Chest-Software
 	lua_getfield( L, -1, "damage" );
 	lua_remove( L, -2 );
 	if ( lua_isnumber( L, -1 ) )
@@ -951,7 +1032,9 @@ void CHL2MPScriptedWeapon::InitScriptedWeapon( void )
 	}
 	lua_pop( L, 1 );
 
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	SetScriptedWeaponFileInfo(InsertFileWeaponInfoFromLUA(m_pLuaWeaponInfo));
+	// ---> Chest-Software
 
 	BEGIN_LUA_CALL_WEAPON_METHOD( "Initialize" );
 	END_LUA_CALL_WEAPON_METHOD( 0, 0 );
@@ -959,6 +1042,7 @@ void CHL2MPScriptedWeapon::InitScriptedWeapon( void )
 }
 
 #ifdef CLIENT_DLL
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 float CHL2MPScriptedWeapon::GetSWEPViewModelFOV(float fallback) const
 {
     if (!L || m_nTableReference < 0) return fallback;
@@ -1233,12 +1317,15 @@ void CHL2MPScriptedWeapon::AddViewmodelBob(CBaseViewModel *viewmodel, Vector &or
         origin += (right * safetyPosition.x + forward * safetyPosition.y + up * safetyPosition.z) * safety;
     }
 }
+// ---> Chest-Software
 
 void CHL2MPScriptedWeapon::OnDataChanged( DataUpdateType_t updateType )
 {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef LUA_SDK
     LuaWeaponFrame luaFrame(L);
 #endif
+// ---> Chest-Software
 
 	BaseClass::OnDataChanged( updateType );
 
@@ -1260,9 +1347,11 @@ void CHL2MPScriptedWeapon::OnDataChanged( DataUpdateType_t updateType )
 
 const char *CHL2MPScriptedWeapon::GetScriptedClassname( void )
 {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef LUA_SDK
     LuaWeaponFrame luaFrame(L);
 #endif
+// ---> Chest-Software
 
 	if ( m_iScriptedClassname.Get() )
 		return m_iScriptedClassname.Get();
@@ -1272,9 +1361,11 @@ const char *CHL2MPScriptedWeapon::GetScriptedClassname( void )
 
 void CHL2MPScriptedWeapon::Precache( void )
 {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef LUA_SDK
     LuaWeaponFrame luaFrame(L);
 #endif
+// ---> Chest-Software
 
 	BaseClass::Precache();
 
@@ -1333,21 +1424,25 @@ void CHL2MPScriptedWeapon::Precache( void )
 //-----------------------------------------------------------------------------
 const FileWeaponInfo_t &CHL2MPScriptedWeapon::GetWpnData( void ) const
 {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef LUA_SDK
     LuaWeaponFrame luaFrame(L);
 #endif
+// ---> Chest-Software
 
 	return *m_pLuaWeaponInfo;
 }
 
 const char *CHL2MPScriptedWeapon::GetViewModel( int ) const
 {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef LUA_SDK
     LuaWeaponFrame luaFrame(L);
 #endif
 
 #if defined ( LUA_SDK )
 	luasrc_pushweapontable(L, m_nTableReference);
+// ---> Chest-Software
 	lua_getfield( L, -1, "viewmodel" );
 	lua_remove( L, -2 );
 
@@ -1359,12 +1454,14 @@ const char *CHL2MPScriptedWeapon::GetViewModel( int ) const
 
 const char *CHL2MPScriptedWeapon::GetWorldModel( void ) const
 {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef LUA_SDK
     LuaWeaponFrame luaFrame(L);
 #endif
 
 #if defined ( LUA_SDK )
 	luasrc_pushweapontable(L, m_nTableReference);
+// ---> Chest-Software
 	lua_getfield( L, -1, "playermodel" );
 	lua_remove( L, -2 );
 
@@ -1376,12 +1473,14 @@ const char *CHL2MPScriptedWeapon::GetWorldModel( void ) const
 
 const char *CHL2MPScriptedWeapon::GetAnimPrefix( void ) const
 {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef LUA_SDK
     LuaWeaponFrame luaFrame(L);
 #endif
 
 #if defined ( LUA_SDK )
 	luasrc_pushweapontable(L, m_nTableReference);
+// ---> Chest-Software
 	lua_getfield( L, -1, "anim_prefix" );
 	lua_remove( L, -2 );
 
@@ -1393,12 +1492,14 @@ const char *CHL2MPScriptedWeapon::GetAnimPrefix( void ) const
 
 const char *CHL2MPScriptedWeapon::GetPrintName( void ) const
 {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef LUA_SDK
     LuaWeaponFrame luaFrame(L);
 #endif
 
 #if defined ( LUA_SDK )
 	luasrc_pushweapontable(L, m_nTableReference);
+// ---> Chest-Software
 	lua_getfield( L, -1, "printname" );
 	lua_remove( L, -2 );
 
@@ -1410,12 +1511,14 @@ const char *CHL2MPScriptedWeapon::GetPrintName( void ) const
 
 int CHL2MPScriptedWeapon::GetMaxClip1( void ) const
 {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef LUA_SDK
     LuaWeaponFrame luaFrame(L);
 #endif
 
 #if defined ( LUA_SDK )
 	luasrc_pushweapontable(L, m_nTableReference);
+// ---> Chest-Software
 	lua_getfield( L, -1, "clip_size" );
 	lua_remove( L, -2 );
 
@@ -1427,12 +1530,14 @@ int CHL2MPScriptedWeapon::GetMaxClip1( void ) const
 
 int CHL2MPScriptedWeapon::GetMaxClip2( void ) const
 {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef LUA_SDK
     LuaWeaponFrame luaFrame(L);
 #endif
 
 #if defined ( LUA_SDK )
 	luasrc_pushweapontable(L, m_nTableReference);
+// ---> Chest-Software
 	lua_getfield( L, -1, "clip2_size" );
 	lua_remove( L, -2 );
 
@@ -1444,12 +1549,14 @@ int CHL2MPScriptedWeapon::GetMaxClip2( void ) const
 
 int CHL2MPScriptedWeapon::GetDefaultClip1( void ) const
 {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef LUA_SDK
     LuaWeaponFrame luaFrame(L);
 #endif
 
 #if defined ( LUA_SDK )
 	luasrc_pushweapontable(L, m_nTableReference);
+// ---> Chest-Software
 	lua_getfield( L, -1, "default_clip" );
 	lua_remove( L, -2 );
 
@@ -1461,12 +1568,14 @@ int CHL2MPScriptedWeapon::GetDefaultClip1( void ) const
 
 int CHL2MPScriptedWeapon::GetDefaultClip2( void ) const
 {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef LUA_SDK
     LuaWeaponFrame luaFrame(L);
 #endif
 
 #if defined ( LUA_SDK )
 	luasrc_pushweapontable(L, m_nTableReference);
+// ---> Chest-Software
 	lua_getfield( L, -1, "default_clip2" );
 	lua_remove( L, -2 );
 
@@ -1479,12 +1588,14 @@ int CHL2MPScriptedWeapon::GetDefaultClip2( void ) const
 
 bool CHL2MPScriptedWeapon::IsMeleeWeapon() const
 {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef LUA_SDK
     LuaWeaponFrame luaFrame(L);
 #endif
 
 #if defined ( LUA_SDK )
 	luasrc_pushweapontable(L, m_nTableReference);
+// ---> Chest-Software
 	lua_getfield( L, -1, "MeleeWeapon" );
 	lua_remove( L, -2 );
 
@@ -1506,12 +1617,14 @@ bool CHL2MPScriptedWeapon::IsMeleeWeapon() const
 
 int CHL2MPScriptedWeapon::GetWeight( void ) const
 {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef LUA_SDK
     LuaWeaponFrame luaFrame(L);
 #endif
 
 #if defined ( LUA_SDK )
 	luasrc_pushweapontable(L, m_nTableReference);
+// ---> Chest-Software
 	lua_getfield( L, -1, "weight" );
 	lua_remove( L, -2 );
 
@@ -1523,12 +1636,14 @@ int CHL2MPScriptedWeapon::GetWeight( void ) const
 
 bool CHL2MPScriptedWeapon::AllowsAutoSwitchTo( void ) const
 {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef LUA_SDK
     LuaWeaponFrame luaFrame(L);
 #endif
 
 #if defined ( LUA_SDK )
 	luasrc_pushweapontable(L, m_nTableReference);
+// ---> Chest-Software
 	lua_getfield( L, -1, "autoswitchto" );
 	lua_remove( L, -2 );
 
@@ -1550,12 +1665,14 @@ bool CHL2MPScriptedWeapon::AllowsAutoSwitchTo( void ) const
 
 bool CHL2MPScriptedWeapon::AllowsAutoSwitchFrom( void ) const
 {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef LUA_SDK
     LuaWeaponFrame luaFrame(L);
 #endif
 
 #if defined ( LUA_SDK )
 	luasrc_pushweapontable(L, m_nTableReference);
+// ---> Chest-Software
 	lua_getfield( L, -1, "autoswitchfrom" );
 	lua_remove( L, -2 );
 
@@ -1577,12 +1694,14 @@ bool CHL2MPScriptedWeapon::AllowsAutoSwitchFrom( void ) const
 
 int CHL2MPScriptedWeapon::GetWeaponFlags( void ) const
 {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef LUA_SDK
     LuaWeaponFrame luaFrame(L);
 #endif
 
 #if defined ( LUA_SDK )
 	luasrc_pushweapontable(L, m_nTableReference);
+// ---> Chest-Software
 	lua_getfield( L, -1, "item_flags" );
 	lua_remove( L, -2 );
 
@@ -1594,12 +1713,14 @@ int CHL2MPScriptedWeapon::GetWeaponFlags( void ) const
 
 int CHL2MPScriptedWeapon::GetSlot( void ) const
 {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef LUA_SDK
     LuaWeaponFrame luaFrame(L);
 #endif
 
 #if defined ( LUA_SDK )
 	luasrc_pushweapontable(L, m_nTableReference);
+// ---> Chest-Software
 	lua_getfield( L, -1, "bucket" );
 	lua_remove( L, -2 );
 
@@ -1611,12 +1732,14 @@ int CHL2MPScriptedWeapon::GetSlot( void ) const
 
 int CHL2MPScriptedWeapon::GetPosition( void ) const
 {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef LUA_SDK
     LuaWeaponFrame luaFrame(L);
 #endif
 
 #if defined ( LUA_SDK )
 	luasrc_pushweapontable(L, m_nTableReference);
+// ---> Chest-Software
 	lua_getfield( L, -1, "bucket_position" );
 	lua_remove( L, -2 );
 
@@ -1628,9 +1751,11 @@ int CHL2MPScriptedWeapon::GetPosition( void ) const
 
 const Vector &CHL2MPScriptedWeapon::GetBulletSpread( void )
 {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef LUA_SDK
     LuaWeaponFrame luaFrame(L);
 #endif
+// ---> Chest-Software
 
 	static Vector cone = VECTOR_CONE_3DEGREES;
 	return cone;
@@ -1643,10 +1768,12 @@ const Vector &CHL2MPScriptedWeapon::GetBulletSpread( void )
 //-----------------------------------------------------------------------------
 void CHL2MPScriptedWeapon::PrimaryAttack( void )
 {
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     if (IsSafetyOn()) return;
 #ifdef LUA_SDK
     LuaWeaponFrame luaFrame(L);
 #endif
+    // ---> Chest-Software
 
 #if defined ( LUA_SDK )
 	BEGIN_LUA_CALL_WEAPON_METHOD( "PrimaryAttack" );
@@ -1656,10 +1783,12 @@ void CHL2MPScriptedWeapon::PrimaryAttack( void )
 
 void CHL2MPScriptedWeapon::SecondaryAttack( void )
 {
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     if (IsSafetyOn()) return;
 #ifdef LUA_SDK
     LuaWeaponFrame luaFrame(L);
 #endif
+    // ---> Chest-Software
 
 #if defined ( LUA_SDK )
 	BEGIN_LUA_CALL_WEAPON_METHOD( "SecondaryAttack" );
@@ -1673,9 +1802,11 @@ void CHL2MPScriptedWeapon::SecondaryAttack( void )
 //-----------------------------------------------------------------------------
 void CHL2MPScriptedWeapon::FireBullets( const FireBulletsInfo_t &info )
 {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef LUA_SDK
     LuaWeaponFrame luaFrame(L);
 #endif
+// ---> Chest-Software
 
 	if(CBasePlayer *pPlayer = ToBasePlayer ( GetOwner() ) )
 	{
@@ -1685,9 +1816,11 @@ void CHL2MPScriptedWeapon::FireBullets( const FireBulletsInfo_t &info )
 
 bool CHL2MPScriptedWeapon::Reload( void )
 {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef LUA_SDK
     LuaWeaponFrame luaFrame(L);
 #endif
+// ---> Chest-Software
 
 #if defined ( LUA_SDK )
 	BEGIN_LUA_CALL_WEAPON_METHOD( "Reload" );
@@ -1704,9 +1837,11 @@ bool CHL2MPScriptedWeapon::Reload( void )
 //-----------------------------------------------------------------------------
 bool CHL2MPScriptedWeapon::Deploy( void )
 {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef LUA_SDK
     LuaWeaponFrame luaFrame(L);
 #endif
+// ---> Chest-Software
 
 #if defined ( LUA_SDK )
 	BEGIN_LUA_CALL_WEAPON_METHOD( "Deploy" );
@@ -1720,9 +1855,11 @@ bool CHL2MPScriptedWeapon::Deploy( void )
 
 Activity CHL2MPScriptedWeapon::GetDrawActivity( void )
 {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef LUA_SDK
     LuaWeaponFrame luaFrame(L);
 #endif
+// ---> Chest-Software
 
 #if defined ( LUA_SDK )
 	BEGIN_LUA_CALL_WEAPON_METHOD( "GetDrawActivity" );
@@ -1741,9 +1878,11 @@ Activity CHL2MPScriptedWeapon::GetDrawActivity( void )
 //-----------------------------------------------------------------------------
 bool CHL2MPScriptedWeapon::Holster( CBaseCombatWeapon *pSwitchingTo )
 {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef LUA_SDK
     LuaWeaponFrame luaFrame(L);
 #endif
+// ---> Chest-Software
 
 #if defined ( LUA_SDK )
 	BEGIN_LUA_CALL_WEAPON_METHOD( "Holster" );
@@ -1761,9 +1900,11 @@ bool CHL2MPScriptedWeapon::Holster( CBaseCombatWeapon *pSwitchingTo )
 //-----------------------------------------------------------------------------
 void CHL2MPScriptedWeapon::ItemPostFrame( void )
 {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef LUA_SDK
     LuaWeaponFrame luaFrame(L);
 #endif
+// ---> Chest-Software
 
 #if defined ( LUA_SDK )
 	BEGIN_LUA_CALL_WEAPON_METHOD( "ItemPostFrame" );
@@ -1780,9 +1921,11 @@ void CHL2MPScriptedWeapon::ItemPostFrame( void )
 //-----------------------------------------------------------------------------
 void CHL2MPScriptedWeapon::ItemBusyFrame( void )
 {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef LUA_SDK
     LuaWeaponFrame luaFrame(L);
 #endif
+// ---> Chest-Software
 
 #if defined ( LUA_SDK )
 	BEGIN_LUA_CALL_WEAPON_METHOD( "ItemBusyFrame" );
@@ -1797,9 +1940,11 @@ void CHL2MPScriptedWeapon::ItemBusyFrame( void )
 #ifndef CLIENT_DLL
 int CHL2MPScriptedWeapon::CapabilitiesGet( void )
 {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef LUA_SDK
     LuaWeaponFrame luaFrame(L);
 #endif
+// ---> Chest-Software
 
 #if defined ( LUA_SDK )
 	BEGIN_LUA_CALL_WEAPON_METHOD( "CapabilitiesGet" );
@@ -1813,9 +1958,11 @@ int CHL2MPScriptedWeapon::CapabilitiesGet( void )
 #else
 int CHL2MPScriptedWeapon::DrawModel( int flags )
 {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef LUA_SDK
     LuaWeaponFrame luaFrame(L);
 #endif
+// ---> Chest-Software
 
 #if defined ( LUA_SDK )
 	BEGIN_LUA_CALL_WEAPON_METHOD( "DrawModel" );
@@ -1825,11 +1972,13 @@ int CHL2MPScriptedWeapon::DrawModel( int flags )
 	RETURN_LUA_INTEGER();
 #endif
 
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     const int drawn = BaseClass::DrawModel( flags );
     if ( drawn )
         DrawSWEPModules( this, flags, true );
     return drawn;
 }
 #endif
+    // ---> Chest-Software
 
 

@@ -394,7 +394,9 @@ inline void CTakeDamageInfo::CopyDamageToBaseDamage()
 }
 
 #ifdef LUA_SDK
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 inline CTakeDamageInfo& CTakeDamageInfo::operator=(const CTakeDamageInfo& from)
+// ---> Chest-Software
 {
 	memcpy(this, &from, sizeof(*this));
 

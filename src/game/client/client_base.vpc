@@ -22,8 +22,10 @@ $Configuration	"Debug"
 {
 	$General
 	{
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 		$OutputDirectory			".\Debug_$GAMENAME$PLATSUBDIR\$BUILD_YEAR" [$WINDOWS]
 		$IntermediateDirectory		".\Debug_$GAMENAME$PLATSUBDIR\$BUILD_YEAR" [$WINDOWS]
+// ---> Chest-Software
 
 		$OutputDirectory			".\Debug_$GAMENAME_360"		[$X360]
 		$IntermediateDirectory		".\Debug_$GAMENAME_360"		[$X360]
@@ -35,8 +37,10 @@ $Configuration	"Release"
 	$General
 	{
 		// Windows generator doesn't sandbox these directories per configuration but others do :-/
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 		$OutputDirectory			".\Release_$GAMENAME$PLATSUBDIR\$BUILD_YEAR" [$WINDOWS]
 		$IntermediateDirectory		".\Release_$GAMENAME$PLATSUBDIR\$BUILD_YEAR" [$WINDOWS]
+// ---> Chest-Software
 
 		$OutputDirectory			".\Release_$GAMENAME_360"	[$X360]
 		$IntermediateDirectory		".\Release_$GAMENAME_360"	[$X360]
@@ -1279,6 +1283,7 @@ $Project
 
 }
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 $Configuration
 {
     $Compiler
@@ -1412,3 +1417,4 @@ $Project
         $ImpLib lua51
     }
 }
+// ---> Chest-Software

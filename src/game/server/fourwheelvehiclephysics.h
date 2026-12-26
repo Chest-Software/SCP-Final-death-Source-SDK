@@ -43,9 +43,11 @@ public:
 	
 	// Initializes the vehicle physics so we can drive it
 	bool Initialize( const char *pScriptName, unsigned int nVehicleType );
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	bool RebuildControllerAfterRestore( const char *pScriptName, unsigned int nVehicleType );
 	void CaptureControllerStateForSave();
 	void ShutdownController();
+	// ---> Chest-Software
 
 	void Teleport( matrix3x4_t& relativeTransform );
 	bool VPhysicsUpdate( IPhysicsObject *pPhysics );
@@ -165,7 +167,9 @@ private:
 
 	float				m_flVehicleVolume;		// NPC driven vehicles used louder sounds
 	bool				m_bIsOn;
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	bool                m_bEngineDisabled;
+	// ---> Chest-Software
 	bool				m_bLastThrottle;
 	bool				m_bLastBoost;
 	bool				m_bLastSkid;

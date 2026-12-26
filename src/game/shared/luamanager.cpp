@@ -17,23 +17,32 @@
 #include "basescripted.h"
 #include "hl2mp/weapon_hl2mpbase_scriptedweapon.h"
 #include "luamanager.h"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #include "scp_gamemode_content.h"
 #include "tier1/utlstring.h"
 #ifdef CLIENT_DLL
 #include "vgui_int.h"
 #include "vgui_controls/Panel.h"
 #endif
+// ---> Chest-Software
 #include "luasrclib.h"
 #include "luacachefile.h"
 #include "lconvar.h"
 #include "licvar.h"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+#include "scp_lua_reload_runtime.h"
+// ---> Chest-Software
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 ConVar gamemode( "gamemode", "campaign", FCVAR_REPLICATED );
+// ---> Chest-Software
 static char contentSearchPath[MAX_PATH];
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 static char contentRelativePath[MAX_PATH];
+// ---> Chest-Software
 
 static void tag_error (lua_State *L, int narg, int tag) {
   luaL_typerror(L, narg, lua_typename(L, tag));
@@ -77,7 +86,9 @@ static int luasrc_print (lua_State *L) {
       return luaL_error(L, LUA_QL("tostring") " must return a string to "
                            LUA_QL("print"));
     if (i>1) Msg("\t");
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     Msg("%s",s);
+    // ---> Chest-Software
     lua_pop(L, 1);  /* pop result */
   }
   Msg("\n");
@@ -102,14 +113,18 @@ static int luasrc_type (lua_State *L) {
 
 
 static int luasrc_include (lua_State *L) {
-  lua_Debug ar1;
-  lua_getstack(L, 1, &ar1);
-  lua_getinfo(L, "f", &ar1);
-  lua_Debug ar2;
-  lua_getinfo(L, ">S", &ar2);
-  int iLength = Q_strlen( ar2.source );
+  // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+  lua_Debug caller;
+  if (!lua_getstack(L, 1, &caller) || !lua_getinfo(L, "S", &caller) || !caller.source || caller.source[0] != '@')
+    return luaL_error(L, "include must be called from a Lua file");
+  if (SCPLuaReload::IsRunning(L))
+    return SCPLuaReload::Include(L, caller.source, luaL_checkstring(L, 1));
+  int iLength = Q_strlen( caller.source );
+  // ---> Chest-Software
   char source[MAX_PATH];
-  Q_StrRight( ar2.source, iLength-1, source, sizeof( source ) );
+  // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+  Q_StrRight( caller.source, iLength-1, source, sizeof( source ) );
+  // ---> Chest-Software
   Q_StripFilename( source );
   char filename[MAX_PATH];
   Q_snprintf( filename, sizeof( filename ), "%s\\%s", source, luaL_checkstring(L, 1) );
@@ -221,6 +236,15 @@ void luasrc_init (void) {
   g_bLuaInitialized = true;
 
   L = lua_open();
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+#ifdef CLIENT_DLL
+  SCPLuaReload::Configure(engine->GetGameDirectory());
+#else
+  char gameDir[MAX_PATH];
+  engine->GetGameDir(gameDir, sizeof(gameDir));
+  SCPLuaReload::Configure(gameDir);
+#endif
+// ---> Chest-Software
 
   luaL_openlibs(L);
   base_open(L);
@@ -243,15 +267,19 @@ void luasrc_shutdown (void) {
   if (!g_bLuaInitialized)
 	  return;
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef CLIENT_DLL
   vgui::Panel *roots[]={VGui_GetClientLuaRootPanel(),VGui_GetINGamePanel()};
   for(int i=0;i<2;++i) if(roots[i])
       while(roots[i]->GetChildCount()) roots[i]->GetChild(0)->DeletePanel();
 #endif
+// ---> Chest-Software
   g_bLuaInitialized = false;
 
+  // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
   SCPUnmountGamemodeContent(filesystem,contentSearchPath);
   contentRelativePath[0]=0;
+  // ---> Chest-Software
 
   ResetConCommandDatabase();
 
@@ -264,9 +292,14 @@ void luasrc_shutdown (void) {
   ResetEntityFactoryDatabase();
   ResetWeaponFactoryDatabase();
 
+  // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+  SCPLuaReload::Reset();
+  // ---> Chest-Software
   lcf_close(L);
   lua_close(L);
+  // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
   L=nullptr;
+  // ---> Chest-Software
 }
 
 LUA_API int luasrc_dostring (lua_State *L, const char *string) {
@@ -287,6 +320,7 @@ LUA_API int luasrc_dofile (lua_State *L, const char *filename) {
   return iError;
 }
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 LUA_API void luasrc_dofolder(lua_State *state,const char *path)
 {
     CUtlVector<CUtlString> files;
@@ -303,7 +337,23 @@ LUA_API void luasrc_dofolder(lua_State *state,const char *path)
     }
     filesystem->FindClose(find);
     files.Sort([](const CUtlString *a,const CUtlString *b){return V_stricmp(a->Get(),b->Get());});
-    FOR_EACH_VEC(files,i) { const int top=lua_gettop(state); luasrc_dofile(state,files[i].Get()); lua_settop(state,top); }
+    FOR_EACH_VEC(files, i)
+    {
+        const int top = lua_gettop(state);
+        if (!SCPLuaReload::LoadEntry(state, files[i].Get(), false))
+            luasrc_dofile(state, files[i].Get());
+        lua_settop(state, top);
+    }
+}
+
+void luasrc_UpdateReload()
+{
+    SCPLuaReload::Update(L);
+}
+
+void luasrc_TrackWeaponTable(lua_State *state, const char *className, int reference)
+{
+    SCPLuaReload::RememberWeaponTable(state, className, reference);
 }
 
 void luasrc_MountGamemodeContent(const char *id)
@@ -314,7 +364,9 @@ void luasrc_MountGamemodeContent(const char *id)
 #else
     char directory[MAX_PATH]; engine->GetGameDir(directory,sizeof(directory));
 #endif
-    if(!SCPMountGamemodeContent(filesystem,directory,id,contentSearchPath,sizeof(contentSearchPath))) return;
+    const bool mounted = SCPMountGamemodeContent(filesystem,directory,id,contentSearchPath,sizeof(contentSearchPath));
+    SCPLuaReload::SetModeContent(contentSearchPath);
+    if (!mounted) return;
     V_snprintf(contentRelativePath,sizeof(contentRelativePath),"gamemodes/%s/content/",id);
     lua_getglobal(L,"package");
     if(lua_istable(L,-1)) {
@@ -356,6 +408,7 @@ static void LoadModeContent()
     LoadModeFolder("game/server");
     LoadModeFolder("autorun/server");
 #endif
+// ---> Chest-Software
 }
 
 LUA_API int luasrc_pcall (lua_State *L, int nargs, int nresults, int errfunc) {
@@ -395,6 +448,7 @@ LUA_API void luasrc_dumpstack(lua_State *L) {
   lua_pop(L, 1);  /* pop function */
 }
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 static bool IsModeContentInBaseScan( const char *path, char *fullpath )
 {
     if ( path[0] || !contentSearchPath[0] )
@@ -405,6 +459,7 @@ static bool IsModeContentInBaseScan( const char *path, char *fullpath )
     V_FixSlashes( fullpath, '/' );
     return !V_strnicmp( fullpath, mountedPrefix, V_strlen( mountedPrefix ) );
 }
+// ---> Chest-Software
 
 void luasrc_LoadEntities (const char *path)
 {
@@ -426,8 +481,10 @@ void luasrc_LoadEntities (const char *path)
 	char const *fn = g_pFullFileSystem->FindFirstEx( root, "MOD", &fh );
 	while ( fn )
 	{
+		// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 		if ( V_strlen(fn) >= sizeof(className) ) { fn=filesystem->FindNext(fh); continue; }
         Q_strncpy( className, fn, sizeof(className) );
+		// ---> Chest-Software
 		Q_strlower( className );
 		if ( fn[0] != '.' )
 		{
@@ -441,11 +498,13 @@ void luasrc_LoadEntities (const char *path)
 				if ( filesystem->FileExists( filename, "MOD" ) )
 				{
 					filesystem->RelativePathToFullPath( filename, "MOD", fullpath, sizeof( fullpath ) );
+                    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
                     if ( IsModeContentInBaseScan( path, fullpath ) )
                     {
                         fn = filesystem->FindNext( fh );
                         continue;
                     }
+                    // ---> Chest-Software
 					lua_newtable( L );
 					char entDir[ MAX_PATH ];
 					Q_snprintf( entDir, sizeof( entDir ), "entities\\%s", className );
@@ -510,6 +569,7 @@ void luasrc_LoadEntities (const char *path)
 	g_pFullFileSystem->FindClose( fh );
 }
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 static bool SWEPModels(lua_State *state,int definition)
 {
     lua_getfield(state,definition,"swep_config");
@@ -529,7 +589,11 @@ static bool SWEPModels(lua_State *state,int definition)
                 lua_pop(state,1); return false;
             }
 #ifndef CLIENT_DLL
-            CBaseEntity::PrecacheModel(path);
+            // In single player the weapon entity precaches its own view and
+            // world models when spawned. Only hands need separate loading.
+            if ( gpGlobals->maxClients > 1 || engine->IsDedicatedServer() ||
+                 !V_stricmp( fields[i], "hands_model" ) || !V_stricmp( fields[i], "hands_rig_model" ) )
+                CBaseEntity::PrecacheModel(path);
 #endif
         }
         lua_pop(state,1);
@@ -551,8 +615,20 @@ static bool SWEPModels(lua_State *state,int definition)
 #endif
     return true;
 }
+// ---> Chest-Software
 void luasrc_LoadWeapons (const char *path)
 {
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    // The title scene has no scripted weapons. They are loaded again
+    // during level initialization when entering a playable map.
+#ifdef CLIENT_DLL
+    if ( engine->IsLevelMainMenuBackground() )
+#else
+    if ( !engine->IsDedicatedServer() && FStrEq( STRING( gpGlobals->mapname ), "background_scp049" ) )
+#endif
+        return;
+    // ---> Chest-Software
+
 	FileFindHandle_t fh;
 
 	if ( !path )
@@ -571,9 +647,20 @@ void luasrc_LoadWeapons (const char *path)
 	char const *fn = g_pFullFileSystem->FindFirstEx( root, "MOD", &fh );
 	while ( fn )
 	{
+		// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 		if ( V_strlen(fn) >= sizeof(className) ) { fn=filesystem->FindNext(fh); continue; }
         Q_strncpy( className, fn, sizeof(className) );
+		// ---> Chest-Software
 		Q_strlower( className );
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        // c_deagle.mdl crashes StudioRender during level precache.
+        // Skip the definition before Lua registers its models on either side.
+        if ( !V_stricmp( className, "scp_deagle" ) )
+        {
+            fn = g_pFullFileSystem->FindNext( fh );
+            continue;
+        }
+        // ---> Chest-Software
 		if ( fn[0] != '.' )
 		{
 			if ( g_pFullFileSystem->FindIsDirectory( fh ) )
@@ -583,16 +670,20 @@ void luasrc_LoadWeapons (const char *path)
 #else
 				Q_snprintf( filename, sizeof( filename ), "%s" LUA_PATH_WEAPONS "\\%s\\init.lua", path, className );
 #endif
+				// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 				if(!filesystem->FileExists(filename,"MOD"))
                     Q_snprintf(filename,sizeof(filename),"%s" LUA_PATH_WEAPONS "\\%s\\shared.lua",path,className);
+				// ---> Chest-Software
 				if ( filesystem->FileExists( filename, "MOD" ) )
 				{
 					filesystem->RelativePathToFullPath( filename, "MOD", fullpath, sizeof( fullpath ) );
+                    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
                     if ( IsModeContentInBaseScan( path, fullpath ) )
                     {
                         fn = filesystem->FindNext( fh );
                         continue;
                     }
+                    // ---> Chest-Software
 					lua_newtable( L );
 					char entDir[ MAX_PATH ];
 					Q_snprintf( entDir, sizeof( entDir ), "weapons\\%s", className );
@@ -601,7 +692,8 @@ void luasrc_LoadWeapons (const char *path)
 					lua_pushstring( L, LUA_BASE_WEAPON );
 					lua_setfield( L, -2, "__base" );
 					lua_setglobal( L, "SWEP" );
-					if ( luasrc_dofile( L, fullpath ) == 0 )
+					// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+					if ( SCPLuaReload::LoadWeapon( L, fullpath, className ) == 0 )
 					{
                         lua_getglobal(L,"SWEP");
                         bool valid=SWEPModels(L,lua_gettop(L));
@@ -611,6 +703,7 @@ void luasrc_LoadWeapons (const char *path)
 #endif
                         lua_pop(L,1);
                         if(!valid) { lua_pushnil(L); lua_setglobal(L,"SWEP"); fn=filesystem->FindNext(fh); continue; }
+					// ---> Chest-Software
 						lua_getglobal( L, "weapon" );
 						if ( lua_istable( L, -1 ) )
 						{
@@ -645,7 +738,9 @@ void luasrc_LoadWeapons (const char *path)
 }
 
 bool luasrc_LoadGamemode (const char *gamemode) {
+  // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
   if(!SCPGamemodeIdentifier(gamemode)) return false;
+  // ---> Chest-Software
   lua_newtable(L);
   lua_pushstring(L, "__folder");
   char gamemodepath[MAX_PATH];
@@ -663,7 +758,9 @@ bool luasrc_LoadGamemode (const char *gamemode) {
   if ( filesystem->FileExists( filename, "MOD" ) )
   {
     filesystem->RelativePathToFullPath( filename, "MOD", fullpath, sizeof( fullpath ) );
-	if (luasrc_dofile(L, fullpath) == 0) {
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	if (SCPLuaReload::LoadGameMode(L, fullpath, gamemode) == 0) {
+	// ---> Chest-Software
 	  lua_getglobal(L, "gamemode");
 	  lua_getfield(L, -1, "register");
 	  lua_remove(L, -2);
@@ -697,7 +794,9 @@ bool luasrc_LoadGamemode (const char *gamemode) {
 }
 
 bool luasrc_SetGamemode (const char *gamemode) {
+  // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
   if(!SCPGamemodeIdentifier(gamemode)) return false;
+  // ---> Chest-Software
   lua_getglobal(L, "gamemode");
   if (lua_istable(L, -1)) {
     lua_getfield(L, -1, "get");
@@ -706,7 +805,10 @@ bool luasrc_SetGamemode (const char *gamemode) {
 	  lua_pushstring(L, gamemode);
 	  luasrc_pcall(L, 1, 1, 0);
 	  lua_setglobal(L, "_GAMEMODE");
+      // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+      SCPLuaReload::LoadBaseAutorun(L);
       LoadModeContent();
+      // ---> Chest-Software
 	  BEGIN_LUA_CALL_HOOK("Initialize");
 	  END_LUA_CALL_HOOK(0,0);
 	  return true;

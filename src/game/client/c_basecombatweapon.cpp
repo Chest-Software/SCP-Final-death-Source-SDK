@@ -11,7 +11,9 @@
 #include "weapon_selection.h"
 #include "hud_crosshair.h"
 #include "engine/ivmodelinfo.h"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #include "model_types.h"
+// ---> Chest-Software
 #include "tier0/vprof.h"
 #include "hltvcamera.h"
 #include "tier1/KeyValues.h"
@@ -198,6 +200,7 @@ bool C_BaseCombatWeapon::IsCarrierAlive() const
 //-----------------------------------------------------------------------------
 ShadowType_t C_BaseCombatWeapon::ShadowCastType()
 {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef HL2_CLIENT_DLL
 	// Inventory weapons still transmit to their owner. They must not leave
 	// shadows (including an error-model silhouette) when their model is hidden.
@@ -214,6 +217,7 @@ ShadowType_t C_BaseCombatWeapon::ShadowCastType()
 		|| !Q_stricmp( pWorldHeader->pszName(), "models/error.mdl" ) )
 		return SHADOWS_NONE;
 #else
+// ---> Chest-Software
 	if ( IsEffectActive( /*EF_NODRAW |*/ EF_NOSHADOW ) )
 		return SHADOWS_NONE;
 #endif
@@ -461,7 +465,9 @@ bool C_BaseCombatWeapon::ShouldDraw( void )
 	if ( pOwner->IsPlayer() )
 	{
 		// Show it if it's active...
+		// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 		return bIsActive && pOwner->IsAlive() && !pOwner->IsDormant();
+		// ---> Chest-Software
 	}
 
 	// FIXME: We may want to only show active weapons on NPCs
@@ -535,6 +541,7 @@ int C_BaseCombatWeapon::CalcOverrideModelIndex()
 	}
 }
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 const Vector &C_BaseCombatWeapon::GetRenderOrigin()
 {
 	C_BaseCombatCharacter *owner = GetOwner();
@@ -552,10 +559,13 @@ const QAngle &C_BaseCombatWeapon::GetRenderAngles()
 
 	return BaseClass::GetRenderAngles();
 }
+// ---> Chest-Software
 
 bool C_BaseCombatWeapon::PredictionErrorShouldResetLatchedForAllPredictables( void )
 {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #if defined( HL2MP ) || defined( HL2_CLIENT_DLL )
+// ---> Chest-Software
 	// misyl: Although I have tried to fix many of the pred errors in HL2MP.
 	// Still many remain, and many things remain unpredictable without a rewrite of the weapon code.
 	//

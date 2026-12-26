@@ -9,6 +9,13 @@ static const float PI = 3.141592;
 static const float ONE_OVER_PI = 0.318309;
 static const float EPSILON = 0.00001;
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+float3 PbrUnit(float3 v)
+{
+    return v * rsqrt(max(dot(v,v), 1e-12));
+}
+// ---> Chest-Software
+
 // Shlick's approximation of the Fresnel factor
 float3 fresnelSchlick(float3 F0, float cosTheta)
 {
@@ -29,7 +36,9 @@ float ndfGGX(float cosLh, float roughness)
     float alphaSq = alpha * alpha;
 
     float denom = (cosLh * cosLh) * (alphaSq - 1.0) + 1.0;
-    return alphaSq / (PI * denom * denom);
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    return alphaSq / max(PI * denom * denom, 1e-8);
+    // ---> Chest-Software
 }
 
 // Single term for separable Schlick-GGX below
@@ -71,8 +80,15 @@ float3x3 compute_tangent_frame(float3 N, float3 P, float2 uv, out float3 T, out 
 
     float3x3 M = float3x3(dp1, dp2, cross(dp1, dp2));
     float2x3 inverseM = float2x3(cross(M[1], M[2]), cross(M[2], M[0]));
-    T = normalize(mul(float2(duv1.x, duv2.x), inverseM));
-    B = normalize(mul(float2(duv1.y, duv2.y), inverseM));
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    float3 dT = mul(float2(duv1.x, duv2.x), inverseM);
+    float3 dB = mul(float2(duv1.y, duv2.y), inverseM);
+    dT -= N * dot(N,dT);
+    float3 axis = abs(N.z) < 0.99 ? float3(0,0,1) : float3(0,1,0);
+    T = PbrUnit(dot(dT,dT) > 1e-12 ? dT : cross(axis,N));
+    B = cross(N,T);
+    B *= dot(B,dB) < 0 ? -1 : 1;
+    // ---> Chest-Software
     return float3x3(T, B, N);
 }
 
@@ -97,12 +113,16 @@ float GetAttenForLight(float4 lightAtten, int lightNum)
 float3 calculateLight(float3 lightIn, float3 lightIntensity, float3 lightOut, float3 normal, float3 fresnelReflectance, float roughness, float metalness, float lightDirectionAngle, float3 albedo)
 {
     // Lh
-    float3 HalfAngle = normalize(lightIn + lightOut); 
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    float3 HalfAngle = PbrUnit(lightIn + lightOut); 
+    // ---> Chest-Software
     float cosLightIn = max(0.0, dot(normal, lightIn));
     float cosHalfAngle = max(0.0, dot(normal, HalfAngle));
 
     // F - Calculate Fresnel term for direct lighting
-    float3 F = fresnelSchlick(fresnelReflectance, max(0.0, dot(HalfAngle, lightOut)));
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    float3 F = fresnelSchlick(fresnelReflectance, saturate(dot(HalfAngle, lightOut)));
+    // ---> Chest-Software
 
     // D - Calculate normal distribution for specular BRDF
     float D = ndfGGX(cosHalfAngle, roughness);
@@ -120,7 +140,9 @@ float3 calculateLight(float3 lightIn, float3 lightIntensity, float3 lightOut, fl
     float3 kd = lerp(float3(1, 1, 1) - F, float3(0, 0, 0), metalness);
 #endif
 
-    float3 diffuseBRDF = kd * albedo;
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    float3 diffuseBRDF = kd * albedo * ONE_OVER_PI;
+    // ---> Chest-Software
 
     // Cook-Torrance specular microfacet BRDF
     float3 specularBRDF = (F * D * G) / max(EPSILON, 4.0 * cosLightIn * lightDirectionAngle);
@@ -158,7 +180,9 @@ float3 ambientLookupLightmap(float3 normal, float3 EnvAmbientCube[6], float3 tex
                                 dp.z * lightmapColor3;
 
     float sum = dot(dp, float3(1, 1, 1));
-    diffuseLighting *= g_DiffuseModulation.xyz / sum;
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    diffuseLighting *= g_DiffuseModulation.xyz / max(sum, EPSILON);
+    // ---> Chest-Software
     return diffuseLighting;
 }
 
@@ -188,11 +212,10 @@ void setupEnvMapAmbientCube(out float3 EnvAmbientCube[6], sampler EnvmapSampler)
 #if PARALLAXOCCLUSION
 float2 parallaxCorrect(float2 texCoord, float3 viewRelativeDir, float3 worldSpaceWorldToEye, float3 worldSpaceNormal, sampler depthMap, float parallaxDepth, float parallaxCenter)
 {
-    float fLength = length( viewRelativeDir );
-    float fParallaxLength = sqrt( fLength * fLength - viewRelativeDir.z * viewRelativeDir.z ) / viewRelativeDir.z; 
-    float2 vParallaxDirection = normalize(  viewRelativeDir.xy );
-    float2 vParallaxOffsetTS = vParallaxDirection * fParallaxLength;
-    float fViewDotHorizonFactor = min(saturate(dot(normalize(worldSpaceNormal), normalize(worldSpaceWorldToEye))), 0.5) * 2;
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    float2 vParallaxOffsetTS = viewRelativeDir.xy / max(viewRelativeDir.z, 0.001);
+    float fViewDotHorizonFactor = min(saturate(dot(PbrUnit(worldSpaceNormal), PbrUnit(worldSpaceWorldToEye))), 0.5) * 2;
+    // ---> Chest-Software
     vParallaxOffsetTS *= saturate(parallaxDepth * fViewDotHorizonFactor);
 
      // Compute all the derivatives:
@@ -246,7 +269,9 @@ float2 parallaxCorrect(float2 texCoord, float3 viewRelativeDir, float3 worldSpac
 
     float fDelta2 = pt2.x - pt2.y;
     float fDelta1 = pt1.x - pt1.y;
-    fParallaxAmount = (pt1.x * fDelta2 - pt2.x * fDelta1 ) / ( fDelta2 - fDelta1 );
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    fParallaxAmount = saturate((pt1.x * fDelta2 - pt2.x * fDelta1) / max(fDelta2 - fDelta1, EPSILON));
+    // ---> Chest-Software
     float2 vParallaxOffset = vParallaxOffsetTS * (1 - fParallaxAmount);
     // The computed texture offset for the displaced point on the pseudo-extruded surface:
     float2 texSample = texCoord - vParallaxOffset;

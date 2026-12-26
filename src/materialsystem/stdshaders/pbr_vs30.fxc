@@ -104,8 +104,10 @@ VS_OUTPUT main( const VS_INPUT v )
     #endif
 
     // Base texture coordinate transform
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     o.baseTexCoord.x = dot(v.vTexCoord0, cBaseTexCoordTransform[0].xy) + cBaseTexCoordTransform[0].w;
     o.baseTexCoord.y = dot(v.vTexCoord0, cBaseTexCoordTransform[1].xy) + cBaseTexCoordTransform[1].w;
+    // ---> Chest-Software
 
     return o;
 }

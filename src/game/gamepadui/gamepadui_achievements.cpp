@@ -75,7 +75,9 @@ public:
     {
         BaseClass::ApplySchemeSettings( pScheme );
 
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
         m_hProgressFont = SCPUIGetTextFont( vgui::surface(), pScheme, "Button.Progress.Font", true );
+        // ---> Chest-Software
     }
 
     void Paint() OVERRIDE

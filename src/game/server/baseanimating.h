@@ -421,7 +421,9 @@ private:
 public:
 #endif
 	CNetworkVar( bool, m_bClientSideAnimation );
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef LUA_SDK
+// ---> Chest-Software
 private:
 #endif
 	CNetworkVar( bool, m_bClientSideFrameReset );

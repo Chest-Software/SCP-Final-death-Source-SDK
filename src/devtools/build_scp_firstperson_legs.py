@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Chest-Software (REKISX)
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 
 """Build first-person leg meshes from the installed Source player models."""
 import re

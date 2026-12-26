@@ -10,9 +10,11 @@
 
 #include "cbase.h"
 #include "clientmode_shared.h"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #include "hl2mp/weapon_hl2mpbase_scriptedweapon.h"
 #include "inputsystem/iinputsystem.h"
 #include "in_buttons.h"
+// ---> Chest-Software
 #include "iinput.h"
 #include "view_shared.h"
 #include "iviewrender.h"
@@ -447,11 +449,13 @@ void ClientModeShared::Shutdown()
 // Input  : frametime - 
 //			*cmd - 
 //-----------------------------------------------------------------------------
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 CON_COMMAND(scp_dropweapon, "Drop the active weapon")
 {
     if (engine->IsInGame() && !engine->IsLevelMainMenuBackground())
         engine->ServerCmd("scp_dropweapon\n");
 }
+// ---> Chest-Software
 
 bool ClientModeShared::CreateMove( float flInputSampleTime, CUserCmd *cmd )
 {
@@ -461,6 +465,7 @@ bool ClientModeShared::CreateMove( float flInputSampleTime, CUserCmd *cmd )
 		return true;
 
 	// Let the player at it
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     const bool result = pPlayer->CreateMove(flInputSampleTime, cmd);
     extern bool SCPWeaponModuleMenuVisible();
     if (SCPWeaponModuleMenuVisible())
@@ -490,6 +495,7 @@ bool ClientModeShared::CreateMove( float flInputSampleTime, CUserCmd *cmd )
     }
     if (consumedSafetyReload) cmd->buttons &= ~(IN_RELOAD | IN_USE);
     return result;
+    // ---> Chest-Software
 }
 
 //-----------------------------------------------------------------------------
@@ -791,6 +797,7 @@ void ClientModeShared::ProcessInput(bool bActive)
 //-----------------------------------------------------------------------------
 int	ClientModeShared::KeyInput( int down, ButtonCode_t keynum, const char *pszCurrentBinding )
 {
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     // The weapon UI owns its binding before gamemode hooks can consume it.
     if (pszCurrentBinding && !Q_stricmp(pszCurrentBinding, "scp_weapon_modules") &&
         !engine->Con_IsVisible() && !enginevgui->IsGameUIVisible())
@@ -798,6 +805,7 @@ int	ClientModeShared::KeyInput( int down, ButtonCode_t keynum, const char *pszCu
         if (down) engine->ClientCmd_Unrestricted("scp_weapon_modules\n");
         return 0;
     }
+    // ---> Chest-Software
 #ifdef LUA_SDK
 	if (g_bLuaInitialized)
 	{
@@ -1022,6 +1030,7 @@ void ClientModeShared::StartMessageMode( int iMessageModeType )
 //-----------------------------------------------------------------------------
 void ClientModeShared::LevelInit( const char *newmap )
 {
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     // Migrate the stock flashlight binding, preserving deliberately customized keys.
     const char *moduleBinding = engine->Key_BindingForKey(KEY_C);
     if (!moduleBinding || !*moduleBinding || !Q_stricmp(moduleBinding, "impulse 50"))
@@ -1029,6 +1038,7 @@ void ClientModeShared::LevelInit( const char *newmap )
     const char *dropBinding = engine->Key_BindingForKey(KEY_F);
     if (!dropBinding || !*dropBinding || !Q_stricmp(dropBinding, "impulse 100"))
         engine->ClientCmd_Unrestricted("bind f scp_dropweapon\n");
+    // ---> Chest-Software
 	m_pViewport->GetAnimationController()->StartAnimationSequence("LevelInit");
 
 	// Tell the Chat Interface
@@ -1199,11 +1209,13 @@ void ClientModeShared::Layout()
 
 float ClientModeShared::GetViewModelFOV( void )
 {
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     C_BasePlayer *player = C_BasePlayer::GetLocalPlayer();
     if (player && player->IsObserver() && player->GetObserverMode() == OBS_MODE_IN_EYE)
         player = ToBasePlayer(player->GetObserverTarget());
     const CHL2MPScriptedWeapon *weapon = player ? dynamic_cast<CHL2MPScriptedWeapon *>(player->GetActiveWeapon()) : NULL;
     return weapon ? weapon->GetSWEPViewModelFOV(v_viewmodel_fov.GetFloat()) : v_viewmodel_fov.GetFloat();
+    // ---> Chest-Software
 }
 
 class CHudChat;

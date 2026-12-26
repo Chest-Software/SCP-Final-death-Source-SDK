@@ -14,6 +14,7 @@ $Project "stdshader_dx9"
 }
 
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 $Project "Shaders"
 {
 	$Folder "Header Files"
@@ -47,3 +48,4 @@ $Project "Shaders"
 		$File	"pbr_dx9.cpp"
 	}
 }
+// ---> Chest-Software

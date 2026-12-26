@@ -16,7 +16,9 @@ $Configuration
 	$Compiler
 	{
 		$AdditionalIncludeDirectories	".\hl2;.\hl2\elements;$SRCDIR\game\shared\hl2;$BASE"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 		$PreprocessorDefinitions		"$BASE;HL2_CLIENT_DLL;GAMEPADUI"
+// ---> Chest-Software
 	}
 }
 
@@ -25,6 +27,7 @@ $Project "Client (HL2)"
 	$Folder	"Source Files"
 	{
 		$File	"hud_chat.cpp"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
         $File "hud_weapon_modules.cpp"
         $File "scp_weapon_scope.cpp"
         $File "$SRCDIR\game\shared\scp_weapon_module.h"
@@ -41,6 +44,7 @@ $Project "Client (HL2)"
         $File "$SRCDIR\game\shared\scp_gamemode_content.h"
         $File "$SRCDIR\game\shared\scp_gamemode_config.h"
         $File "$SRCDIR\game\shared\hl2\scp_player_movement.cpp"
+// ---> Chest-Software
 
 		$File	"c_team_objectiveresource.cpp"
 		$File	"c_team_objectiveresource.h"
@@ -128,7 +132,9 @@ $Project "Client (HL2)"
 			$File	"hl2\hud_zoom.cpp"
 			$File	"hl2\shieldproxy.cpp"
 			$File	"hl2\vgui_rootpanel_hl2.cpp"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 			$File 	"hl2\c_vort_charge_token.cpp"
+// ---> Chest-Software
 		}
 	}
 }

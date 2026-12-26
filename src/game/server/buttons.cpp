@@ -42,7 +42,9 @@ BEGIN_DATADESC( CBaseButton )
 	DEFINE_FIELD( m_bUnlockedSound, FIELD_CHARACTER ),	
 	DEFINE_FIELD( m_bUnlockedSentence, FIELD_CHARACTER ),
 	DEFINE_FIELD( m_bLocked, FIELD_BOOLEAN ),
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	DEFINE_KEYFIELD( m_sNoise, FIELD_SOUNDNAME, "presssound" ),
+	// ---> Chest-Software
 	DEFINE_FIELD( m_flUseLockedTime, FIELD_TIME ),
 	DEFINE_FIELD( m_bSolidBsp, FIELD_BOOLEAN ),
 	

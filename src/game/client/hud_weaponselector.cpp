@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Chest-Software (REKISX)
+// SPDX-License-Identifier: LicenseRef-MITNC-1.0
 #include "cbase.h"
 #ifdef _WIN32
 #include <windows.h>
@@ -212,6 +214,7 @@ CHudCustomWeaponSelector::CHudCustomWeaponSelector(const char* pElementName)
 {
     SetParent(g_pClientMode->GetViewport());
     SetPaintBackgroundEnabled(false);
+    SetLayoutInCode();
     SetBounds(0, 0, PANEL_WIDTH, PANEL_HEIGHT);
     // Input comes from gameplay binds, without taking the cursor or keyboard focus.
     SetMouseInputEnabled(false);

@@ -15,7 +15,9 @@
 #include "hudelement.h"
 #include "hud_macros.h"
 #include "hud_numericdisplay.h"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #include "hud_scp_status.h"
+// ---> Chest-Software
 #include "iclientmode.h"
 
 #include "vgui_controls/AnimationController.h"
@@ -145,5 +147,7 @@ void CHudBattery::OnThink( void )
 void CHudBattery::MsgFunc_Battery( bf_read &msg )
 {
 	m_iNewBat = msg.ReadShort();
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	SCPStatusHudSetArmor( m_iNewBat );
+	// ---> Chest-Software
 }

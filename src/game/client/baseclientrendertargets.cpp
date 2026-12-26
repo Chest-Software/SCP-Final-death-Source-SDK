@@ -60,6 +60,7 @@ void CBaseClientRenderTargets::InitClientRenderTargets( IMaterialSystem* pMateri
 
 	// Monitors
 	m_CameraTexture.Init( CreateCameraTexture( pMaterialSystem, iCameraTextureSize ) );
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	if ( pMaterialSystem->SupportsShadowDepthTextures() )
 	{
 		m_SCPDepth.Init( pMaterialSystem->CreateNamedRenderTargetTextureEx2(
@@ -69,6 +70,7 @@ void CBaseClientRenderTargets::InitClientRenderTargets( IMaterialSystem* pMateri
 			"_rt_SCPDepthDummy", 1, 1, RT_SIZE_FULL_FRAME_BUFFER, pMaterialSystem->GetNullTextureFormat(),
 			MATERIAL_RT_DEPTH_NONE, 0, 0 ) );
 	}
+	// ---> Chest-Software
 }
 
 //-----------------------------------------------------------------------------
@@ -84,6 +86,8 @@ void CBaseClientRenderTargets::ShutdownClientRenderTargets()
 
 	// Monitors
 	m_CameraTexture.Shutdown();
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	m_SCPDepth.Shutdown();
 	m_SCPDepthDummy.Shutdown();
+	// ---> Chest-Software
 }

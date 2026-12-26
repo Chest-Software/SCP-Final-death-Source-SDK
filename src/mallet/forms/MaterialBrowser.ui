@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright (c) 2026 Chest-Software (REKISX) -->
+<!-- SPDX-License-Identifier: LicenseRef-MITNC-1.0 -->
+<ui version="4.0">
+ <class>MaterialBrowser</class>
+ <widget name="MaterialBrowser" class="QDialog">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>840</width>
+    <height>590</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Материалы SCP</string>
+  </property>
+  <layout name="layout20" class="QVBoxLayout">
+   <property name="spacing">
+    <number>8</number>
+   </property>
+   <property name="leftMargin">
+    <number>12</number>
+   </property>
+   <property name="topMargin">
+    <number>12</number>
+   </property>
+   <property name="rightMargin">
+    <number>12</number>
+   </property>
+   <property name="bottomMargin">
+    <number>12</number>
+   </property>
+   <item>
+    <widget name="search" class="QLineEdit">
+     <property name="clearButtonEnabled">
+      <bool>true</bool>
+     </property>
+     <property name="placeholderText">
+      <string>Путь или имя материала…</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget name="view" class="QListWidget">
+     <property name="viewMode">
+      <enum>QListView::IconMode</enum>
+     </property>
+     <property name="resizeMode">
+      <enum>QListView::Adjust</enum>
+     </property>
+     <property name="movement">
+      <enum>QListView::Static</enum>
+     </property>
+     <property name="gridSize">
+      <size>
+       <width>148</width>
+       <height>127</height>
+      </size>
+     </property>
+     <property name="iconSize">
+      <size>
+       <width>100</width>
+       <height>89</height>
+      </size>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <layout name="layout21" class="QHBoxLayout">
+     <property name="spacing">
+      <number>5</number>
+     </property>
+     <property name="leftMargin">
+      <number>0</number>
+     </property>
+     <property name="topMargin">
+      <number>0</number>
+     </property>
+     <property name="rightMargin">
+      <number>0</number>
+     </property>
+     <property name="bottomMargin">
+      <number>0</number>
+     </property>
+     <item>
+      <widget name="prev" class="QToolButton">
+       <property name="text">
+        <string>‹ Назад</string>
+       </property>
+       <property name="toolButtonStyle">
+        <enum>Qt::ToolButtonTextBesideIcon</enum>
+       </property>
+       <property name="minimumSize">
+        <size>
+         <width>0</width>
+         <height>28</height>
+        </size>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget name="count" class="QLabel">
+       <property name="role" stdset="0">
+        <string notr="true">dim</string>
+       </property>
+       <property name="text">
+        <string>1–40</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget name="next" class="QToolButton">
+       <property name="text">
+        <string>Далее ›</string>
+       </property>
+       <property name="toolButtonStyle">
+        <enum>Qt::ToolButtonTextBesideIcon</enum>
+       </property>
+       <property name="minimumSize">
+        <size>
+         <width>0</width>
+         <height>28</height>
+        </size>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <spacer name="space22">
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
+       </property>
+       <property name="sizeHint" stdset="0">
+        <size>
+         <width>5</width>
+         <height>5</height>
+        </size>
+       </property>
+      </spacer>
+     </item>
+     <item>
+      <widget name="apply" class="QToolButton">
+       <property name="text">
+        <string>Выбрать</string>
+       </property>
+       <property name="toolButtonStyle">
+        <enum>Qt::ToolButtonTextBesideIcon</enum>
+       </property>
+       <property name="minimumSize">
+        <size>
+         <width>0</width>
+         <height>28</height>
+        </size>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+  </layout>
+ </widget>
+ <resources />
+ <connections />
+</ui>

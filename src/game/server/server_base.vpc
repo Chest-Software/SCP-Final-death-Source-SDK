@@ -22,8 +22,10 @@ $Configuration	"Debug"
 {
 	$General
 	{
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 		$OutputDirectory		".\Debug_$GAMENAME$PLATSUBDIR\$BUILD_YEAR" [$WINDOWS]
 		$IntermediateDirectory	".\Debug_$GAMENAME$PLATSUBDIR\$BUILD_YEAR" [$WINDOWS]
+// ---> Chest-Software
 
 		$OutputDirectory		".\Debug_$GAMENAME_360"		[$X360]
 		$IntermediateDirectory	".\Debug_$GAMENAME_360"		[$X360]
@@ -35,8 +37,10 @@ $Configuration	"Release"
 	$General
 	{
 		// Windows generator doesn't sandbox these directories per configuration but others do :-/
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 		$OutputDirectory		".\Release_$GAMENAME$PLATSUBDIR\$BUILD_YEAR" [$WINDOWS]
 		$IntermediateDirectory	".\Release_$GAMENAME$PLATSUBDIR\$BUILD_YEAR" [$WINDOWS]
+// ---> Chest-Software
 
 		$OutputDirectory		".\Release_$GAMENAME_360"	[$X360]
 		$IntermediateDirectory	".\Release_$GAMENAME_360"	[$X360]
@@ -45,7 +49,10 @@ $Configuration	"Release"
 
 $CustomBuildStep "nut"
 {
-	$CommandLine	"python $SRCDIR\devtools\bin\texttoarray.py $(InputPath) g_Script_$(InputName)> $(InputName)_nut.h" [$WINDOWS]
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	$CommandLine	"$QUOTE%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe$QUOTE -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $QUOTE$SRCDIR\devtools\texttoarray.ps1$QUOTE -InputFile $QUOTE$(InputPath)$QUOTE -Symbol g_Script_$(InputName) -OutputFile $QUOTE$(InputName)_nut.h$QUOTE" [$WINDOWS]
+	$AdditionalDependencies "$SRCDIR\devtools\texttoarray.ps1" [$WINDOWS]
+// ---> Chest-Software
 	$CommandLine	"python $SRCDIR\devtools\bin\texttoarray.py $(InputPath) g_Script_$(InputName)> $(InputName)_nut.h" [$POSIX]
 	$Description	"$(InputFileName) produces $(InputName)_nut.h"
 	$Outputs		"$(InputName)_nut.h"
@@ -1049,6 +1056,7 @@ $Project
 	}
 }
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 $Configuration
 {
     $Compiler
@@ -1144,6 +1152,7 @@ $Project
         $File "$SRCDIR\public\mathlib\lvmatrix.cpp"
         $File "$SRCDIR\public\mathlib\lvmatrix.h"
         $File "$SRCDIR\public\lvphysics_interface.cpp"
+// ---> Chest-Software
         $File "$SRCDIR\public\lcmodel.h"
         $File "$SRCDIR\public\lColor.h"
         $File "$SRCDIR\game\shared\leffect_dispatch_data.h"
@@ -1159,11 +1168,15 @@ $Project
         $File "$SRCDIR\game\shared\luasrclib.h"
         $File "$SRCDIR\public\mathlib\lvector.h"
         $File "$SRCDIR\public\lvphysics_interface.h"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
         $File "$SRCDIR\game\shared\hl2mp\weapon_hl2mpbase_scriptedweapon.cpp"
         $File "$SRCDIR\game\shared\hl2mp\weapon_hl2mpbase_scriptedweapon.h"
     }
+// ---> Chest-Software
     $Folder "Link Libraries"
     {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
         $ImpLib lua51
     }
 }
+// ---> Chest-Software

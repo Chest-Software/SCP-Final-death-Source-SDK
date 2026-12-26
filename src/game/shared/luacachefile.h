@@ -26,7 +26,9 @@ extern void lcf_close (lua_State *L);
 
 #ifndef CLIENT_DLL
 extern void lcf_preparecachefile( void );
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 bool luasrc_QueueClientFile(const char *path);
+// ---> Chest-Software
 #endif
 
 #endif // LUACACHEFILE_H

@@ -13,7 +13,9 @@ $Configuration
 {
 	$Compiler
 	{
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 		$AdditionalIncludeDirectories		"$BASE;../common,../hlfaceposer"
+// ---> Chest-Software
 		$PreprocessorDefinitions			"$BASE;PHONEMEEXTRACTOR_EXPORTS"
 
 		// The project has some trouble with the deprecated string function warnings, so turn those off.
@@ -23,7 +25,9 @@ $Configuration
 	$Linker
 	{
 		$AdditionalDependencies				"$BASE odbc32.lib odbccp32.lib"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 		$SystemLibraries "sapi"
+// ---> Chest-Software
 	}
 }
 

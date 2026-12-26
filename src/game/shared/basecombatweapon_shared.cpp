@@ -686,7 +686,9 @@ void CBaseCombatWeapon::Drop( const Vector &vecVelocity )
 	// a game_weapon_manager does a cleanup on surplus weapons in the
 	// world.
 	SetRemoveable( true );
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     m_bHasBeenDropped = true;
+    // ---> Chest-Software
 	WeaponManager_AmmoMod( this );
 
 	//If it was dropped then there's no need to respawn it.
@@ -2672,7 +2674,9 @@ BEGIN_DATADESC( CBaseCombatWeapon )
 	DEFINE_FIELD( m_bReloadsSingly, FIELD_BOOLEAN ),
 	DEFINE_FIELD( m_iSubType, FIELD_INTEGER ),
  	DEFINE_FIELD( m_bRemoveable, FIELD_BOOLEAN ),
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     DEFINE_FIELD( m_bHasBeenDropped, FIELD_BOOLEAN ),
+    // ---> Chest-Software
 
 	DEFINE_FIELD( m_flUnlockTime,		FIELD_TIME ),
 	DEFINE_FIELD( m_hLocker,			FIELD_EHANDLE ),

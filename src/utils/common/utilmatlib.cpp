@@ -53,8 +53,10 @@ void LoadMaterialSystemInterface( CreateInterfaceFn fileSystemFactory )
 		Error( "Could not start the empty shader (shaderapiempty.dll)!" );
 	}
 
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	// Load the mod's shader libraries before querying material lighting properties.
 	g_pMaterialSystem->ModInit();
+	// ---> Chest-Software
 }
 
 void InitMaterialSystem( const char *materialBaseDirPath, CreateInterfaceFn fileSystemFactory )
@@ -68,7 +70,9 @@ void ShutdownMaterialSystem( )
 {
 	if ( g_pMaterialSystem )
 	{
+		// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 		g_pMaterialSystem->ModShutdown();
+		// ---> Chest-Software
 		g_pMaterialSystem->Shutdown();
 		g_pMaterialSystem = NULL;
 	}

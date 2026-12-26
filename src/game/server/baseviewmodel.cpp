@@ -28,7 +28,9 @@ void SendProxy_SequenceChanged( const void *pStruct, const void *pVarData, DVari
 BEGIN_DATADESC( CBaseViewModel )
 
 	DEFINE_FIELD( m_hOwner, FIELD_EHANDLE ),
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     DEFINE_FIELD(m_bScriptedSequenceLoop, FIELD_BOOLEAN),
+    // ---> Chest-Software
 
 // Client only
 //	DEFINE_FIELD( m_LagAnglesHistory, CInterpolatedVar < QAngle > ),

@@ -264,7 +264,9 @@ static int CBasePlayer_Weapon_DropSlot (lua_State *L) {
 }
 
 static int CBasePlayer_Weapon_GetLast (lua_State *L) {
+  // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
   lua_pushweapon(L, luaL_checkplayer(L, 1)->GetLastWeapon());
+  // ---> Chest-Software
   return 1;
 }
 

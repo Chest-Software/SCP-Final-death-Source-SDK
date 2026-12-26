@@ -5,7 +5,9 @@
 // $NoKeywords: $
 //===========================================================================//
 #include "cbase.h"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #include "../shared/scp_ui_font.h"
+// ---> Chest-Software
 #include <crtmemdebug.h>
 #include "vgui_int.h"
 #include "clientmode.h"
@@ -167,7 +169,9 @@ extern vgui::IInputInternal *g_InputInternal;
 
 #ifdef LUA_SDK
 #include "luamanager.h"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #include "../shared/scp_admin_catalog.h"
+// ---> Chest-Software
 #include "luacachefile.h"
 #include "mountaddons.h"
 #endif
@@ -182,6 +186,7 @@ extern vgui::IInputInternal *g_InputInternal;
 
 #if defined(GAMEPADUI)
 #include "../gamepadui/igamepadui.h"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 static IGamepadUI *g_pGamepadUI = nullptr;
 static CSysModule *g_pGamepadUIModule = nullptr;
 
@@ -198,6 +203,7 @@ static bool IsGamepadUIRequested()
 {
     return s_SCPGamepadUIStartupMode;
 }
+// ---> Chest-Software
 
 #endif
 
@@ -1254,14 +1260,18 @@ void CHLClient::PostInit()
 		r_lightmap_bicubic_set.SetValue( true );
 	}
 #if defined(GAMEPADUI)
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	if ( IsGamepadUIRequested() )
 	{
 		g_pGamepadUIModule = g_pFullFileSystem->LoadModule( "gamepadui", "GAMEBIN", false );
 		if ( g_pGamepadUIModule != nullptr )
+	// ---> Chest-Software
 		{
 			GamepadUI_Log( "Loaded gamepadui module.\n" );
 
+			// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 			CreateInterfaceFn gamepaduiFactory = Sys_GetFactory( g_pGamepadUIModule );
+			// ---> Chest-Software
 			if ( gamepaduiFactory != nullptr )
 			{
 				g_pGamepadUI = (IGamepadUI*) gamepaduiFactory( GAMEPADUI_INTERFACE_VERSION, NULL );
@@ -1335,9 +1345,12 @@ void CHLClient::Shutdown( void )
 	IGameSystem::ShutdownAllSystems();
 	
 #if defined(GAMEPADUI)
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     if (g_pGamepadUI)
     {
+    // ---> Chest-Software
         g_pGamepadUI->Shutdown();
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
         g_pGamepadUI = nullptr;
     }
     if (g_pGamepadUIModule)
@@ -1346,6 +1359,7 @@ void CHLClient::Shutdown( void )
         g_pGamepadUIModule = nullptr;
     }
 #endif
+        // ---> Chest-Software
 	gHUD.Shutdown();
 	VGui_Shutdown();
 	
@@ -1382,14 +1396,18 @@ void CHLClient::Shutdown( void )
 //-----------------------------------------------------------------------------
 int CHLClient::HudVidInit( void )
 {
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     SCPUIClearTextFonts();
+    // ---> Chest-Software
 	
 	gHUD.VidInit();
 
 	GetClientVoiceMgr()->VidInit();
 
 #if defined(GAMEPADUI)
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	if (g_pGamepadUI)
+	// ---> Chest-Software
 		g_pGamepadUI->VidInit();
 #endif
 	return 1;
@@ -1443,7 +1461,9 @@ void CHLClient::HudUpdate( bool bActive )
 	}
 #endif
 #if defined(GAMEPADUI)
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	if (g_pGamepadUI)
+	// ---> Chest-Software
 		g_pGamepadUI->OnUpdate(frametime);
 #endif
 }
@@ -1570,6 +1590,9 @@ int CHLClient::IN_KeyEvent( int eventcode, ButtonCode_t keynum, const char *pszC
 	return input->KeyEvent( eventcode, keynum, pszCurrentBinding );
 }
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+extern void SCPReflex(int stage);
+// ---> Chest-Software
 void CHLClient::ExtraMouseSample( float frametime, bool active )
 {
 	Assert( C_BaseEntity::IsAbsRecomputationsEnabled() );
@@ -1578,7 +1601,10 @@ void CHLClient::ExtraMouseSample( float frametime, bool active )
 	C_BaseAnimating::AutoAllowBoneAccess boneaccess( true, false ); 
 
 	MDLCACHE_CRITICAL_SECTION();
-	input->ExtraMouseSample( frametime, active );
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	if(active) SCPReflex(6);
+	// ---> Chest-Software
+    input->ExtraMouseSample( frametime, active );
 }
 
 void CHLClient::IN_SetSampleTime( float frametime )
@@ -1605,6 +1631,9 @@ void CHLClient::CreateMove ( int sequence_number, float input_sample_frametime, 
 	C_BaseAnimating::AutoAllowBoneAccess boneaccess( true, false ); 
 
 	MDLCACHE_CRITICAL_SECTION();
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	if(active) SCPReflex(6);
+	// ---> Chest-Software
 	input->CreateMove( sequence_number, input_sample_frametime, active );
 }
 
@@ -1757,10 +1786,14 @@ void CHLClient::LevelInitPreEntity( char const* pMapName )
 	luasrc_dofolder(L, LUA_PATH_GAME_SHARED);
 	luasrc_dofolder(L, LUA_PATH_GAME_CLIENT);
 
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	// Install paths before resolving modules used by weapons in a listen server.
     luasrc_MountGamemodeContent(gamemode.GetString());
+	// ---> Chest-Software
 	luasrc_LoadWeapons();
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	if (gpGlobals->maxClients>1) luasrc_LoadWeapons(LUA_PATH_CACHE "/");
+	// ---> Chest-Software
 	luasrc_LoadEntities();
 	// luasrc_LoadEffects();
 
@@ -1838,7 +1871,9 @@ void CHLClient::LevelInitPreEntity( char const* pMapName )
 	}
 #endif
 #if defined(GAMEPADUI)
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	if (g_pGamepadUI)
+	// ---> Chest-Software
 		g_pGamepadUI->OnLevelInitializePreEntity();
 #endif
 }
@@ -1850,8 +1885,10 @@ void CHLClient::LevelInitPreEntity( char const* pMapName )
 void CHLClient::LevelInitPostEntity( )
 {
 #if defined ( LUA_SDK )
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	BEGIN_LUA_CALL_HOOK("CreateDefaultPanels");
     END_LUA_CALL_HOOK(0, 0);
+	// ---> Chest-Software
 	BEGIN_LUA_CALL_HOOK("LevelInitPostEntity");
 	END_LUA_CALL_HOOK(0, 0);
 #endif
@@ -1860,7 +1897,9 @@ void CHLClient::LevelInitPostEntity( )
 	C_PhysPropClientside::RecreateAll();
 	internalCenterPrint->Clear();
 #if defined(GAMEPADUI)
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	if (g_pGamepadUI)
+	// ---> Chest-Software
 		g_pGamepadUI->OnLevelInitializePostEntity();
 #endif
 }
@@ -1962,10 +2001,12 @@ void CHLClient::LevelShutdown( void )
 	CReplayRagdollRecorder::Instance().Shutdown();
 	CReplayRagdollCache::Instance().Shutdown();
 #endif
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #if defined(GAMEPADUI)
 	if (g_pGamepadUI)
 		g_pGamepadUI->OnLevelShutdown();
 #endif
+// ---> Chest-Software
 
 #if defined( LUA_SDK )
 	luasrc_shutdown();
@@ -2447,10 +2488,12 @@ void OnRenderStart()
 
 	// Finally, link all the entities into the leaf system right before rendering.
 	C_BaseEntity::AddVisibleEntities();
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef HL2_CLIENT_DLL
 	extern void SCPPrepareFirstPersonLegs();
 	SCPPrepareFirstPersonLegs();
 #endif
+// ---> Chest-Software
 }
 
 
@@ -2469,12 +2512,16 @@ void OnRenderEnd()
 void CHLClient::FrameStageNotify( ClientFrameStage_t curStage )
 {
 	g_CurFrameStage = curStage;
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    if(curStage==FRAME_START) SCPReflex(0);
 #ifdef LUA_SDK
     if(curStage==FRAME_START && g_bLuaInitialized) {
+        luasrc_UpdateReload();
         BEGIN_LUA_CALL_HOOK("Think");
         END_LUA_CALL_HOOK(0,0);
     }
 #endif
+    // ---> Chest-Software
 
 	switch( curStage )
 	{
@@ -2487,6 +2534,9 @@ void CHLClient::FrameStageNotify( ClientFrameStage_t curStage )
 
 			// Last thing before rendering, run simulation.
 			OnRenderStart();
+            // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+            SCPReflex(1);
+            // ---> Chest-Software
 		}
 		break;
 		
@@ -2879,6 +2929,7 @@ CSteamID GetSteamIDForPlayerIndex( int iPlayerIndex )
 
 #endif
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 // VGUI messages cross the client/GamepadUI DLL boundary without persistent caches.
 CON_COMMAND(scp_admin_weaponcatalog, "Refresh the admin weapon catalog.")
 {
@@ -2928,3 +2979,4 @@ CON_COMMAND(scp_admin_weaponcatalog, "Refresh the admin weapon catalog.")
     lua_settop(L, top);
     vgui::ivgui()->PostMessage(panel, catalog, 0);
 }
+// ---> Chest-Software

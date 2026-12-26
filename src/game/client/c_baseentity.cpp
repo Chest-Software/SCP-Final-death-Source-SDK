@@ -63,6 +63,7 @@ static bool g_bWasSkipping = (bool)-1;
 static bool g_bWasThreaded =(bool)-1;
 static int  g_nThreadModeTicks = 0;
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 namespace
 {
 // Queued studio draws can still refer to the renderable and its model data.
@@ -97,6 +98,7 @@ private:
 	MaterialLock_t m_lock;
 };
 }
+// ---> Chest-Software
 
 void cc_cl_interp_all_changed( IConVar *pConVar, const char *pOldString, float flOldValue )
 {
@@ -1295,7 +1297,9 @@ const CBaseHandle& C_BaseEntity::GetRefEHandle() const
 //-----------------------------------------------------------------------------
 void C_BaseEntity::Release()
 {
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	CScopedStudioModelMutation renderGuard( m_ModelInstance );
+	// ---> Chest-Software
 	{
 		C_BaseAnimating::AutoAllowBoneAccess boneaccess( true, true );
 		UnlinkFromHierarchy();
@@ -1856,7 +1860,9 @@ void C_BaseEntity::SetModelPointer( const model_t *pModel )
 {
 	if ( pModel != model )
 	{
+		// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 		CScopedStudioModelMutation renderGuard( m_ModelInstance );
+		// ---> Chest-Software
 		DestroyModelInstance();
 		model = pModel;
 		OnNewModel();
@@ -3884,7 +3890,9 @@ void C_BaseEntity::RemoveAllDecals( void )
 
 bool C_BaseEntity::SnatchModelInstance( C_BaseEntity *pToEntity )
 {
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	CScopedStudioModelMutation renderGuard( m_ModelInstance );
+	// ---> Chest-Software
 	if ( !modelrender->ChangeInstance(  GetModelInstance(), pToEntity ) )
 		return false;  // engine could move modle handle
 

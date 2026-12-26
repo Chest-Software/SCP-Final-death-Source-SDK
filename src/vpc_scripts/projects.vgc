@@ -8,6 +8,13 @@
 // Project definitions //
 /////////////////////////
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+$Project "mallet"
+{
+    "mallet\mallet.vpc" [$WIN64]
+}
+// ---> Chest-Software
+
 $Project "captioncompiler"
 {
 	"utils\captioncompiler\captioncompiler.vpc" [$WINDOWS]
@@ -15,7 +22,9 @@ $Project "captioncompiler"
 
 $Project "client"
 {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	"game\client\client_hl2.vpc" [$HL2]
+// ---> Chest-Software
 }
 
 $Project "fgdlib"
@@ -23,21 +32,29 @@ $Project "fgdlib"
 	"fgdlib\fgdlib.vpc" [$WINDOWS]
 }
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 $Project "lzma"
+// ---> Chest-Software
 {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	"utils\lzma\lzma.vpc" [$WINDOWS]
 }
+// ---> Chest-Software
 
 $Project "game_shader_generic_example"
 {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	"materialsystem\stdshaders\game_shader_generic_example_hl2.vpc" [$HL2]
+// ---> Chest-Software
 }
 
 // Use this project if you want to override all std shaders with your own.
 // By default it will override ALL of them. So feel free to cut it down if you want :)
 $Project "game_shader_generic_std"
 {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	"materialsystem\stdshaders\game_shader_generic_std_hl2.vpc" [$HL2]
+// ---> Chest-Software
 }
 
 $Project "glview"
@@ -52,12 +69,16 @@ $Project "height2normal"
 
 $Project "server"
 {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	"game\server\server_hl2.vpc" [$HL2]
+// ---> Chest-Software
 }
 
 $Project "launcher_main"
 {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	"launcher_main\launcher_main_mod_hl2sp.vpc" [$HL2]
+// ---> Chest-Software
 }
 
 $Project "mathlib"
@@ -151,11 +172,16 @@ $Project "vvis_launcher"
 }
 
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 $Project "gamepadui"
+// ---> Chest-Software
 {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     "game\gamepadui\gamepadui_hl2.vpc" [$HL2]
+// ---> Chest-Software
 }
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 $Project "lua51"
 {
     "lua-5.1.5\lua51.vpc" [$WINDOWS]
@@ -165,3 +191,11 @@ $Project "lua_bit"
 {
     "lua-5.1.5\lua_bit.vpc" [$WINDOWS]
 }
+
+// Native DX11 MaterialSystem is CMake-only. VPC builds the standalone ShaderAPI without it.
+
+$Project "shaderapidx11"
+{
+    "materialsystem\shaderapidx11\shaderapidx11.vpc" [$WIN64]
+}
+// ---> Chest-Software

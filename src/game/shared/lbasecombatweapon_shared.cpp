@@ -12,12 +12,16 @@
 #include "lbasecombatweapon_shared.h"
 #include "lbaseentity_shared.h"
 #include "lbaseplayer_shared.h"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #include "baseviewmodel_shared.h"
 #include "hl2mp/weapon_hl2mpbase_scriptedweapon.h"
+// ---> Chest-Software
 #include "mathlib/lvector.h"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifndef CLIENT_DLL
 #include "recipientfilter.h"
 #endif
+// ---> Chest-Software
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
@@ -68,15 +72,19 @@ static int CBaseCombatWeapon_Activate (lua_State *L) {
 }
 
 static int CBaseCombatWeapon_ActivityListCount (lua_State *L) {
+  // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
   int count = 0;
   luaL_checkweapon(L, 1)->ActivityList(count);
   lua_pushinteger(L, count);
+  // ---> Chest-Software
   return 1;
 }
 
 static int CBaseCombatWeapon_ActivityOverride (lua_State *L) {
+  // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
   bool required = luaL_checkboolean(L, 3);
   bool *pRequired = &required;
+  // ---> Chest-Software
   lua_pushinteger(L, luaL_checkweapon(L, 1)->ActivityOverride((Activity)luaL_checkint(L, 2), pRequired));
   return 1;
 }
@@ -977,6 +985,7 @@ static int CBaseCombatWeapon___tostring (lua_State *L) {
 }
 
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 // Native sequence control for SCP Lua weapons. Animation parity is replicated
 // by the existing viewmodel, so clients do not need a custom animation protocol.
 static int CBaseCombatWeapon_PlayPlayerAnimation(lua_State *state)
@@ -1152,7 +1161,9 @@ static int CBaseCombatWeapon_DeployModel(lua_State *state)
     lua_pushboolean(state,weapon->DefaultDeploy((char *)weapon->GetViewModel(),(char *)weapon->GetWorldModel(),ACT_VM_DRAW,(char *)weapon->GetAnimPrefix()));
     return 1;
 }
+// ---> Chest-Software
 static const luaL_Reg CBaseCombatWeaponmeta[] = {
+  // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
   {"GetModuleSelection", CBaseCombatWeapon_GetModuleSelection},
   {"IsSafetyOn",CBaseCombatWeapon_IsSafetyOn},
   {"SetSafetyState",CBaseCombatWeapon_SetSafetyState},
@@ -1164,6 +1175,7 @@ static const luaL_Reg CBaseCombatWeaponmeta[] = {
   {"GetClassname",CBaseCombatWeapon_GetClassname},
   {"PlaySequence",CBaseCombatWeapon_PlaySequence},
   {"DeployModel",CBaseCombatWeapon_DeployModel},
+  // ---> Chest-Software
   {"AbortReload", CBaseCombatWeapon_AbortReload},
   {"Activate", CBaseCombatWeapon_Activate},
   {"ActivityListCount", CBaseCombatWeapon_ActivityListCount},

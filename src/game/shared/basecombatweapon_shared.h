@@ -172,7 +172,9 @@ public:
 	virtual bool			IsPredicted( void ) const { return false; }
 #if defined( LUA_SDK )
 	virtual bool			IsScripted(void) const { return false; }
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	void SetScriptedWeaponFileInfo(WEAPON_FILE_INFO_HANDLE handle) { m_hWeaponFileInfo = handle; }
+	// ---> Chest-Software
 	virtual bool			IsWeapon(void) const { return true; }
 #endif
 
@@ -260,8 +262,10 @@ public:
 #ifdef CLIENT_DLL
 	virtual void			CreateMove( float flInputSampleTime, CUserCmd *pCmd, const QAngle &vecOldViewAngles ) {}
 	virtual int				CalcOverrideModelIndex() OVERRIDE;
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	virtual const Vector &GetRenderOrigin() OVERRIDE;
 	virtual const QAngle &GetRenderAngles() OVERRIDE;
+	// ---> Chest-Software
 
 	// misyl: If weapon mispred's don't reset all the player's variables.
 	virtual bool PredictionErrorShouldResetLatchedForAllPredictables( void ) OVERRIDE;
@@ -431,7 +435,9 @@ public:
 	virtual	int				ObjectCaps( void );
 
 	bool					IsRemoveable() { return m_bRemoveable; }
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     bool HasBeenDropped() const { return m_bHasBeenDropped; }
+    // ---> Chest-Software
 	void					SetRemoveable( bool bRemoveable ) { m_bRemoveable = bRemoveable; }
 	
 	// Returns bits for	weapon conditions
@@ -618,9 +624,11 @@ private:
 	Activity				m_IdealActivity;
 
 	bool					m_bRemoveable;
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifndef CLIENT_DLL
     bool m_bHasBeenDropped = false;
 #endif
+// ---> Chest-Software
 
 	int						m_iPrimaryAmmoCount;
 	int						m_iSecondaryAmmoCount;

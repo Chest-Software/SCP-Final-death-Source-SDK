@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Chest-Software (REKISX)
+// SPDX-License-Identifier: LicenseRef-MITNC-1.0
 #include "cbase.h"
 #include "igamesystem.h"
 #include "materialsystem/imaterialproxy.h"
@@ -202,7 +204,7 @@ public:
         int flags = image.flags & ~(TEXTUREFLAGS_NOMIP | TEXTUREFLAGS_NOLOD | TEXTUREFLAGS_IGNORE_PICMIP);
         ITexture *texture = materials->CreateProceduralTexture(name.c_str(), TEXTURE_GROUP_WORLD, image.width, image.height, image.format, flags);
         if (IsErrorTexture(texture)) return;
-        texture->IncrementReferenceCount();
+        // CreateProceduralTexture passes one owned reference to this entry.
         texture->SetTextureRegenerator(new RuntimeRegenerator(entry->image));
         texture->Download();
         entry->texture = texture;

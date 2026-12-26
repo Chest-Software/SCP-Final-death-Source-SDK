@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Chest-Software (REKISX)
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Local, dependency-free conversion of ordinary Source surface materials to PBR.
 
 Existing color/normal images are retained. Missing physical information is filled
@@ -124,13 +126,27 @@ PRESETS = {
     'brick': (0, 225, 255), 'stone': (0, 210, 255), 'wood': (0, 200, 255),
     'paint': (0, 170, 255), 'plastic': (0, 150, 255), 'rubber': (0, 235, 255),
     'organic': (0, 210, 255), 'cloth': (0, 240, 255),
-    'ceramic': (0, 110, 255), 'glass': (0, 32, 255), 'bare_metal': (255, 105, 255),
+    'ceramic': (0, 110, 255), 'glass': (0, 32, 255), 'bare_metal': (255, 91, 255),
+    'painted_metal': (0, 115, 255), 'dirty_metal': (224, 155, 255),
+    'tile_matte': (0, 151, 255), 'tile_gloss': (0, 78, 255),
+    'pipe': (255, 98, 255), 'grate': (245, 124, 255),
 }
 
 
 def preset(items, name):
     surface = prop(items, '$surfaceprop').lower()
-    label = surface + ' ' + name.lower()
+    leaf = name.lower().split('/')[-1]
+    label = surface + ' ' + leaf
+    if not re.search(r'wood|rubber|plastic|glass|cloth|flesh', surface):
+        for kind, pattern in [
+            ('tile_gloss', r'gloss.*tile|tile.*gloss|polishedtile'),
+            ('tile_matte', r'^tile(floor|wall)|floortile|walltile'),
+            ('painted_metal', r'paint.*metal|metal.*paint|metalpanels?|^controlpanel|^containment_doors?$|^914panel$|^door[0-9_]*$'),
+            ('dirty_metal', r'(dirty|worn|rusty)[_-]?(metal|steel)|(metal|steel)[_-]?(dirty|worn)'),
+            ('pipe', r'^(metal[_-]?)?pipes?[0-9_]*$'),
+            ('grate', r'^(vent|grate|metalgrate)[0-9_]*$'),
+        ]:
+            if re.search(pattern, leaf): return kind
     for kind, pattern in [
         ('glass', r'glass|window'),
         ('rubber', r'rubber|tire'), ('cloth', r'cloth|fabric|carpet'),

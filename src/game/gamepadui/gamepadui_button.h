@@ -133,7 +133,9 @@ public:
     MESSAGE_FUNC( OnSiblingGamepadUIButtonOpened, "OnSiblingGamepadUIButtonOpened" );
 
     virtual void RunAnimations( ButtonState state );
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     void RunStyleAnimations( ButtonState state );
+    // ---> Chest-Software
     void DoAnimations( bool bForce = false );
     void PaintButton();
     void PaintBorders();
@@ -187,7 +189,9 @@ protected:
 public:
 
     int m_nPriority = 0;
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     bool m_bMainMenuAlignRight = false;
+    // ---> Chest-Software
 
     GAMEPADUI_BUTTON_ANIMATED_PROPERTY( float, m_flWidth,                "Button.Width",               "392",             SchemeValueTypes::ProportionalFloat );
     GAMEPADUI_BUTTON_ANIMATED_PROPERTY( float, m_flHeight,               "Button.Height",              "40",              SchemeValueTypes::ProportionalFloat );
@@ -215,6 +219,7 @@ public:
     vgui::HFont m_hDescriptionFont = vgui::INVALID_FONT;
 };
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 // GamepadUI controls whose geometry is owned by a grid or a form layout.
 // Keep the native animation and input path without animating neighboring cells.
 class GamepadUIActionButton : public GamepadUIButton
@@ -235,5 +240,6 @@ protected:
 private:
     void KeepLayoutSize();
 };
+// ---> Chest-Software
 
 #endif // GAMEPADUI_BUTTON_H

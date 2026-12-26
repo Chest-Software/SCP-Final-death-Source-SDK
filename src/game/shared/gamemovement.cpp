@@ -51,8 +51,10 @@ ConVar xc_uncrouch_on_jump( "xc_uncrouch_on_jump", "1", FCVAR_ARCHIVE, "Uncrouch
 
 #if defined( HL2_DLL ) || defined( HL2_CLIENT_DLL )
 ConVar player_limit_jump_speed( "player_limit_jump_speed", "1", FCVAR_REPLICATED );
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 ConVar scp_jump_multiplier( "scp_jump_multiplier", "1", FCVAR_REPLICATED | FCVAR_CHEAT,
     "Admin jump impulse multiplier.", true, 0.1f, true, 5.0f );
+// ---> Chest-Software
 #endif
 
 // option_duck_method is a carrier convar. Its sole purpose is to serve an easy-to-flip
@@ -2446,9 +2448,11 @@ bool CGameMovement::CheckJumpButton( void )
 		flMul = sqrt(2 * GetCurrentGravity() * GAMEMOVEMENT_JUMP_HEIGHT);
 	}
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #if defined( HL2_DLL ) || defined( HL2_CLIENT_DLL )
 	flMul *= scp_jump_multiplier.GetFloat();
 #endif
+// ---> Chest-Software
 	// Acclerate upward
 	// If we are ducking...
 	float startz = mv->m_vecVelocity[2];

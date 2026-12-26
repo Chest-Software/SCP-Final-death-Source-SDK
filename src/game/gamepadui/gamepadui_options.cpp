@@ -164,6 +164,9 @@ private:
 struct GamepadUIOption
 {
     GamepadUIString strOptionText;
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    CUtlString lutName;
+    // ---> Chest-Software
     int nValue = 0;
 
     union
@@ -330,7 +333,15 @@ public:
         , m_szDependentCVar( pszCvarDepends )
         , m_bInstantApply( bInstantApply )
     {
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        if(pDescription && !V_strnicmp(pDescription,"#ColdFX_",8)) {
+            m_hint = GamepadUIString(pDescription);
+            GetButtonDescription().SetText("");
+        }
     }
+
+    GamepadUIString m_hint;
+        // ---> Chest-Software
 
     virtual void UpdateConVar() = 0;
     virtual bool IsDirty() = 0;
@@ -413,7 +424,11 @@ public:
     {
         if ( IsDirty() )
         {
-            if ( m_bSignOnly )
+            // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+            if ( m_bLUT )
+                m_cvar.SetValue( m_Options[m_nSelectedItem].lutName.String() );
+            else if ( m_bSignOnly )
+            // ---> Chest-Software
                 m_cvar.SetValue( abs( m_cvar.GetFloat() ) * m_Options[m_nSelectedItem].nValue );
             else
                 m_cvar.SetValue( m_Options[ m_nSelectedItem ].nValue );
@@ -423,8 +438,11 @@ public:
 
     bool IsDirty() OVERRIDE
     {
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
         return m_cvar.IsValid() && m_Options.IsValidIndex( m_nSelectedItem ) &&
-            GetCvarValue() != m_Options[m_nSelectedItem].nValue;
+            ( m_bLUT ? V_stricmp( m_cvar.GetString(), m_Options[m_nSelectedItem].lutName.String() ) != 0 :
+              GetCvarValue() != m_Options[m_nSelectedItem].nValue );
+        // ---> Chest-Software
     }
 
     virtual void Paint()
@@ -434,11 +452,28 @@ public:
         if ( m_nSelectedItem >= m_Options.Count() )
             return;
 
+        vgui::surface()->DrawSetTextColor(m_colTextColor);
         GamepadUIString& strOption = m_Options[ m_nSelectedItem ].strOptionText;
         ButtonState state = GetCurrentButtonState();
 
         int nTextW, nTextH;
-        vgui::surface()->GetTextSize( m_hTextFont, strOption.String(), nTextW, nTextH );
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        const wchar_t *caption=strOption.String();
+        int length=strOption.Length();
+        wchar_t shortened[MAX_PATH+1];
+        vgui::surface()->GetTextSize( m_hTextFont, caption, nTextW, nTextH );
+        if(m_bLUT && nTextW>m_flWidth*.45f) {
+            // Shorten the display name only. The saved filename remains intact.
+            V_wcsncpy(shortened,caption,sizeof(shortened));
+            caption=shortened;
+            length=V_wcslen(shortened);
+            while(length>1 && nTextW>m_flWidth*.45f) {
+                shortened[--length]=0;
+                shortened[length-1]=0x2026;
+                vgui::surface()->GetTextSize(m_hTextFont,caption,nTextW,nTextH);
+            }
+        }
+        // ---> Chest-Software
 
         int nScrollerSize = vgui::surface()->GetCharacterWidth( m_hTextFont, L'<' ) + vgui::surface()->GetCharacterWidth( m_hTextFont, L' ' );
 
@@ -451,13 +486,56 @@ public:
             vgui::surface()->DrawPrintText( L"< ", 2 );
         }
         vgui::surface()->DrawSetTextPos( m_flWidth - m_flTextOffsetX - nTextW - nScrollerSize, nTextY );
-        vgui::surface()->DrawPrintText( strOption.String(), strOption.Length() );
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        vgui::surface()->DrawPrintText( caption, length );
+        // ---> Chest-Software
         if ( state != ButtonStates::Out )
         {
             vgui::surface()->DrawSetTextPos( m_flWidth - m_flTextOffsetX - nScrollerSize, nTextY );
             vgui::surface()->DrawPrintText( L" >", 2 );
         }
     }
+
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    void LoadLUTs()
+    {
+        m_bLUT = true;
+        auto add = [this](const char *name, const char *label) {
+            GamepadUIOption entry;
+            entry.nValue = m_Options.Count();
+            entry.lutName = name;
+            entry.strOptionText = GamepadUIString( label );
+            AddOptionItem( entry );
+        };
+        add( "", "#gameui_disabled" );
+        add( "@map", "#ColdFX_ByMap" );
+        CUtlVector<CUtlString> names;
+        FileFindHandle_t handle;
+        for (const char *file=g_pFullFileSystem->FindFirstEx("luts/*.cube","MOD",&handle);
+             file; file=g_pFullFileSystem->FindNext(handle))
+        {
+            if (g_pFullFileSystem->FindIsDirectory(handle) || V_strstr(file,"..") || file[0]=='#') continue;
+            char name[MAX_PATH];
+            V_StripExtension(file,name,sizeof(name));
+            if (*name && V_stricmp(name,"@map")) names.AddToTail(CUtlString(name));
+        }
+        g_pFullFileSystem->FindClose(handle);
+        names.Sort([](const CUtlString *a,const CUtlString *b) {
+            return V_stricmp(a->String(),b->String());
+        });
+        FOR_EACH_VEC(names,i) {
+            if(i && !V_stricmp(names[i-1].String(),names[i].String())) continue;
+            add(names[i].String(),names[i].String());
+        }
+        // Keep a saved preset even if the file is temporarily absent.
+        if (m_cvar.IsValid()) {
+            const char *saved=m_cvar.GetString();
+            FOR_EACH_VEC(m_Options,i)
+                if(!V_stricmp(saved,m_Options[i].lutName.String())) return;
+            add(saved,"#ColdFX_Missing");
+        }
+    }
+    // ---> Chest-Software
 
     void ClearOptions()
     {
@@ -478,8 +556,7 @@ public:
     {
         if ( m_bSignOnly )
             return (int)Sign( m_cvar.GetFloat() );
-        else
-            return m_cvar.GetInt();
+        return m_cvar.GetInt();
     }
 
     void SetToDefault() OVERRIDE
@@ -489,7 +566,10 @@ public:
             const int nCurrentValue = GetCvarValue();
             for ( int i = 0; i < m_Options.Count(); i++)
             {
-                if ( m_Options[ i ].nValue == nCurrentValue )
+                // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+                if ( m_bLUT ? !V_stricmp(m_cvar.GetString(),m_Options[i].lutName.String()) :
+                     m_Options[ i ].nValue == nCurrentValue )
+                // ---> Chest-Software
                     m_nSelectedItem = i;
             }
         }
@@ -504,11 +584,16 @@ public:
 
     bool IsConVarEnabled() const OVERRIDE
     {
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
         return m_Options.IsValidIndex( m_nSelectedItem ) && m_Options[m_nSelectedItem].nValue != 0;
+        // ---> Chest-Software
     }
 
 private:
 
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    bool m_bLUT = false;
+    // ---> Chest-Software
     bool m_bSignOnly = false;
     int m_nSelectedItem = 0;
     CUtlVector< GamepadUIOption > m_Options;
@@ -527,6 +612,13 @@ public:
         , m_flStep( flStep )
         , nTextPrecision( nTextPrecision )
     {
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        m_bExposureLimit = pszCvar && (!V_stricmp(pszCvar,"mat_autoexposure_min") ||
+            !V_stricmp(pszCvar,"mat_autoexposure_max"));
+        m_bViewportScale = pszCvar && !V_stricmp( pszCvar, "mat_viewportscale" );
+        m_bPercent = m_bViewportScale || (pszCvar && (!V_stricmp(pszCvar,"r_drs_min") ||
+            !V_stricmp(pszCvar,"r_drs_max") || !V_stricmp(pszCvar,"r_drs_load") ||
+            !V_stricmp(pszCvar,"r_grade_amount")));
     }
 
     void OnMousePressed( vgui::MouseCode code ) OVERRIDE
@@ -568,6 +660,7 @@ public:
     {
         m_bDragging = false;
         BaseClass::OnMouseCaptureLost();
+        // ---> Chest-Software
     }
 
     void OnKeyCodePressed( vgui::KeyCode code )
@@ -581,7 +674,9 @@ public:
 #ifdef HL2_RETAIL // Steam input and Steam Controller are not supported in SDK2013 (Madi)
         case STEAMCONTROLLER_DPAD_LEFT:
 #endif
-            m_flValue = Clamp( m_flValue - m_flStep, m_flMin, m_flMax );
+            // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+            m_flValue = SnapValue(m_flValue - m_flStep);
+            // ---> Chest-Software
             if ( m_bInstantApply )
                 UpdateConVar();
             break;
@@ -592,7 +687,9 @@ public:
 #ifdef HL2_RETAIL
         case STEAMCONTROLLER_DPAD_RIGHT:
 #endif
-            m_flValue = Clamp( m_flValue + m_flStep, m_flMin, m_flMax );
+            // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+            m_flValue = SnapValue(m_flValue + m_flStep);
+            // ---> Chest-Software
             if ( m_bInstantApply )
                 UpdateConVar();
             break;
@@ -605,13 +702,27 @@ public:
 
     void UpdateConVar() OVERRIDE
     {
-        if ( IsDirty() )
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        if ( !IsDirty() )
+            return;
+
+        if ( m_bPercent )
+        {
+            ConVarRef upscale( "mat_viewportupscale" );
+            if ( m_bViewportScale && upscale.IsValid() )
+                upscale.SetValue( 1 );
+            m_cvar.SetValue( m_flValue / 100.0f );
+        }
+        else
+        // ---> Chest-Software
             m_cvar.SetValue( m_flValue );
     }
 
     bool IsDirty() OVERRIDE
     {
-        return m_cvar.IsValid() && m_cvar.GetFloat() != m_flValue;
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        return m_cvar.IsValid() && ReadSliderValue() != m_flValue;
+        // ---> Chest-Software
     }
 
     float GetMultiplier() const
@@ -625,8 +736,12 @@ public:
 
         if ( nTextPrecision >= 0 )
         {
+            vgui::surface()->DrawSetTextColor(m_colTextColor);
+            vgui::surface()->DrawSetTextFont(m_hTextFont);
             wchar_t szValue[ 256 ];
-            V_snwprintf( szValue, sizeof( szValue ), L"%.*f", nTextPrecision, m_flValue );
+            // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+            V_snwprintf( szValue, ARRAYSIZE( szValue ), m_bPercent ? L"%.*f%%" : L"%.*f", nTextPrecision, m_flValue );
+            // ---> Chest-Software
 
             int w, h;
             vgui::surface()->GetTextSize( m_hTextFont, szValue, w, h );
@@ -646,7 +761,9 @@ public:
     void SetToDefault() OVERRIDE
     {
         if ( m_cvar.IsValid() )
-            m_flValue = Clamp( m_cvar.GetFloat(), m_flMin, m_flMax );
+            // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+            m_flValue = Clamp( ReadSliderValue(), m_flMin, m_flMax );
+            // ---> Chest-Software
     }
 
     void RunAnimations( ButtonState state ) OVERRIDE
@@ -659,20 +776,40 @@ public:
 
 private:
 
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    float ReadSliderValue()
+    {
+        const float value = m_cvar.GetFloat();
+        // Round legacy presets for display without rewriting them on unrelated changes.
+        return m_bPercent ? Clamp( floorf( value * 100.0f + 0.5f ), m_flMin, m_flMax ) : value;
+    }
+
+    float SnapValue(float value) const
+    {
+        if(value<=m_flMin || value>=m_flMax || m_flStep<=0)
+            return Clamp(value,m_flMin,m_flMax);
+        // 0.001 is a safety floor, not the origin of the exposure step grid.
+        float origin=m_bExposureLimit?0.f:m_flMin;
+        return Clamp(origin+floorf((value-origin)/m_flStep+.5f)*m_flStep,m_flMin,m_flMax);
+    }
+
     void MoveSlider( int x )
     {
         const float left = m_flWidth - m_flTextOffsetX - m_flSliderWidth;
         const float fraction = Clamp( ( x - left ) / Max( 1.0f, m_flSliderWidth ), 0.0f, 1.0f );
-        float value = fraction * ( m_flMax - m_flMin );
-        if ( m_flStep > 0.0f )
-            value = floorf( value / m_flStep + 0.5f ) * m_flStep;
-        m_flValue = Clamp( m_flMin + value, m_flMin, m_flMax );
+        m_flValue = SnapValue(m_flMin + fraction * (m_flMax-m_flMin));
         if ( m_bInstantApply )
             UpdateConVar();
     }
+    // ---> Chest-Software
 
     float m_flValue = 0.0f;
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     bool m_bDragging = false;
+    bool m_bExposureLimit = false;
+    bool m_bPercent = false;
+    bool m_bViewportScale = false;
+    // ---> Chest-Software
 
     float m_flMin = 0.0f;
     float m_flMax = 1.0f;
@@ -1294,12 +1431,34 @@ void GamepadUIOptionsPanel::OnThink()
 
 void GamepadUIOptionsPanel::Paint()
 {
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    // Keep menu news and language controls behind the options sheet.
+    auto *surface=vgui::surface();
+    surface->DrawSetColor(Color(10,13,17,255));
+    surface->DrawFilledRect(0,0,GetWide(),GetTall());
+    // ---> Chest-Software
     BaseClass::Paint();
 
     if ( !m_nTabCount )
         return;
 
-    const int nLastTabX = m_flTabsOffsetX + m_nTabCount * m_Tabs[0].pTabButton->GetWide();
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    for(auto *button:m_Tabs[GetActiveTab()].pButtons) {
+        auto *opt=dynamic_cast<GamepadUIConvarButton*>(button);
+        if(!opt || !opt->IsVisible() || !opt->HasFocus() || opt->m_hint.IsEmpty()) continue;
+        surface->DrawSetTextFont(opt->m_hTextFont);
+        surface->DrawSetTextColor(Color(190,205,216,255));
+        surface->DrawSetTextPos(m_flTabsOffsetX,GetTall()-int(m_flFooterButtonsOffsetY*.60f)-surface->GetFontTall(opt->m_hTextFont)/2);
+        surface->DrawPrintText(opt->m_hint.String(),opt->m_hint.Length());
+        break;
+    }
+
+    int firstX, lastX, tabY;
+    m_Tabs[0].pTabButton->GetPos(firstX,tabY);
+    auto *lastTab=m_Tabs[m_nTabCount-1].pTabButton;
+    lastTab->GetPos(lastX,tabY);
+    const int nLastTabX = lastX + lastTab->GetWide();
+    // ---> Chest-Software
 
     const int nTabSize = m_Tabs[0].pTabButton->GetTall();
     const int nGlyphSize = nTabSize * 0.90f;
@@ -1307,7 +1466,9 @@ void GamepadUIOptionsPanel::Paint()
     const int nGlyphOffsetY = nTabSize - nGlyphSize;
 
     if ( m_leftGlyph.SetupGlyph( nGlyphSize, "menu_lb", true ) )
-        m_leftGlyph.PaintGlyph( m_flTabsOffsetX - nGlyphSize - nGlyphOffsetX, m_flTabsOffsetY + nGlyphOffsetY / 2, nGlyphSize, 255 );
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        m_leftGlyph.PaintGlyph( firstX - nGlyphSize - nGlyphOffsetX, m_flTabsOffsetY + nGlyphOffsetY / 2, nGlyphSize, 255 );
+        // ---> Chest-Software
 
     if ( m_rightGlyph.SetupGlyph( nGlyphSize, "menu_rb", true ) )
         m_rightGlyph.PaintGlyph( nLastTabX + nGlyphOffsetX, m_flTabsOffsetY + nGlyphOffsetY / 2, nGlyphSize, 255 );
@@ -1326,7 +1487,12 @@ void GamepadUIOptionsPanel::LayoutCurrentTab()
     int nParentW, nParentH;
 	GetParent()->GetSize( nParentW, nParentH );
 
-    int x = m_flTabsOffsetX;
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    // A seventh tab can extend past the right edge at the normal content inset.
+    int rowWidth=0;
+    for(int i=0;i<m_nTabCount;++i) rowWidth+=m_Tabs[i].pTabButton->GetWide();
+    int x = Clamp( (nParentW-rowWidth)/2, 0, int(m_flTabsOffsetX) );
+    // ---> Chest-Software
     int y = 0;
     for ( int i = 0; i < m_nTabCount; i++ )
     {
@@ -1462,19 +1628,45 @@ void GamepadUIOptionsPanel::OnCommand( char const* pCommand )
     }
     else if ( !V_strcmp( pCommand, "action_apply" ) )
     {
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        bool changedScale=false,changedBounds=false,changedExposure=false;
         for ( int tab = 0; tab < m_nTabCount; ++tab )
         {
             for ( GamepadUIButton *button : m_Tabs[tab].pButtons )
             {
                 GamepadUIConvarButton *option = dynamic_cast< GamepadUIConvarButton* >( button );
                 if ( option && option->IsDirty() )
+                {
+                    const char *name=option->GetConVarName();
+                    changedScale |= !V_stricmp(name,"r_dynamic_resolution");
+                    changedBounds |= !V_stricmp(name,"r_drs_min") || !V_stricmp(name,"r_drs_max");
+                    changedExposure |= !V_stricmp(name,"mat_autoexposure_min") || !V_stricmp(name,"mat_autoexposure_max");
                     option->UpdateConVar();
+                }
             }
         }
 
+        // Respect manual viewport settings until dynamic resolution is selected.
+        ConVarRef dynamicScale("r_dynamic_resolution",true), upscale("mat_viewportupscale",true);
+        if(changedScale && dynamicScale.IsValid() && dynamicScale.GetBool() && upscale.IsValid()) upscale.SetValue(1);
+        auto orderLimits = [this](const char *lo,const char *hi) {
+            ConVarRef lower(lo,true),upper(hi,true);
+            if(!lower.IsValid() || !upper.IsValid() || lower.GetFloat()<=upper.GetFloat()) return;
+            float a=lower.GetFloat(),b=upper.GetFloat();
+            lower.SetValue(b); upper.SetValue(a);
+            for (int tab=0;tab<m_nTabCount;++tab)
+                for(auto *button:m_Tabs[tab].pButtons)
+                    if(auto *opt=dynamic_cast<GamepadUIConvarButton*>(button))
+                        if(!V_stricmp(opt->GetConVarName(),lo) || !V_stricmp(opt->GetConVarName(),hi)) opt->SetToDefault();
+        };
+        if(changedBounds) orderLimits("r_drs_min","r_drs_max");
+        if(changedExposure) orderLimits("mat_autoexposure_min","mat_autoexposure_max");
+        // ---> Chest-Software
         FlushHelperConVars();
         ApplyKeyBindings();
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
         GamepadUI::GetInstance().GetEngineClient()->ClientCmd_Unrestricted( "host_writeconfig\nmat_savechanges\n" );
+        // ---> Chest-Software
     }
     else if ( !V_strcmp( pCommand, "action_usedefaults" ) )
     {
@@ -1604,9 +1796,10 @@ void GamepadUIOptionsPanel::UpdateResolutions()
 		char sz[ 256 ];
 		GetResolutionName( plist, sz, sizeof( sz ), desktopWidth, desktopHeight );
 
-        int iAspectMode = GetScreenAspectMode( plist->width, plist->height );
 
-        if ( iAspectMode == _gamepadui_aspectratio.GetInt() )
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        if ( plist->width >= 640 && plist->height >= 480 )
+        // ---> Chest-Software
         {
 		    if ( ( plist->width == currentWidth && plist->height == currentHeight ) ||
                  ( nSelectedDefaultMode == -1 && plist->width == config.m_VideoMode.m_Width && plist->height == config.m_VideoMode.m_Height ) )
@@ -2043,7 +2236,11 @@ void GamepadUIOptionsPanel::LoadOptionTabs( const char *pszOptionsFile )
                         }
                         else if ( pszOptionsFrom && *pszOptionsFrom )
                         {
-                            if ( !V_strcmp( pszOptionsFrom, "antialiasing" ) )
+                            // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+                            if ( !V_strcmp( pszOptionsFrom, "luts" ) )
+                                button->LoadLUTs();
+                            else if ( !V_strcmp( pszOptionsFrom, "antialiasing" ) )
+                            // ---> Chest-Software
                             {
                                 for ( int i = 0; i < g_nNumAAModes; i++ )
                                 {

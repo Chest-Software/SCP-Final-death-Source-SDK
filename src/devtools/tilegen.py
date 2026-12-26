@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Chest-Software (REKISX)
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Generate sealed room layouts from Alien Swarm .roomtemplate metadata and VMFs.
 
 Usage: python tilegen.py --templates <theme> --output <map.vmf> --rooms 12 --seed 42

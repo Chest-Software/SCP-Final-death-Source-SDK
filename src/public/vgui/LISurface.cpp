@@ -148,6 +148,7 @@ static int surface_DrawPrintText (lua_State *L) {
   return 0;
 }
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 static int surface_DrawPrintUTF8( lua_State *L )
 {
   const char *text = luaL_checkstring( L, 1 );
@@ -156,6 +157,7 @@ static int surface_DrawPrintUTF8( lua_State *L )
   surface()->DrawPrintText( buffer, V_wcslen( buffer ) );
   return 0;
 }
+// ---> Chest-Software
 
 static int surface_DrawSetAlphaMultiplier (lua_State *L) {
   surface()->DrawSetAlphaMultiplier(luaL_checknumber(L, 1));
@@ -305,12 +307,16 @@ static int surface_GetScreenSize (lua_State *L) {
 }
 
 static int surface_GetTextSize (lua_State *L) {
+  // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
   const char *text = luaL_checkstring( L, 2 );
   wchar_t buffer[512] = {};
   V_UTF8ToUnicode( text, buffer, sizeof( buffer ) );
+  // ---> Chest-Software
   int wide = 0;
   int tall = 0;
+  // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
   surface()->GetTextSize( luaL_checkfont( L, 1 ), buffer, wide, tall );
+  // ---> Chest-Software
   lua_pushinteger( L, wide );
   lua_pushinteger( L, tall );
   return 2;
@@ -516,7 +522,9 @@ static const luaL_Reg surfacelib[] = {
   {"DrawOutlinedCircle",   surface_DrawOutlinedCircle},
   {"DrawOutlinedRect",   surface_DrawOutlinedRect},
   {"DrawPrintText",   surface_DrawPrintText},
+  // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
   {"DrawPrintUTF8", surface_DrawPrintUTF8},
+  // ---> Chest-Software
   {"DrawSetAlphaMultiplier",   surface_DrawSetAlphaMultiplier},
   {"DrawSetColor",   surface_DrawSetColor},
   {"DrawSetTextColor",   surface_DrawSetTextColor},

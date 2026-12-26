@@ -6,9 +6,11 @@
 //=============================================================================
 
 #include "cbase.h"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifndef CLIENT_DLL
 #include "../../server/hl2/scp_playermodels.h"
 #endif
+// ---> Chest-Software
 #include "hl2_gamerules.h"
 #include "ammodef.h"
 #include "hl2_shareddefs.h"
@@ -25,11 +27,13 @@
 	#include "globalstate.h"
 	#include "ai_basenpc.h"
 	#include "weapon_physcannon.h"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef LUA_SDK
     #include "luamanager.h"
     #include "lbaseentity_shared.h"
     #include "lbaseplayer_shared.h"
 #endif
+// ---> Chest-Software
 #endif
 
 // memdbgon must be the last include file in a .cpp file!!!
@@ -38,9 +42,11 @@
 
 REGISTER_GAMERULES_CLASS( CHalfLife2 );
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 ConVar spmp_coop( "spmp_coop", "0", FCVAR_REPLICATED | FCVAR_NOTIFY, "Enable cooperative HL2 campaign rules." );
 bool CHalfLife2::IsMultiplayer( void ) { return spmp_coop.GetBool(); }
 bool CHalfLife2::IsCoOp( void ) { return spmp_coop.GetBool(); }
+// ---> Chest-Software
 
 BEGIN_NETWORK_TABLE_NOBASE( CHalfLife2, DT_HL2GameRules )
 	#ifdef CLIENT_DLL
@@ -289,16 +295,19 @@ ConVar  alyx_darkness_force( "alyx_darkness_force", "0", FCVAR_CHEAT | FCVAR_REP
 	//-----------------------------------------------------------------------------
 	// Purpose: Player has just spawned. Equip them.
 	//-----------------------------------------------------------------------------
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	void CHalfLife2::ClientSettingsChanged( CBasePlayer *pPlayer )
 	{
 		BaseClass::ClientSettingsChanged( pPlayer );
 		SCPApplyPlayerModel( pPlayer );
 	}
+	// ---> Chest-Software
 
 	void CHalfLife2::PlayerSpawn( CBasePlayer *pPlayer )
 	{
 	}
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef LUA_SDK
     static bool LuaPlayerRule( const char *hookName, CBasePlayer *player, CBaseEntity *entity, bool includeEntity, bool defaultValue )
     {
@@ -334,6 +343,7 @@ ConVar  alyx_darkness_force( "alyx_darkness_force", "0", FCVAR_CHEAT | FCVAR_REP
             LuaPlayerRule( "PlayerCanAcquireWeapon", player, weapon, true, true );
     }
 #endif
+// ---> Chest-Software
 
 	//-----------------------------------------------------------------------------
 	// Purpose: MULTIPLAYER BODY QUE HANDLING
@@ -384,8 +394,10 @@ ConVar  alyx_darkness_force( "alyx_darkness_force", "0", FCVAR_CHEAT | FCVAR_REP
 	//-----------------------------------------------------------------------------
 	void CopyToBodyQue( CBaseAnimating *pCorpse ) 
 	{
+		// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 		if ( pCorpse->IsEffectActive( EF_NODRAW ) || pCorpse->IsRagdoll() ||
 			 ( pCorpse->GetFlags() & FL_TRANSRAGDOLL ) )
+		// ---> Chest-Software
 			return;
 
 		CCorpse *pHead	= g_pBodyQueueHead;

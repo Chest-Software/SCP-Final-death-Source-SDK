@@ -32,8 +32,10 @@ class CHalfLife2 : public CSingleplayRules
 {
 public:
 	DECLARE_CLASS( CHalfLife2, CSingleplayRules );
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	virtual bool IsMultiplayer( void );
 	virtual bool IsCoOp( void );
+	// ---> Chest-Software
 
 	// Damage Query Overrides.
 	virtual bool			Damage_IsTimeBased( int iDmgType );
@@ -68,12 +70,14 @@ private:
 
 	virtual bool			ClientCommand( CBaseEntity *pEdict, const CCommand &args );
 	virtual void			PlayerSpawn( CBasePlayer *pPlayer );
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef LUA_SDK
     bool FPlayerCanRespawn( CBasePlayer *player ) OVERRIDE;
     bool FPlayerCanTakeDamage( CBasePlayer *player, CBaseEntity *attacker, const CTakeDamageInfo &info ) OVERRIDE;
     bool CanHavePlayerItem( CBasePlayer *player, CBaseCombatWeapon *weapon ) OVERRIDE;
 #endif
 	virtual void ClientSettingsChanged( CBasePlayer *pPlayer ) OVERRIDE;
+// ---> Chest-Software
 
 	virtual void			InitDefaultAIRelationships( void );
 	virtual const char*		AIClassText(int classType);

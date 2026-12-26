@@ -18,9 +18,11 @@
 
 #if !defined( CLIENT_DLL )
 #include "entitylist.h"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #if defined(PLATFORM_64BITS) && defined(HL2_DLL) && !defined(HL2MP)
 #include "vehicle_base.h"
 #endif
+// ---> Chest-Software
 #endif
 
 // memdbgon must be the last include file in a .cpp file!!!
@@ -28,6 +30,7 @@
 
 //-----------------------------------------------------------------------------
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 static CUtlVector<IPhysicsObject *> s_PhysicsObjectsToDestroyAfterRestore;
 
 void PhysDeferDestroyAfterRestore( IPhysicsObject *pObject )
@@ -39,6 +42,7 @@ void PhysDeferDestroyAfterRestore( IPhysicsObject *pObject )
 #ifdef PLATFORM_64BITS
 static short PHYS_SAVE_RESTORE_VERSION = 6;
 #else
+// ---> Chest-Software
 static short PHYS_SAVE_RESTORE_VERSION = 5;
 #endif
 
@@ -57,10 +61,12 @@ struct PhysBlockHeader_t
 };
 BEGIN_SIMPLE_DATADESC( PhysBlockHeader_t )
 	DEFINE_FIELD( nSaved,	FIELD_INTEGER ),
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	// This is a remapping key, not an entity pointer. Preserve every address bit.
 #ifdef PLATFORM_64BITS
 	DEFINE_ARRAY( pWorldObject, FIELD_CHARACTER, sizeof(IPhysicsObject *) ),
 #else
+	// ---> Chest-Software
 	DEFINE_FIELD( pWorldObject, FIELD_INTEGER ),
 #endif
 END_DATADESC()
@@ -218,7 +224,9 @@ public:
 
 	virtual void PreRestore() 
 	{
+		// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 		s_PhysicsObjectsToDestroyAfterRestore.Purge();
+		// ---> Chest-Software
 #if !defined( CLIENT_DLL )
 		gEntList.AddListenerEntity( this );
 #endif
@@ -421,12 +429,14 @@ public:
 		if ( physenv )
 			physenv->PostRestore();
 
+		// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 		FOR_EACH_VEC( s_PhysicsObjectsToDestroyAfterRestore, objectIndex )
 		{
 			if ( physenv )
 				physenv->DestroyObject( s_PhysicsObjectsToDestroyAfterRestore[objectIndex] );
 		}
 		s_PhysicsObjectsToDestroyAfterRestore.Purge();
+		// ---> Chest-Software
 
 		unsigned short i = m_QueuedRestores.FirstInorder();
 		while ( i != m_QueuedRestores.InvalidIndex() )
@@ -541,6 +551,7 @@ public:
 	{
 		if ( physenv )
 		{
+			// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 			DevMsg( "Physics restore: %s::%s, type %d, model %s\n", header.hEntity->GetClassname(), STRING(header.fieldName), header.type, STRING(header.modelName) );
 #if defined(PLATFORM_64BITS) && defined(HL2_DLL) && !defined(HL2MP) && !defined(CLIENT_DLL)
 			if ( header.type == PIID_IPHYSICSVEHICLECONTROLLER )
@@ -556,6 +567,7 @@ public:
 				}
 			}
 #endif
+			// ---> Chest-Software
 			physrestoreparams_t params = { pRestore, ppObject, header.type, header.hEntity.Get(), STRING(header.modelName), pCollide, physenv, physgametrace };
 			physenv->Restore( params );
 		}

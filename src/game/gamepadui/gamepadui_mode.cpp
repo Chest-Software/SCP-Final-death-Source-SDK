@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Chest-Software (REKISX)
+// SPDX-License-Identifier: LicenseRef-MITNC-1.0
 #include "gamepadui_interface.h"
 #include "gamepadui_basepanel.h"
 #include "gamepadui_frame.h"
@@ -7,6 +9,7 @@
 #include "gamepadui_util.h"
 #include "../shared/scp_gamemode_config.h"
 #include "filesystem.h"
+#include "tier0/icommandline.h"
 #include "vgui/ISurface.h"
 #include "tier0/memdbgon.h"
 
@@ -98,13 +101,32 @@ void GamepadUIStartSession( const char *commands )
     GamepadUI::GetInstance().GetEngineClient()->ClientCmd_Unrestricted( "disconnect\n" );
 }
 
+bool GamepadUIUsesStaticMenu()
+{
+    // An opt-in startup choice, independent of the selected renderer. It
+    // changes only the menu backdrop, never the map requested by the player.
+    static const bool enabled = CommandLine()->FindParm( "-scpstaticmenu" ) != 0;
+    return enabled;
+}
+
 void GamepadUIReturnToMainMenu()
 {
-    GamepadUIStartSession( s_MenuBackgroundCommand );
+    GamepadUIStartSession( GamepadUIUsesStaticMenu() ? "gameui_activate\n" : s_MenuBackgroundCommand );
 }
 
 void GamepadUIQueueMenuBackground()
 {
+    if ( GamepadUIUsesStaticMenu() )
+    {
+        s_MenuBackgroundPending = false;
+        static bool announced = false;
+        if ( !announced )
+        {
+            Msg( "[GamepadUI] Static main menu: background level disabled; map selection is unchanged.\n" );
+            announced = true;
+        }
+        return;
+    }
     if ( !s_SessionCommands[0] )
     {
         s_MenuBackgroundPending = true;
@@ -134,7 +156,13 @@ void GamepadUISessionUpdate()
         engine->ClientCmd_Unrestricted( s_MenuBackgroundCommand );
         return;
     }
-    if ( Plat_FloatTime() - s_DisconnectedSince < 0.1 ) return;
+    // Let the background level release its resources before starting a map.
+    if ( engine->IsLevelMainMenuBackground() )
+    {
+        s_DisconnectedSince = 0;
+        return;
+    }
+    if ( Plat_FloatTime() - s_DisconnectedSince < 0.5 ) return;
     char command[sizeof( s_SessionCommands )];
     V_strncpy( command, s_SessionCommands, sizeof( command ) );
     s_SessionCommands[0] = 0;

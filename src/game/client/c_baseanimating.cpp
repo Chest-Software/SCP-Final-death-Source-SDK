@@ -1969,8 +1969,10 @@ void C_BaseAnimating::StandardBlendingRules( CStudioHdr *hdr, Vector pos[], Quat
 		SetSequence( 0 );
 	}
 
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	float fCycle;
 	GetRenderAnimationState( hdr, currentTime, fCycle, poseparam );
+	// ---> Chest-Software
 
 #if 1 //_DEBUG
 	if (/* Q_stristr( hdr->pszName(), r_sequence_debug.GetString()) != NULL || */ r_sequence_debug.GetInt() == entindex())
@@ -2013,12 +2015,14 @@ void C_BaseAnimating::StandardBlendingRules( CStudioHdr *hdr, Vector pos[], Quat
 #endif
 #endif
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 }
 
 void C_BaseAnimating::GetRenderAnimationState( CStudioHdr *hdr, float currentTime, float &cycle, float poseParameters[MAXSTUDIOPOSEPARAM] )
 {
 	cycle = GetCycle();
 	GetPoseParameters( hdr, poseParameters );
+// ---> Chest-Software
 }
 
 
@@ -3447,13 +3451,17 @@ int C_BaseAnimating::InternalDrawModel( int flags )
 	if ( !GetModel() )
 		return 0;
 
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	// A dynamically registered model can report mod_bad until loading finishes.
 	// Only brush models belong in the base renderer.
 	const int modelType = modelinfo->GetModelType( GetModel() );
 	if ( modelType == mod_brush )
+	// ---> Chest-Software
 		return BaseClass::DrawModel( flags );
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	if ( modelType != mod_studio || IsDynamicModelLoading() )
 		return 0;
+	// ---> Chest-Software
 
 	// Make sure hdr is valid for drawing
 	if ( !GetModelPtr() )
@@ -3496,9 +3504,12 @@ int C_BaseAnimating::InternalDrawModel( int flags )
 		AngleMatrix( pInfo->angles, pInfo->origin, pInfo->modelToWorld );
 	}
 
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	DrawModelState_t state = {};
+	// ---> Chest-Software
 	matrix3x4_t *pBoneToWorld = NULL;
 	bool bMarkAsDrawn = modelrender->DrawModelSetup( *pInfo, &state, NULL, &pBoneToWorld );
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	if ( bMarkAsDrawn && ( pInfo->flags & STUDIO_RENDER ) &&
 		( !state.m_pStudioHdr || !state.m_pStudioHWData || !state.m_pStudioHWData->m_pLODs ||
 		  state.m_pStudioHWData->m_NumLODs <= 0 ) )
@@ -3506,6 +3517,7 @@ int C_BaseAnimating::InternalDrawModel( int flags )
 		// The model can still be waiting for its render data, or it has no mesh.
 		return 0;
 	}
+	// ---> Chest-Software
 	
 	// Scale the base transform if we don't have a bone hierarchy
 	if ( IsModelScaled() )
@@ -5052,8 +5064,10 @@ void C_BaseAnimating::OnDataChanged( DataUpdateType_t updateType )
 			 AddEffects( EF_NODRAW );
 	}
 
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	if ( ( m_pRagdoll || ( IsPlayer() && m_builtRagdoll ) ) &&
 		 m_nRenderFX != kRenderFxRagdoll )
+	// ---> Chest-Software
 	{
 		ClearRagdoll();
 	}

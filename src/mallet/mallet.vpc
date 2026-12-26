@@ -1,0 +1,107 @@
+// Copyright (c) 2026 Chest-Software (REKISX)
+// SPDX-License-Identifier: LicenseRef-MITNC-1.0
+$Macro SRCDIR ".."
+$Include "$SRCDIR\vpc_scripts\source_win32_base.vpc"
+$Configuration
+{
+    $General
+    {
+        $ConfigurationType "Application (.exe)"
+        $TargetName "Mallet"
+        $TargetExtension ".exe"
+        $OutputDirectory "$SRCDIR\..\game\bin"
+        $IntermediateDirectory ".\obj\$(Configuration)"
+    }
+    $Compiler
+    {
+        $AdditionalIncludeDirectories "$SRCDIR\thirdparty\qt\include;$SRCDIR\thirdparty\qt\include\QtCore;$SRCDIR\thirdparty\qt\include\QtGui;$SRCDIR\thirdparty\qt\include\QtWidgets;$SRCDIR\thirdparty\qt\include\QtOpenGL;$SRCDIR\thirdparty\qt\include\QtOpenGLWidgets;$SRCDIR\thirdparty\qt\include\QtConcurrent;.\obj\$(Configuration)\ui"
+        $PreprocessorDefinitions "UNICODE;_UNICODE;QT_NO_DEBUG;NOMINMAX;_CRT_SECURE_NO_WARNINGS"
+        $RuntimeLibrary "Multi-threaded DLL (/MD)"
+        $AdditionalOptions "/std:c++20 /utf-8 /bigobj /EHsc /Zc:__cplusplus /permissive-"
+        $TreatWarningsAsErrors "No"
+    }
+    $Linker
+    {
+        $AdditionalLibraryDirectories "$SRCDIR\thirdparty\qt\lib"
+        $AdditionalDependencies "Qt6Core.lib Qt6Gui.lib Qt6Widgets.lib Qt6OpenGL.lib Qt6OpenGLWidgets.lib Qt6Concurrent.lib user32.lib opengl32.lib"
+        $OutputFile "$(OutDir)Mallet.exe"
+        $EnableIncrementalLinking "No (/INCREMENTAL:NO)"
+        $GenerateProgramDatabaseFile "$(IntDir)Mallet.pdb"
+        $SubSystem "Windows (/SUBSYSTEM:WINDOWS)"
+        $AdditionalOptions "/ENTRY:mainCRTStartup"
+    }
+    $PostBuildEvent
+    {
+        $CommandLine "call pack.cmd"
+    }
+}
+$Configuration "Release"
+{
+    $Compiler
+    {
+        $Optimization "Maximize Speed (/O2)"
+    }
+}
+$MacroRequired VPC_TRIVIAL_DEPENDENCY_PATH "$SRCDIR/vpc_scripts/vpc_trivial_dependency.txt"
+$CustomBuildStep "ui"
+{
+    $Description "Qt UIC $(InputFileName)"
+    $CommandLine "if not exist $QUOTE$(IntDir)ui$QUOTE mkdir $QUOTE$(IntDir)ui$QUOTE" "\n" \
+                 "set UIC=uic.exe" "\n" \
+                 "if exist $QUOTE%LOCALAPPDATA%\Mallet\QtTools-6.8.3\PySide6\uic.exe$QUOTE set UIC=%LOCALAPPDATA%\Mallet\QtTools-6.8.3\PySide6\uic.exe" "\n" \
+                 "if defined QTDIR if exist $QUOTE%QTDIR%\bin\uic.exe$QUOTE set UIC=%QTDIR%\bin\uic.exe" "\n" \
+                 "$QUOTE%UIC%$QUOTE -a -o $QUOTE$(IntDir)ui\ui_$(InputName).h$QUOTE $QUOTE$(InputPath)$QUOTE"
+    $Outputs "$(IntDir)ui\ui_$(InputName).h"
+}
+$Project "Mallet"
+{
+    $File "main.cpp"
+    $Folder "Forms"
+    {
+        $File "forms\CompilerDialog.ui"
+        $File "forms\MainWindow.ui"
+        $File "forms\MaterialBrowser.ui"
+        $File "forms\ModelBrowser.ui"
+        $File "forms\OpeningDialog.ui"
+        $File "forms\StairsDialog.ui"
+    }
+    $File "bridge.lua"
+    $File "pack.cmd"
+    $File "compiler.inl"
+    $File "diagnostics.h"
+    $File "diagnostics.inl"
+    $File "folders.inl"
+    $File "bake.h"
+    $File "incremental.h"
+    $File "construction.h"
+    $File "hollow.h"
+    $File "edit.h"
+    $File "example.h"
+    $File "gameview.h"
+    $File "handles3d.inl"
+    $File "helperdraw.inl"
+    $File "icons.h"
+    $File "luaedit.h"
+    $File "materials.h"
+    $File "model.h"
+    $File "ortho.h"
+    $File "pose.inl"
+    $File "props.inl"
+    $File "studio_mesh.h"
+    $File "theme.h"
+    $File "world.h"
+    $File "browser.inl"
+    $File "library.inl"
+    $File "navigation.inl"
+    $File "workshop.inl"
+    $File "quickbar.inl"
+    $File "formbindings.inl"
+    $File "workshop_test.inl"
+    $File "lighting.inl"
+    $File "shapeview.inl"
+    $File "solidops.h"
+    $File "test.h"
+    $File "workspace_test.inl"
+    $File "gestures_test.inl"
+    $File "construction_test.inl"
+}

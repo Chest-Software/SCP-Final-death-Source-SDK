@@ -9,19 +9,23 @@
 #include "ivmodemanager.h"
 #include "clientmode_hlnormal.h"
 #include "panelmetaclassmgr.h"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #include "usermessages.h"
+// ---> Chest-Software
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 
 // default FOV for HL2
 ConVar default_fov( "default_fov", "75", FCVAR_CHEAT );
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 static ConVar cl_scp_admin_access( "cl_scp_admin_access", "0", FCVAR_HIDDEN | FCVAR_DONTRECORD );
 
 USER_MESSAGE( SCPAdminAccess )
 {
 	cl_scp_admin_access.SetValue( msg.ReadByte() == 1 );
 }
+// ---> Chest-Software
 
 // The current client mode. Always ClientModeNormal in HL.
 IClientMode *g_pClientMode = NULL;
@@ -75,7 +79,9 @@ void CHLModeManager::LevelInit( const char *newmap )
 
 void CHLModeManager::LevelShutdown( void )
 {
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	cl_scp_admin_access.SetValue( false );
+	// ---> Chest-Software
 	g_pClientMode->LevelShutdown();
 }
 

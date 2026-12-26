@@ -22,7 +22,9 @@
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #if defined(LUA_SDK) && defined(CLIENT_DLL)
+// ---> Chest-Software
 //=========================================================
 //=========================================================
 void CTeamplayRules::Think(void)

@@ -44,12 +44,18 @@ ConVar mat_bloomamount_rate( "mat_bloomamount_rate", "0.05f", FCVAR_CHEAT );
 static ConVar debug_postproc( "mat_debug_postprocessing_effects", "0", FCVAR_NONE, "0 = off, 1 = show post-processing passes in quadrants of the screen, 2 = only apply post-processing to the centre of the screen" );
 static ConVar split_postproc( "mat_debug_process_halfscreen", "0", FCVAR_CHEAT );
 static ConVar mat_postprocessing_combine( "mat_postprocessing_combine", "1", FCVAR_NONE, "Combine bloom, software anti-aliasing and color correction into one post-processing pass" );
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+static ConVar r_exposure_speed("r_exposure_speed","0",FCVAR_ARCHIVE,"HDR adaptation rate per second, 0 legacy",true,0,true,12);
+static ConVar r_auto_exposure("r_auto_exposure","1",FCVAR_ARCHIVE,"Enable Source HDR histogram exposure");
+// ---> Chest-Software
 static ConVar mat_dynamic_tonemapping( "mat_dynamic_tonemapping", "1", FCVAR_CHEAT );
 static ConVar mat_show_ab_hdr( "mat_show_ab_hdr", "0" );
 static ConVar mat_tonemapping_occlusion_use_stencil( "mat_tonemapping_occlusion_use_stencil", "0" );
 ConVar mat_debug_autoexposure("mat_debug_autoexposure","0", FCVAR_CHEAT);
-static ConVar mat_autoexposure_max( "mat_autoexposure_max", "2" );
-static ConVar mat_autoexposure_min( "mat_autoexposure_min", "0.5" );
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+static ConVar mat_autoexposure_max( "mat_autoexposure_max", "2", FCVAR_ARCHIVE, "HDR upper bound", true, .001f, true, 32 );
+static ConVar mat_autoexposure_min( "mat_autoexposure_min", "0.5", FCVAR_ARCHIVE, "HDR lower bound", true, .001f, true, 32 );
+// ---> Chest-Software
 static ConVar mat_show_histogram( "mat_show_histogram", "0" );
 ConVar mat_hdr_tonemapscale( "mat_hdr_tonemapscale", "1.0", FCVAR_CHEAT );
 ConVar mat_hdr_uncapexposure( "mat_hdr_uncapexposure", "0", FCVAR_CHEAT );
@@ -1147,7 +1153,21 @@ static void SetToneMapScale(IMatRenderContext *pRenderContext, float newvalue, f
 		return;
 	}
 
-	mat_hdr_tonemapscale.SetValue( newvalue );
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    float rate=r_exposure_speed.GetFloat();
+    if(rate>0) {
+        float oldScale=pRenderContext->GetToneMappingScaleLinear().x;
+        if(!IsFinite(oldScale) || oldScale<=0) oldScale=1;
+        float dt=clamp(gpGlobals->frametime,0.f,.05f);
+        float weight=1-expf(-dt*rate);
+        float next=oldScale*powf(MAX(.001f,newvalue)/oldScale,weight);
+        pRenderContext->ResetToneMappingScale(next);
+        mat_hdr_tonemapscale.SetValue(next);
+        s_nInAverage=0;
+        return;
+    }
+    // ---> Chest-Software
+    mat_hdr_tonemapscale.SetValue( newvalue );
 	pRenderContext->SetGoalToneMappingScale( newvalue );
 
 	if ( s_nInAverage < ARRAYSIZE( s_MovingAverageToneMapScale ))
@@ -1428,7 +1448,10 @@ static float GetBloomAmount( void )
 
 	bool bBloomEnabled = (mat_hdr_level.GetInt() >= 1);
 	
-	if ( !engine->MapHasHDRLighting() )
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	extern bool SCPUsePyramid();
+    if ( !engine->MapHasHDRLighting() && !SCPUsePyramid() )
+	// ---> Chest-Software
 		bBloomEnabled = false;
 	if ( mat_force_bloom.GetInt() )
 		bBloomEnabled = true;
@@ -1600,7 +1623,9 @@ static void Generate8BitBloomTexture( IMatRenderContext *pRenderContext, float f
 static void DoPreBloomTonemapping( IMatRenderContext *pRenderContext, int nX, int nY, int nWidth, int nHeight, float flAutoExposureMin, float flAutoExposureMax )
 {
 	// Update HDR histogram before bloom
-	if ( mat_dynamic_tonemapping.GetInt() || mat_show_histogram.GetInt() )
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	if ( (r_auto_exposure.GetBool() && mat_dynamic_tonemapping.GetInt()) || mat_show_histogram.GetInt() )
+	// ---> Chest-Software
 	{
 		tmZone( TELEMETRY_LEVEL0, TMZF_NONE, "%s", __FUNCTION__ );
 
@@ -1612,12 +1637,16 @@ static void DoPreBloomTonemapping( IMatRenderContext *pRenderContext, int nX, in
 		}
 
 		g_HDR_HistogramSystem.Update();
-		if ( mat_dynamic_tonemapping.GetInt() || mat_show_histogram.GetInt() )
+		// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+		if ( (r_auto_exposure.GetBool() && mat_dynamic_tonemapping.GetInt()) || mat_show_histogram.GetInt() )
+		// ---> Chest-Software
 		{
 			float flTargetScalar = g_HDR_HistogramSystem.GetTargetTonemapScalar();
 			float flTargetScalarClamped = MAX( flAutoExposureMin, MIN( flAutoExposureMax, flTargetScalar ) );
 			flTargetScalarClamped = MAX( 0.001f, flTargetScalarClamped ); // Don't let this go to 0!
-			if ( mat_dynamic_tonemapping.GetInt() )
+			// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+			if ( (r_auto_exposure.GetBool() && mat_dynamic_tonemapping.GetInt()) )
+			// ---> Chest-Software
 			{
 				SetToneMapScale( pRenderContext, flTargetScalarClamped, flAutoExposureMin, flAutoExposureMax );
 			}
@@ -2257,8 +2286,12 @@ void DoEnginePostProcessing( int x, int y, int w, int h, bool bFlashlightIsOn, b
 	float flAutoExposureMin;
 	float flAutoExposureMax;
 	GetExposureRange( &flAutoExposureMin, &flAutoExposureMax );
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    if(!r_auto_exposure.GetBool() && hdrType!=HDR_TYPE_NONE)
+        pRenderContext->ResetToneMappingScale(mat_force_tonemap_scale.GetFloat()>0?mat_force_tonemap_scale.GetFloat():1.f);
+    // ---> Chest-Software
 
-	if ( mat_debug_bloom.GetInt() == 1 )
+    if ( mat_debug_bloom.GetInt() == 1 )
 	{
 		DrawBloomDebugBoxes( pRenderContext );
 	}
@@ -2327,7 +2360,26 @@ void DoEnginePostProcessing( int x, int y, int w, int h, bool bFlashlightIsOn, b
 			// bloom, software-AA and colour-correction (applied in 1 pass, after generation of the bloom texture)
 			bool  bPerformSoftwareAA	= IsX360() && ( engine->GetDXSupportLevel() >= 90 ) && ( flAAStrength != 0.0f );
 			bool  bPerformBloom			= !bPostVGui && ( flBloomScale > 0.0f ) && ( engine->GetDXSupportLevel() >= 90 );
-			bool  bPerformColCorrect	= !bPostVGui && 
+			// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+			extern bool SCPBloom(IMatRenderContext *,int,int,float);
+            extern float SCPAtmosphereGlow();
+            // The native LDR path can scatter lamp highlights even though
+            // Source disables regular bloom at mat_hdr_level 0. Keep debug
+            // views, UI, cubemap captures and the legacy fallback unchanged.
+            if (!bPerformBloom && !bPostVGui && !x && !y && hdrType == HDR_TYPE_NONE &&
+                !mat_hdr_level.GetInt() && !mat_disable_bloom.GetBool() && !building_cubemaps.GetBool() &&
+                !mat_fullbright.GetInt() && engine->GetDXSupportLevel() >= 90)
+            {
+                const float glow = SCPAtmosphereGlow();
+                if (glow > 0.f && SCPBloom(pRenderContext,w,h,glow))
+                    s_bScreenEffectTextureIsUpdated=false;
+            }
+            if (bPerformBloom && !x && !y && SCPBloom(pRenderContext,w,h,flBloomScale)) {
+                bPerformBloom=false;
+                s_bScreenEffectTextureIsUpdated=false;
+            }
+			// ---> Chest-Software
+            bool  bPerformColCorrect	= !bPostVGui && 
 										  ( g_pMaterialSystemHardwareConfig->GetDXSupportLevel() >= 90) &&
 										  ( g_pMaterialSystemHardwareConfig->GetHDRType() != HDR_TYPE_FLOAT ) &&
 										  g_pColorCorrectionMgr->HasNonZeroColorCorrectionWeights() &&
@@ -2560,11 +2612,15 @@ void DoEnginePostProcessing( int x, int y, int w, int h, bool bFlashlightIsOn, b
 		{
 			int dest_width,dest_height;
 			pRenderContext->GetRenderTargetDimensions( dest_width, dest_height );
-			if (mat_dynamic_tonemapping.GetInt() || mat_show_histogram.GetInt())
+			// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+			if ((r_auto_exposure.GetBool() && mat_dynamic_tonemapping.GetInt()) || mat_show_histogram.GetInt())
+			// ---> Chest-Software
 			{
 				g_HDR_HistogramSystem.Update();
 				//				Warning("avg_lum=%f\n",g_HDR_HistogramSystem.GetTargetTonemapScalar());
-				if ( mat_dynamic_tonemapping.GetInt() )
+				// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+				if ( (r_auto_exposure.GetBool() && mat_dynamic_tonemapping.GetInt()) )
+				// ---> Chest-Software
 				{
 					float avg_lum = MAX( 0.0001, g_HDR_HistogramSystem.GetTargetTonemapScalar() );
 					float scalevalue = MAX( flAutoExposureMin,
@@ -2617,7 +2673,9 @@ void DoEnginePostProcessing( int x, int y, int w, int h, bool bFlashlightIsOn, b
 			pRenderContext->SetRenderTarget(NULL);
 			if ( mat_show_histogram.GetInt() && (engine->GetDXSupportLevel()>=90))
 				g_HDR_HistogramSystem.DisplayHistogram();
-			if ( mat_dynamic_tonemapping.GetInt() )
+			// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+			if ( (r_auto_exposure.GetBool() && mat_dynamic_tonemapping.GetInt()) )
+			// ---> Chest-Software
 			{
 				float avg_lum = MAX( 0.0001, g_HDR_HistogramSystem.GetTargetTonemapScalar() );
 				float scalevalue = MAX( flAutoExposureMin,

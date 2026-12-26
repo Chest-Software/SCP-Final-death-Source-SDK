@@ -78,9 +78,11 @@ static int VMatrix_ApplyRotation (lua_State *L) {
 }
 
 static int VMatrix_As3x4 (lua_State *L) {
+  // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
   lua_matrix3x4_t matrix;
   MatrixCopy(luaL_checkvmatrix(L, 1).As3x4(), matrix);
   lua_pushmatrix(L, matrix);
+  // ---> Chest-Software
   return 1;
 }
 

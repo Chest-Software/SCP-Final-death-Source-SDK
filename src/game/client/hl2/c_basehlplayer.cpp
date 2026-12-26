@@ -11,6 +11,7 @@
 #include "c_ai_basenpc.h"
 #include "in_buttons.h"
 #include "collisionutils.h"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #include "igamesystem.h"
 #include "view.h"
 #include "view_scene.h"
@@ -21,6 +22,7 @@
 #ifdef LUA_SDK
 #include "hl2mp/weapon_hl2mpbase_scriptedweapon.h"
 #endif
+// ---> Chest-Software
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
@@ -40,10 +42,14 @@ ConVar cl_npc_speedmod_outtime( "cl_npc_speedmod_outtime", "1.5", FCVAR_CLIENTDL
 
 IMPLEMENT_CLIENTCLASS_DT(C_BaseHLPlayer, DT_HL2_Player, CHL2_Player)
 	RecvPropDataTable( RECVINFO_DT(m_HL2Local),0, &REFERENCE_RECV_TABLE(DT_HL2Local) ),
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     RecvPropFloat(RECVINFO(m_flWeaponPickupProgress)),
+    // ---> Chest-Software
 	RecvPropBool( RECVINFO( m_fIsSprinting ) ),
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	RecvPropBool( RECVINFO( m_bSprintAllowed ) ),
 	RecvPropFloat( RECVINFO( m_flFlashlightPowerDrainScale ) ),
+	// ---> Chest-Software
 END_RECV_TABLE()
 
 BEGIN_PREDICTION_DATA( C_BaseHLPlayer )
@@ -89,16 +95,20 @@ static ConCommand dropprimary("dropprimary", CC_DropPrimary, "dropprimary: Drops
 //-----------------------------------------------------------------------------
 C_BaseHLPlayer::C_BaseHLPlayer()
 {
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	m_fIsSprinting = false;
 	m_bSprintAllowed = true;
 	m_flFlashlightPowerDrainScale = 1.0f;
+	// ---> Chest-Software
 	m_flZoomStart		= 0.0f;
 	m_flZoomEnd			= 0.0f;
 	m_flZoomRate		= 0.0f;
 	m_flZoomStartTime	= 0.0f;
 	m_flSpeedMod		= cl_forwardspeed.GetFloat();
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	m_ivServerAnimationCycle.Setup( &m_flServerAnimationCycle, LATCH_ANIMATION_VAR | INTERPOLATE_LINEAR_ONLY );
 	m_ivServerAnimationPose.Setup( m_flServerAnimationPose, LATCH_ANIMATION_VAR | INTERPOLATE_LINEAR_ONLY );
+	// ---> Chest-Software
 }
 
 //-----------------------------------------------------------------------------
@@ -116,6 +126,7 @@ void C_BaseHLPlayer::OnDataChanged( DataUpdateType_t updateType )
 	BaseClass::OnDataChanged( updateType );
 }
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 void C_BaseHLPlayer::PostDataUpdate( DataUpdateType_t updateType )
 {
 	BaseClass::PostDataUpdate( updateType );
@@ -176,6 +187,7 @@ void C_BaseHLPlayer::GetRenderAnimationState( CStudioHdr *hdr, float currentTime
 	m_ivServerAnimationCycle.DebugInterpolate( &cycle, currentTime );
 	m_ivServerAnimationPose.DebugInterpolate( poseParameters, currentTime );
 }
+// ---> Chest-Software
 
 //-----------------------------------------------------------------------------
 // Purpose: 
@@ -192,12 +204,14 @@ float C_BaseHLPlayer::GetFOV()
 
 	// Clamp FOV in MP
 	int min_fov = ( gpGlobals->maxClients == 1 ) ? 5 : default_fov.GetInt();
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef LUA_SDK
     C_HL2MPScriptedWeapon *scripted = dynamic_cast<C_HL2MPScriptedWeapon *>(GetActiveWeapon());
     // Honor the server's authored aim FOV, including its blend back to default.
     if (scripted && (scripted->IsAiming() || BaseClass::GetFOV() != GetDefaultFOV()))
         min_fov = 5;
 #endif
+// ---> Chest-Software
 	
 	// Don't let it go too low
 	flFOVOffset = MAX( min_fov, flFOVOffset );
@@ -251,6 +265,7 @@ void C_BaseHLPlayer::Zoom( float FOVOffset, float time )
 // Input  : flags - 
 // Output : int
 //-----------------------------------------------------------------------------
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 const QAngle& C_BaseHLPlayer::GetRenderAngles()
 {
 	// Bones may be evaluated for a carried weapon before DrawModel runs.
@@ -266,13 +281,16 @@ bool C_BaseHLPlayer::ShouldDraw()
 {
 	return ( IsAlive() || !IsAboutToRagdoll() ) && BaseClass::ShouldDraw();
 }
+// ---> Chest-Software
 
 int C_BaseHLPlayer::DrawModel( int flags )
 {
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	if ( !IsAlive() && IsAboutToRagdoll() )
 		return 0;
 
 	return BaseClass::DrawModel( flags );
+	// ---> Chest-Software
 }
 
 //-----------------------------------------------------------------------------
@@ -755,6 +773,7 @@ void C_BaseHLPlayer::BuildTransformations( CStudioHdr *hdr, Vector *pos, Quatern
 }
 
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 // Bone-merge a legs-only model with the animated local player.
 static ConVar cl_scp_legs("cl_scp_legs", "1", FCVAR_CLIENTDLL | FCVAR_ARCHIVE,
     "Show your legs in first person (0 = off, 1 = on).", true, 0, true, 1);
@@ -893,3 +912,4 @@ void SCPDrawFirstPersonLegs()
 {
     g_SCPFirstPersonLegs.Draw();
 }
+// ---> Chest-Software

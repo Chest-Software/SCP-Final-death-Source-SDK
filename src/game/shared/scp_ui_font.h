@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Chest-Software (REKISX)
+// SPDX-License-Identifier: LicenseRef-MITNC-1.0
 #ifndef SCP_UI_FONT_H
 #define SCP_UI_FONT_H
 #pragma once

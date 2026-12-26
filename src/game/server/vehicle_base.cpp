@@ -127,6 +127,7 @@ int CPropVehicle::Restore( IRestore &restore )
 	CFourWheelServerVehicle *pServerVehicle = dynamic_cast<CFourWheelServerVehicle*>(GetServerVehicle());
 	m_VehiclePhysics.SetOuter( this, pServerVehicle );
 	return BaseClass::Restore( restore );
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 }
 
 bool CPropVehicle::RebuildPhysicsControllerAfterRestore()
@@ -176,6 +177,7 @@ CON_COMMAND_F( spmp_vehicle_state, "Print vehicle physics state for save/restore
 			pDriver ? pDriver->entindex() : 0, pVehicle->GetPhysics()->GetVehicleController() != NULL,
 			pVehicle->GetPhysics()->GetVehicleController() ? pVehicle->GetPhysics()->IsEngineDisabled() : 0);
 	}
+// ---> Chest-Software
 }
 
 

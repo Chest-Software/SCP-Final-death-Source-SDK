@@ -6,7 +6,9 @@
 
 #if defined( _WIN32 )
 #include <windows.h>
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #include <shellapi.h>
+// ---> Chest-Software
 #include <stdio.h>
 #include <assert.h>
 #include <direct.h>
@@ -191,6 +193,7 @@ static bool LoadSteam(const char* pRootDir)
 
 static bool GetGameInstallDir(const char* pRootDir, char* pszBuf, int nBufSize)
 {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #if defined( _WIN64 )
     // A packaged mod can carry its own matching x64 engine beside the launcher.
     // Prefer it over the SDK installation without changing the mod's content root.
@@ -213,6 +216,7 @@ static bool GetGameInstallDir(const char* pRootDir, char* pszBuf, int nBufSize)
         return true;
     }
 #endif
+// ---> Chest-Software
     if (!LoadSteam(pRootDir))
     {
         return false;
@@ -335,6 +339,7 @@ std::wstring GetDefaultGameName()
         : sName;
 }
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef WIN32
 namespace
 {
@@ -428,6 +433,19 @@ static bool SCPPrepareStartup(int showWindow, int& exitStatus)
         command += L" -game " + QuoteArgument(mod);
     if (!hasGamepad && !disableGamepad)
         command += L" -gamepadui";
+#if defined(_WIN64) && defined(MOD_LAUNCHER)
+    // Double-click launch of the native DX11 package. Explicit command
+    // lines, including map loads and video overrides, stay under user control.
+    if (count == 1 && mod == directory + L"\\scp" &&
+        GetFileAttributesW((directory + L"\\bin\\x64\\shaderapidx11.dll").c_str()) != INVALID_FILE_ATTRIBUTES &&
+        GetFileAttributesW((directory + L"\\bin\\x64\\shaderapidx9.dll").c_str()) == INVALID_FILE_ATTRIBUTES)
+    {
+        command += L" -insecure -nojoy -windowed -noborder"
+                   L" +mat_queue_mode 0 +mat_forceaniso 16"
+                   L" +mat_hdr_level 0 +mat_colorcorrection 0 +r_rootlod 0"
+                   L" +sv_lan 1 +maxplayers 1 +fps_max 90";
+    }
+#endif
     if (startMenuMap)
         command += L" +map_background background_scp049";
     if (command.size() >= 32767)
@@ -457,6 +475,7 @@ static bool SCPPrepareStartup(int showWindow, int& exitStatus)
     return true;
 }
 #endif
+// ---> Chest-Software
 
 static void RelaunchAs64Bit(std::vector<std::wstring>& args)
 {
@@ -576,10 +595,13 @@ static void HandleRelaunching()
 
 int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdShow)
 {
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     int startupStatus = 1;
     if (SCPPrepareStartup(nCmdShow, startupStatus))
         return startupStatus;
+    // ---> Chest-Software
     HandleRelaunching();
+
 
     // Must add 'bin' to the path....
     char* pPath = getenv("PATH");
@@ -719,8 +741,10 @@ static void WaitForDebuggerConnect(int argc, char* argv[], int time)
 
 static const char* GetExecutableModName(char* pszExePath)
 {
-    // ИЗМЕНЕНО: дефолтное имя теперь scp вместо hl2
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    // дефолтное имя теперь scp
     static char s_szFinalFilename[MAX_PATH + 1] = "scp";
+    // ---> Chest-Software
 
     char szExePath[MAX_PATH + 1];
     strncpy(szExePath, pszExePath, sizeof(szExePath));

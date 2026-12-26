@@ -26,7 +26,9 @@ void ClientPrecache( void );
 void ClientGamePrecache( void );
 const char *GetGameDescription( void );
 void Host_Say( edict_t *pEdict, bool teamonly );
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 void TogglePlayerNoClip( CBasePlayer *pPlayer );
+// ---> Chest-Software
 
 enum eAllowPointServerCommand {
 	eAllowNever,

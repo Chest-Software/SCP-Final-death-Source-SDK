@@ -13,7 +13,9 @@
 #include "pbr_ps30.inc"
 
 // Includes for PS20b
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #include "pbr_vs20.inc"
+// ---> Chest-Software
 #include "pbr_ps20b.inc"
 
 // Defining samplers
@@ -31,7 +33,9 @@ const Sampler_t SAMPLER_SPECULAR = SHADER_SAMPLER12;
 // Convars
 static ConVar mat_fullbright("mat_fullbright", "0", FCVAR_CHEAT);
 static ConVar mat_specular("mat_specular", "1", FCVAR_CHEAT);
-static ConVar mat_pbr_force_20b("mat_pbr_force_20b", "0", FCVAR_CHEAT);
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+static ConVar mat_pbr_force_20b("mat_pbr_force_20b", "0", FCVAR_CHEAT | FCVAR_RELOAD_MATERIALS);
+// ---> Chest-Software
 static ConVar mat_pbr_parallaxmap("mat_pbr_parallaxmap", "1");
 
 // Variables for this shader
@@ -68,6 +72,12 @@ BEGIN_VS_SHADER(PBR, "PBR shader")
     BEGIN_SHADER_PARAMS;
         SHADER_PARAM(ALPHATESTREFERENCE, SHADER_PARAM_TYPE_FLOAT, "0", "");
         SHADER_PARAM(ENVMAP, SHADER_PARAM_TYPE_ENVMAP, "", "Set the cubemap for this material.");
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        SHADER_PARAM(PROBEORIGIN, SHADER_PARAM_TYPE_VEC3, "[0 0 0]", "Capture position");
+        SHADER_PARAM(PROBEMIN, SHADER_PARAM_TYPE_VEC3, "[0 0 0]", "World bounds minimum");
+        SHADER_PARAM(PROBEMAX, SHADER_PARAM_TYPE_VEC3, "[0 0 0]", "World bounds maximum");
+        SHADER_PARAM(ORMTEXTURE, SHADER_PARAM_TYPE_TEXTURE, "", "R occlusion, G roughness, B metalness");
+        // ---> Chest-Software
         SHADER_PARAM(MRAOTEXTURE, SHADER_PARAM_TYPE_TEXTURE, "", "Texture with metalness in R, roughness in G, ambient occlusion in B.");
         SHADER_PARAM(EMISSIONTEXTURE, SHADER_PARAM_TYPE_TEXTURE, "", "Emission texture");
         SHADER_PARAM(NORMALTEXTURE, SHADER_PARAM_TYPE_TEXTURE, "", "Normal texture (deprecated, use $bumpmap)");
@@ -80,7 +90,9 @@ BEGIN_VS_SHADER(PBR, "PBR shader")
     END_SHADER_PARAMS;
 
     // Setting up variables for this shader
-    void SetupVars(PBR_Vars_t &info)
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    void SetupVars(PBR_Vars_t &info, IMaterialVar **params)
+    // ---> Chest-Software
     {
         info.baseTexture = BASETEXTURE;
         info.baseColor = COLOR;
@@ -93,7 +105,9 @@ BEGIN_VS_SHADER(PBR, "PBR shader")
         info.flashlightTextureFrame = FLASHLIGHTTEXTUREFRAME;
         info.envMap = ENVMAP;
         info.emissionTexture = EMISSIONTEXTURE;
-        info.mraoTexture = MRAOTEXTURE;
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        info.mraoTexture = params[ORMTEXTURE]->IsDefined() ? ORMTEXTURE : MRAOTEXTURE;
+        // ---> Chest-Software
         info.useEnvAmbient = USEENVAMBIENT;
         info.specularTexture = SPECULARTEXTURE;
         info.useParallax = PARALLAX;
@@ -112,15 +126,12 @@ BEGIN_VS_SHADER(PBR, "PBR shader")
         if (!params[BUMPMAP]->IsDefined())
             params[BUMPMAP]->SetStringValue("dev/flat_normal");
 
-        // Set a good default mrao texture
-        if (!params[MRAOTEXTURE]->IsDefined())
-            params[MRAOTEXTURE]->SetStringValue("dev/pbr_mraotexture");
-
         // Models use the engine's local cubemap; compiled brush materials must
         // reference a cubemap selected by VBSP instead of this placeholder.
         if (!params[ENVMAP]->IsDefined())
             params[ENVMAP]->SetStringValue("env_cubemap");
 
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
         // Match LightmappedGeneric: an unresolved brush env_cubemap samples the
         // fallback sky, which washes enclosed rooms out after PBR conversion.
         // Keep it available to map tools so a subsequent compile can resolve it.
@@ -130,6 +141,7 @@ BEGIN_VS_SHADER(PBR, "PBR shader")
             Warning("PBR: unresolved env_cubemap on world material %s; reflections disabled until the map is rebuilt.\n", pMaterialName);
             params[ENVMAP]->SetUndefined();
         }
+        // ---> Chest-Software
 
         // Check if the hardware supports flashlight border color
         if (g_pHardwareConfig->SupportsBorderColor())
@@ -156,12 +168,15 @@ BEGIN_VS_SHADER(PBR, "PBR shader")
         {
             SET_FLAGS2(MATERIAL_VAR2_LIGHTING_LIGHTMAP);                // Required for lightmaps
             SET_FLAGS2(MATERIAL_VAR2_LIGHTING_BUMPED_LIGHTMAP);         // Required for lightmaps
+            // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
             SET_FLAGS2(MATERIAL_VAR2_NEEDS_TANGENT_SPACES);
+            // ---> Chest-Software
             SET_FLAGS2(MATERIAL_VAR2_SUPPORTS_FLASHLIGHT);              // Required for flashlight
             SET_FLAGS2(MATERIAL_VAR2_USE_FLASHLIGHT);                   // Required for flashlight
         }
     };
 
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     // Define shader fallback
     SHADER_FALLBACK
     {
@@ -171,7 +186,7 @@ BEGIN_VS_SHADER(PBR, "PBR shader")
     SHADER_INIT
     {
         PBR_Vars_t info;
-        SetupVars(info);
+        SetupVars(info, params);
 
         Assert(info.flashlightTexture >= 0);
         LoadTexture(info.flashlightTexture, TEXTUREFLAGS_SRGB);
@@ -189,7 +204,7 @@ BEGIN_VS_SHADER(PBR, "PBR shader")
             LoadTexture(info.emissionTexture, TEXTUREFLAGS_SRGB);
 
         Assert(info.mraoTexture >= 0);
-        LoadTexture(info.mraoTexture, 0);
+        if (params[info.mraoTexture]->IsDefined()) LoadTexture(info.mraoTexture, 0);
 
         if (params[info.baseTexture]->IsDefined())
         {
@@ -202,26 +217,32 @@ BEGIN_VS_SHADER(PBR, "PBR shader")
         }
 
     };
+    // ---> Chest-Software
 
     // Drawing the shader
     SHADER_DRAW
     {
         PBR_Vars_t info;
-        SetupVars(info);
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        SetupVars(info, params);
+        // ---> Chest-Software
 
         // Setting up booleans
-        bool bHasBaseTexture = (info.baseTexture != -1) && params[info.baseTexture]->IsTexture();
-        bool bHasNormalTexture = (info.bumpMap != -1) && params[info.bumpMap]->IsTexture();
-        bool bHasMraoTexture = (info.mraoTexture != -1) && params[info.mraoTexture]->IsTexture();
-        bool bHasEmissionTexture = (info.emissionTexture != -1) && params[info.emissionTexture]->IsTexture();
-        bool bHasEnvTexture = (info.envMap != -1) && params[info.envMap]->IsTexture();
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        bool bHasBaseTexture = (info.baseTexture != -1) && params[info.baseTexture]->IsTexture() && !IsErrorTexture(params[info.baseTexture]->GetTextureValue());
+        bool bHasNormalTexture = (info.bumpMap != -1) && params[info.bumpMap]->IsTexture() && !IsErrorTexture(params[info.bumpMap]->GetTextureValue());
+        bool bHasMraoTexture = (info.mraoTexture != -1) && params[info.mraoTexture]->IsTexture() && !IsErrorTexture(params[info.mraoTexture]->GetTextureValue());
+        bool bHasEmissionTexture = (info.emissionTexture != -1) && params[info.emissionTexture]->IsTexture() && !IsErrorTexture(params[info.emissionTexture]->GetTextureValue());
+        bool bHasEnvTexture = (info.envMap != -1) && params[info.envMap]->IsTexture() && !IsErrorTexture(params[info.envMap]->GetTextureValue());
+        bHasEnvTexture = bHasEnvTexture && params[info.envMap]->GetTextureValue()->IsCubeMap();
+        // ---> Chest-Software
         bool bIsAlphaTested = IS_FLAG_SET(MATERIAL_VAR_ALPHATEST) != 0;
         bool bHasFlashlight = UsingFlashlight(params);
         bool bHasColor = (info.baseColor != -1) && params[info.baseColor]->IsDefined();
         bool bLightMapped = !IS_FLAG_SET(MATERIAL_VAR_MODEL);
-        // Brushes have no model ambient cube; derive their rough reflections from the envmap.
-        bool bUseEnvAmbient = bHasEnvTexture && (bLightMapped || ((info.useEnvAmbient != -1) && (params[info.useEnvAmbient]->GetIntValue() == 1)));
-        bool bHasSpecularTexture = (info.specularTexture != -1) && params[info.specularTexture]->IsTexture();
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        bool bHasSpecularTexture = (info.specularTexture != -1) && params[info.specularTexture]->IsTexture() && !IsErrorTexture(params[info.specularTexture]->GetTextureValue());
+        // ---> Chest-Software
 
         // Determining whether we're dealing with a fully opaque material
         BlendType_t nBlendType = EvaluateBlendRequirements(info.baseTexture, true);
@@ -239,6 +260,10 @@ BEGIN_VS_SHADER(PBR, "PBR shader")
 
             if (bHasFlashlight )
             {
+                // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+                pShaderShadow->EnableDepthWrites(false);
+                pShaderShadow->EnableAlphaWrites(false);
+                // ---> Chest-Software
                 pShaderShadow->EnableBlending(true);
                 pShaderShadow->BlendFunc(SHADER_BLEND_ONE, SHADER_BLEND_ONE); // Additive blending
             }
@@ -255,7 +280,9 @@ BEGIN_VS_SHADER(PBR, "PBR shader")
             pShaderShadow->EnableTexture(SAMPLER_EMISSIVE, true);       // Emission texture
             pShaderShadow->EnableSRGBRead(SAMPLER_EMISSIVE, true);      // Emission is sRGB
             pShaderShadow->EnableTexture(SAMPLER_LIGHTMAP, true);       // Lightmap texture
+            // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
             pShaderShadow->EnableSRGBRead(SAMPLER_LIGHTMAP, g_pHardwareConfig->GetHDRType() == HDR_TYPE_NONE);
+            // ---> Chest-Software
             pShaderShadow->EnableTexture(SAMPLER_MRAO, true);           // MRAO texture
             pShaderShadow->EnableSRGBRead(SAMPLER_MRAO, false);         // MRAO isn't sRGB
             pShaderShadow->EnableTexture(SAMPLER_NORMAL, true);         // Normal texture
@@ -293,12 +320,14 @@ BEGIN_VS_SHADER(PBR, "PBR shader")
             {
                 // Models provide their tangent and handedness as four userdata components.
                 unsigned int flags = VERTEX_POSITION | VERTEX_NORMAL | VERTEX_FORMAT_COMPRESSED;
+                // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
                 pShaderShadow->VertexShaderVertexFormat(flags, 1, 0, 4);
             }
             else
             {
                 // Brushes provide both tangent axes and three float2 texture coordinates.
                 unsigned int flags = VERTEX_POSITION | VERTEX_NORMAL | VERTEX_TANGENT_S | VERTEX_TANGENT_T;
+                // ---> Chest-Software
                 pShaderShadow->VertexShaderVertexFormat(flags, 3, 0, 0);
             }
         
@@ -311,9 +340,11 @@ BEGIN_VS_SHADER(PBR, "PBR shader")
             if (!g_pHardwareConfig->SupportsShaderModel_3_0() || mat_pbr_force_20b.GetBool())
             {
                 // Setting up static vertex shader
+                // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
                 DECLARE_STATIC_VERTEX_SHADER(pbr_vs20);
                 SET_STATIC_VERTEX_SHADER_COMBO(LIGHTMAPPED, bLightMapped);
                 SET_STATIC_VERTEX_SHADER(pbr_vs20);
+                // ---> Chest-Software
 
                 // Setting up static pixel shader
                 DECLARE_STATIC_PIXEL_SHADER(pbr_ps20b);
@@ -335,7 +366,9 @@ BEGIN_VS_SHADER(PBR, "PBR shader")
                 SET_STATIC_PIXEL_SHADER_COMBO(FLASHLIGHT, bHasFlashlight);
                 SET_STATIC_PIXEL_SHADER_COMBO(FLASHLIGHTDEPTHFILTERMODE, nShadowFilterMode);
                 SET_STATIC_PIXEL_SHADER_COMBO(LIGHTMAPPED, bLightMapped);
-                SET_STATIC_PIXEL_SHADER_COMBO(USEENVAMBIENT, bUseEnvAmbient);
+                // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+                SET_STATIC_PIXEL_SHADER_COMBO(USEENVAMBIENT, 0);
+                // ---> Chest-Software
                 SET_STATIC_PIXEL_SHADER_COMBO(EMISSIVE, bHasEmissionTexture);
                 SET_STATIC_PIXEL_SHADER_COMBO(SPECULAR, bHasSpecularTexture);
                 SET_STATIC_PIXEL_SHADER_COMBO(PARALLAXOCCLUSION, useParallax);
@@ -346,7 +379,9 @@ BEGIN_VS_SHADER(PBR, "PBR shader")
             DefaultFog(); // I think this is correct
 
             // HACK HACK HACK - enable alpha writes all the time so that we have them for underwater stuff
-            pShaderShadow->EnableAlphaWrites(bFullyOpaque);
+            // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+            pShaderShadow->EnableAlphaWrites(bFullyOpaque && !bHasFlashlight);
+            // ---> Chest-Software
         }
         else // Not snapshotting -- begin dynamic state
         {
@@ -363,26 +398,25 @@ BEGIN_VS_SHADER(PBR, "PBR shader")
             }
 
             // Setting up vmt color
+            // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
             Vector4D color(1.f, 1.f, 1.f, 1.f);
+            // ---> Chest-Software
             if (bHasColor)
             {
                 params[info.baseColor]->GetVecValue(color.Base(), 3);
             }
             else
             {
+                // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
                 color = Vector4D(1.f, 1.f, 1.f, 1.f);
             }
+            color.w = !bHasMraoTexture ? -1.f : (info.mraoTexture == ORMTEXTURE ? 1.f : 0.f);
+                // ---> Chest-Software
             pShaderAPI->SetPixelShaderConstant(PSREG_SELFILLUMTINT, color.Base());
 
             // Setting up environment map
             if (bHasEnvTexture)
-            {
                 BindTexture(SAMPLER_ENVMAP, info.envMap, 0);
-            }
-            else
-            {
-                pShaderAPI->BindStandardTexture(SAMPLER_ENVMAP, TEXTURE_BLACK);
-            }
 
             // Setting up emissive texture
             if (bHasEmissionTexture)
@@ -444,7 +478,9 @@ BEGIN_VS_SHADER(PBR, "PBR shader")
                 VMatrix worldToTexture;
                 ITexture *pFlashlightDepthTexture;
                 FlashlightState_t state = pShaderAPI->GetFlashlightStateEx(worldToTexture, &pFlashlightDepthTexture);
-                bFlashlightShadows = state.m_bEnableShadows && (pFlashlightDepthTexture != NULL);
+                // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+                bFlashlightShadows = state.m_bEnableShadows && g_pConfig->ShadowDepthTexture() && (pFlashlightDepthTexture != NULL);
+                // ---> Chest-Software
 
                 SetFlashLightColorFromState(state, pShaderAPI, PSREG_FLASHLIGHT_COLOR);
 
@@ -476,9 +512,32 @@ BEGIN_VS_SHADER(PBR, "PBR shader")
             float vEyePos_SpecExponent[4];
             pShaderAPI->GetWorldSpaceCameraPosition(vEyePos_SpecExponent);
 
+            // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+            if (g_pHardwareConfig->SupportsShaderModel_3_0() && !bHasFlashlight)
+            {
+                float box[3][4] = {};
+                if (bHasEnvTexture && params[PROBEORIGIN]->IsDefined() &&
+                    params[PROBEMIN]->IsDefined() && params[PROBEMAX]->IsDefined())
+                {
+                    params[PROBEORIGIN]->GetVecValue(box[0], 3);
+                    params[PROBEMIN]->GetVecValue(box[1], 3);
+                    params[PROBEMAX]->GetVecValue(box[2], 3);
+                    box[0][3] = 1;
+                    for (int axis = 0; axis < 3; ++axis)
+                        if (!(box[1][axis] < box[0][axis] && box[0][axis] < box[2][axis]))
+                            box[0][3] = 0;
+                }
+                pShaderAPI->SetPixelShaderConstant(3, box[0], 1);
+                pShaderAPI->SetPixelShaderConstant(10, box[1], 1);
+                pShaderAPI->SetPixelShaderConstant(26, box[2], 1);
+            }
+            // ---> Chest-Software
+
             // Determining the max level of detail for the envmap
             int iEnvMapLOD = 6;
+            // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
             ITexture *envTexture = bHasEnvTexture ? params[info.envMap]->GetTextureValue() : NULL;
+            // ---> Chest-Software
             if (envTexture)
             {
                 // Get power of 2 of texture width
@@ -498,23 +557,31 @@ BEGIN_VS_SHADER(PBR, "PBR shader")
                 iEnvMapLOD = 4;
 
             // This has some spare space
-            vEyePos_SpecExponent[3] = iEnvMapLOD;
+            // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+            vEyePos_SpecExponent[3] = bHasEnvTexture && mat_specular.GetBool() ? iEnvMapLOD : 0;
+            // ---> Chest-Software
             pShaderAPI->SetPixelShaderConstant(PSREG_EYEPOS_SPEC_EXPONENT, vEyePos_SpecExponent, 1);
 
             // Setting lightmap texture
+            // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
             // The current lightmap page contains the bumped samples as well.
             s_pShaderAPI->BindStandardTexture(SAMPLER_LIGHTMAP, TEXTURE_LIGHTMAP);
+            // ---> Chest-Software
 
             if (!g_pHardwareConfig->SupportsShaderModel_3_0() || mat_pbr_force_20b.GetBool())
             {
                 // Setting up dynamic vertex shader
+                // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
                 DECLARE_DYNAMIC_VERTEX_SHADER(pbr_vs20);
+                // ---> Chest-Software
                 SET_DYNAMIC_VERTEX_SHADER_COMBO(DOWATERFOG, fogIndex);
                 SET_DYNAMIC_VERTEX_SHADER_COMBO(SKINNING, numBones > 0);
                 SET_DYNAMIC_VERTEX_SHADER_COMBO(LIGHTING_PREVIEW, pShaderAPI->GetIntRenderingParameter(INT_RENDERPARM_ENABLE_FIXED_LIGHTING) != 0);
                 SET_DYNAMIC_VERTEX_SHADER_COMBO(COMPRESSED_VERTS, (int)vertexCompression);
                 SET_DYNAMIC_VERTEX_SHADER_COMBO(NUM_LIGHTS, lightState.m_nNumLights);
+                // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
                 SET_DYNAMIC_VERTEX_SHADER(pbr_vs20);
+                // ---> Chest-Software
 
                 // Setting up dynamic pixel shader
                 DECLARE_DYNAMIC_PIXEL_SHADER(pbr_ps20b);
@@ -564,19 +631,15 @@ BEGIN_VS_SHADER(PBR, "PBR shader")
                 pShaderAPI->BindStandardTexture(SAMPLER_BASETEXTURE, TEXTURE_GREY); // Basecolor
             }
 
-            // Handle mat_specular 0 (no envmap reflections)
-            if (!mat_specular.GetBool())
-            {
-                pShaderAPI->BindStandardTexture(SAMPLER_ENVMAP, TEXTURE_BLACK); // Envmap
-            }
-
             // Sending fog info to the pixel shader
             pShaderAPI->SetPixelShaderFogParams(PSREG_FOG_PARAMS);
 
             // Set up shader modulation color
             float modulationColor[4] = { 1.0, 1.0, 1.0, 1.0 };
             ComputeModulationColor(modulationColor);
-            float flLScale = pShaderAPI->GetLightMapScaleFactor();
+            // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+            float flLScale = bLightMapped ? pShaderAPI->GetLightMapScaleFactor() : 1.0f;
+            // ---> Chest-Software
             modulationColor[0] *= flLScale;
             modulationColor[1] *= flLScale;
             modulationColor[2] *= flLScale;
@@ -586,7 +649,9 @@ BEGIN_VS_SHADER(PBR, "PBR shader")
             if (bHasFlashlight)
             {
                 VMatrix worldToTexture;
-                float atten[4], pos[4], tweaks[4];
+                // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+                float atten[4], pos[4] = {}, tweaks[4];
+                // ---> Chest-Software
 
                 const FlashlightState_t &flashlightState = pShaderAPI->GetFlashlightState(worldToTexture);
                 SetFlashLightColorFromState(flashlightState, pShaderAPI, PSREG_FLASHLIGHT_COLOR);

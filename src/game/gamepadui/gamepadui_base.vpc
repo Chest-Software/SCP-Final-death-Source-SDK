@@ -12,8 +12,10 @@ $Configuration "Debug"
 {
     $General
     {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
         $OutputDirectory        ".\Debug_$GAMENAME$PLATSUBDIR\$BUILD_YEAR"   [$WINDOWS]
         $IntermediateDirectory  ".\Debug_$GAMENAME$PLATSUBDIR\$BUILD_YEAR"   [$WINDOWS]
+// ---> Chest-Software
     }
 }
 
@@ -21,8 +23,10 @@ $Configuration "Release"
 {
     $General
     {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
         $OutputDirectory        ".\Release_$GAMENAME$PLATSUBDIR\$BUILD_YEAR"  [$WINDOWS]
         $IntermediateDirectory  ".\Release_$GAMENAME$PLATSUBDIR\$BUILD_YEAR"  [$WINDOWS]
+// ---> Chest-Software
     }
 }
 
@@ -35,7 +39,9 @@ $Configuration
 
     $Compiler
     {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
         $AdditionalIncludeDirectories "$BASE;.\;$SRCDIR\vgui2\include;$SRCDIR\vgui2\controls;$SRCDIR\game\gamepadui;..\..\public;$SRCDIR\lua-5.1.5\src;$SRCDIR\lua-5.1.5\etc"
+// ---> Chest-Software
         $PreprocessorDefinitions      "$BASE;GAMEPADUI_DLL;VERSION_SAFE_STEAM_API_INTERFACES;strncpy=use_Q_strncpy_instead;_snprintf=use_Q_snprintf_instead"
     }
 
@@ -46,7 +52,9 @@ $Configuration
         $SystemLibraries "rt" [$LINUXALL]
         $IgnoreImportLibrary "TRUE"
         $AdditionalDependencies "$BASE winmm.lib" [$WINDOWS]
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
         $AdditionalDependencies "$BASE winhttp.lib windowscodecs.lib ole32.lib" [$WINDOWS]
+// ---> Chest-Software
         $AdditionalDependencies "$BASE wsock32.lib Ws2_32.lib" [$BUILD_REPLAY]
     }
 }
@@ -68,6 +76,7 @@ $Project
         $File "gamepadui_image.h"
         $File "gamepadui_interface.h"
         $File "gamepadui_mainmenu.h"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
         $File "gamepadui_adminmenu.h"
         $File "$SRCDIR\game\shared\scp_ui_font.h"
           $File "$SRCDIR\game\shared\scp_admin_catalog.h"
@@ -83,6 +92,7 @@ $Project
         $File "gamepadui_loading.h"
         $File "gamepadui_mode.h"
         $File "gamepadui_language.h"
+// ---> Chest-Software
         $File "gamepadui_panel.h"
         $File "gamepadui_scroll.h"
         $File "gamepadui_string.h"
@@ -95,10 +105,12 @@ $Project
         {
             $File "$SRCDIR\public\vgui_controls\vgui_controls.cpp"
             $File "$SRCDIR\common\language.cpp"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
             $File "$SRCDIR\public\studio.cpp"
             $File "$SRCDIR\game\shared\scp_gamemode_config.cpp"
             $File "$SRCDIR\public\bone_setup.cpp"
             $File "$SRCDIR\public\collisionutils.cpp"
+// ---> Chest-Software
         }
 
         $File "gamepadui_achievements.cpp"
@@ -108,6 +120,7 @@ $Project
         $File "gamepadui_genericconfirmation.cpp"
         $File "gamepadui_interface.cpp"
         $File "gamepadui_mainmenu.cpp"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
         $File "gamepadui_adminmenu.cpp"
         $File "gamepadui_news.cpp"
         $File "gamepadui_news_http.cpp"
@@ -117,10 +130,13 @@ $Project
         $File "gamepadui_loading.cpp"
         $File "gamepadui_mode.cpp"
         $File "gamepadui_language.cpp"
+// ---> Chest-Software
         $File "gamepadui_newgame.cpp"
         $File "gamepadui_savegame.cpp"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
         $File "gamepadui_savegame.h"
         $File "$SRCDIR\game\shared\scp_save_format.h"
+// ---> Chest-Software
         $File "gamepadui_options.cpp"
         $File "gamepadui_util.cpp"
     }
@@ -128,11 +144,15 @@ $Project
     $Folder "Link Libraries"
     {
         $Lib  bitmap
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
         $Lib  dmxloader
+// ---> Chest-Software
         $Lib  choreoobjects
         $Lib  mathlib
         $Lib  matsys_controls
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
         $ImpLib lua51
+// ---> Chest-Software
         $Lib  tier1
         $Lib  tier2
         $Lib  tier3

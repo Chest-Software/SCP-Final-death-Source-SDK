@@ -1,8 +1,10 @@
 #include "gamepadui_interface.h"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #include "gamepadui_mode.h"
 #include "gamepadui_savegame.h"
 #include "../shared/scp_save_format.h"
 #include "tier1/utlbuffer.h"
+// ---> Chest-Software
 #include "gamepadui_image.h"
 #include "gamepadui_util.h"
 #include "gamepadui_genericconfirmation.h"
@@ -24,6 +26,7 @@
 
 #include "tier0/memdbgon.h"
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 namespace
 {
 struct PendingSingleSave
@@ -104,6 +107,7 @@ void GamepadUISaveGameUpdate()
         s_PendingSave.active = false; SaveFailure();
     }
 }
+// ---> Chest-Software
 
 class GamepadUISaveButton;
 struct SaveGameDescription_t;
@@ -143,7 +147,9 @@ private:
     GamepadUIScrollState m_ScrollState;
 
     bool m_bIsSave;
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     bool m_bCoop;
+    // ---> Chest-Software
 
     GAMEPADUI_PANEL_PROPERTY( float, m_flSavesFade, "Saves.Fade", "0", SchemeValueTypes::ProportionalFloat );
     GAMEPADUI_PANEL_PROPERTY( float, m_flSavesOffsetX, "Saves.OffsetX", "0", SchemeValueTypes::ProportionalFloat );
@@ -153,7 +159,9 @@ private:
 
 /* From GameUI */
 struct SaveGameDescription_t;
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #define SAVEGAME_MAPNAME_LEN 96
+// ---> Chest-Software
 #define SAVEGAME_COMMENT_LEN 80
 #define SAVEGAME_ELAPSED_LEN 32
 
@@ -186,11 +194,15 @@ public:
         , m_Image()
 		, m_pSaveGame( pSaveGame )
     {
+		// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 		SetName( pSaveGame->szShortName );
+		// ---> Chest-Software
 		char tga[_MAX_PATH];
 		Q_strncpy( tga, pSaveGame->szFileName, sizeof( tga ) );
 		char *ext = strstr( tga, ".sav" );
+		// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 		if ( !ext ) ext = strstr( tga, ".spmp" );
+		// ---> Chest-Software
 		if ( ext )
 			strcpy( ext, ".tga" );
 
@@ -260,12 +272,16 @@ private:
 GamepadUISaveGamePanel::GamepadUISaveGamePanel( vgui::Panel* pParent, const char* pPanelName, bool bIsSave )
 	: BaseClass( pParent, pPanelName )
 	, m_bIsSave( bIsSave )
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	, m_bCoop( GamepadUIIsCoopMode() )
+	// ---> Chest-Software
 {
     vgui::HScheme Scheme = vgui::scheme()->LoadSchemeFromFile( GAMEPADUI_DEFAULT_PANEL_SCHEME, "SchemePanel" );
     SetScheme( Scheme );
 
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     GetFrameTitle() = GamepadUIString( m_bCoop ? ( m_bIsSave ? "#SCPGame_SaveCoop" : "#SCPGame_LoadCoop" ) : ( m_bIsSave ? "#GameUI_SaveGame" : "#GameUI_LoadGame" ) );
+    // ---> Chest-Software
 
     Activate();
 
@@ -324,7 +340,9 @@ void GamepadUISaveGamePanel::ScanSavedGames()
 {
 	// populate list box with all saved games on record:
 	char	szDirectory[_MAX_PATH];
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	Q_snprintf( szDirectory, sizeof( szDirectory ), m_bCoop ? "save/*.spmp" : "save/*.sav" );
+	// ---> Chest-Software
 
 	// iterate the saved files
 	FileFindHandle_t handle;
@@ -398,6 +416,7 @@ void GamepadUISaveGamePanel::ScanSavedGames()
 
 bool GamepadUISaveGamePanel::ParseSaveData( char const* pFileName, char const* pShortName, SaveGameDescription_t& save )
 {
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	if ( m_bCoop )
 	{
 		FileHandle_t file = g_pFullFileSystem->Open( pFileName, "rb", "MOD" );
@@ -419,6 +438,7 @@ bool GamepadUISaveGamePanel::ParseSaveData( char const* pFileName, char const* p
 		return true;
 	}
 	if ( !CompleteSingleFile( pFileName ) ) return false;
+	// ---> Chest-Software
 	char szMapName[SAVEGAME_MAPNAME_LEN];
 	char szComment[SAVEGAME_COMMENT_LEN];
 	char szElapsedTime[SAVEGAME_ELAPSED_LEN];
@@ -635,14 +655,18 @@ void GamepadUISaveGamePanel::FindSaveSlot( OUT_Z_CAP( bufsize ) char* buffer, in
 	char szFileName[_MAX_PATH];
 	for ( int i = 0; i < 1000; i++ )
 	{
+		// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 		Q_snprintf( szFileName, sizeof( szFileName ), m_bCoop ? "save/coop-%03i.spmp" : "save/half-life-%03i.sav", i );
 
 		if ( !g_pFullFileSystem->FileExists( szFileName, "MOD" ) )
+		// ---> Chest-Software
 		{
 			// clean up name
 			Q_strncpy( buffer, szFileName + 5, bufsize );
 			char* ext = strstr( buffer, ".sav" );
+			// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 			if ( !ext ) ext = strstr( buffer, ".spmp" );
+			// ---> Chest-Software
 			if ( ext )
 			{
 				*ext = 0;
@@ -656,7 +680,9 @@ void GamepadUISaveGamePanel::FindSaveSlot( OUT_Z_CAP( bufsize ) char* buffer, in
 
 void GamepadUISaveGamePanel::DeleteSaveGame( const char* pFileName )
 {
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	RemoveSaveAndThumbnail( pFileName );
+	// ---> Chest-Software
 }
 /* End Mostly from GameUI */
 
@@ -740,6 +766,7 @@ void GamepadUISaveGamePanel::LoadGame( const SaveGameDescription_t* pSave )
 	{
 		// Load the game, return to top and switch to engine
 		char sz[256];
+		// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 		char slot[64]; V_FileBase( shortName, slot, sizeof( slot ) );
 		if ( !SCPSafeSaveSlot( slot ) ) return;
 		GamepadUISetCoopMode( m_bCoop );
@@ -771,6 +798,7 @@ void GamepadUISaveGamePanel::LoadGame( const SaveGameDescription_t* pSave )
 
 		if ( m_bCoop && !s_PendingCoopLoad.active ) GamepadUI::GetInstance().GetEngineClient()->ClientCmd_Unrestricted( sz );
 		else GamepadUIStartSession( sz );
+		// ---> Chest-Software
 
 		// Close this dialog
 		Close();
@@ -779,15 +807,22 @@ void GamepadUISaveGamePanel::LoadGame( const SaveGameDescription_t* pSave )
 
 void GamepadUISaveGamePanel::SaveGame( const SaveGameDescription_t* pSave )
 {
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	if ( !GamepadUI::GetInstance().IsInLevel() || s_PendingSave.active ) return;
+	// ---> Chest-Software
 	char saveName[128];
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	if ( m_bCoop && pSave->iTimestamp != NEW_SAVE_GAME_TIMESTAMP )
 		V_strncpy( saveName, pSave->szShortName, sizeof( saveName ) );
 	else FindSaveSlot( saveName, sizeof( saveName ) );
+	// ---> Chest-Software
 	if ( saveName && saveName[0] )
 	{
+		// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 		if ( !SCPSafeSaveSlot( saveName ) ) return;
+		// ---> Chest-Software
 		char sz[256];
+		// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 		if ( m_bCoop ) Q_snprintf( sz, sizeof( sz ), "spmp_save %s\n", saveName );
 		else
 		{
@@ -796,6 +831,7 @@ void GamepadUISaveGamePanel::SaveGame( const SaveGameDescription_t* pSave )
 			V_strncpy( s_PendingSave.previous, pSave->szFileName, sizeof( s_PendingSave.previous ) );
 			Q_snprintf( sz, sizeof( sz ), "save %s\ngamepadui_save_command_finished\n", saveName );
 		}
+		// ---> Chest-Software
 
 		GamepadUI::GetInstance().GetEngineClient()->ClientCmd_Unrestricted( sz );
 		Close();

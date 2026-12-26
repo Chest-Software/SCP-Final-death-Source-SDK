@@ -94,8 +94,10 @@ public:
 	void			Teleport( const Vector *newPosition, const QAngle *newAngles, const Vector *newVelocity );
 	virtual void	Think( void );
 	CFourWheelVehiclePhysics *GetPhysics( void ) { return &m_VehiclePhysics; }
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	bool RebuildPhysicsControllerAfterRestore();
 	virtual void OnSave( IEntitySaveUtils *pSaveUtils );
+	// ---> Chest-Software
 	CBasePlayer		*HasPhysicsAttacker( float dt );
 	void			OnPhysGunPickup( CBasePlayer *pPhysGunUser, PhysGunPickup_t reason );
 

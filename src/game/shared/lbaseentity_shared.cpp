@@ -1103,9 +1103,11 @@ static int CBaseEntity_SetModelIndex (lua_State *L) {
 static int CBaseEntity_SetModelName (lua_State *L) {
 #ifdef CLIENT_DLL
   string_t name = *(string_t *)luaL_checkstring(L, 2);
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #else
   const string_t name = AllocPooledString( luaL_checkstring( L, 2 ) );
 #endif
+// ---> Chest-Software
   luaL_checkentity(L, 1)->SetModelName(name);
   return 0;
 }

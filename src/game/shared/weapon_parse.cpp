@@ -267,6 +267,7 @@ KeyValues* ReadEncryptedKVFile( IFileSystem *pFilesystem, const char *szFilename
 //			false - if data load fails
 //-----------------------------------------------------------------------------
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef LUA_SDK
 WEAPON_FILE_INFO_HANDLE InsertFileWeaponInfoFromLUA(FileWeaponInfo_t* weapondata)
 {
@@ -275,6 +276,7 @@ WEAPON_FILE_INFO_HANDLE InsertFileWeaponInfoFromLUA(FileWeaponInfo_t* weapondata
 	return index;
 }
 #endif
+// ---> Chest-Software
 
 bool ReadWeaponDataFromFileForSlot( IFileSystem* pFilesystem, const char *szWeaponName, WEAPON_FILE_INFO_HANDLE *phandle, const unsigned char *pICEKey )
 {

@@ -169,7 +169,9 @@ $Configuration "Debug"
 
 		// Debugging
 		$GenerateDebugInfo					"Generate Debug Information optimized for sharing and publishing (/DEBUG:FULL)"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 		$GenerateProgramDatabaseFile		"$(OutDir)$(TargetName).pdb"
+// ---> Chest-Software
 		$StripPrivateSymbols
 		$MapExports
 		$DebuggableAssembly

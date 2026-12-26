@@ -80,6 +80,12 @@
 // Projective textures
 #include "C_Env_Projected_Texture.h"
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+#include "scp_screen_fx.h"
+#include "tier1/callqueue.h"
+#include "iefx.h"
+#include "dlight.h"
+// ---> Chest-Software
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 
@@ -172,6 +178,7 @@ static ConVar r_eyewaterepsilon( "r_eyewaterepsilon", "10.0f", FCVAR_CHEAT );
 static ConVar pyro_dof( "pyro_dof", "1", FCVAR_ARCHIVE );
 #endif
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 // Depth-of-field focus planes follow Alien Swarm's near/far focus model.
 // The camera depth pass keeps viewmodels and HUD outside the blur.
 static ConVar scp_dof( "scp_dof", "0", FCVAR_ARCHIVE, "Enable scene depth of field." );
@@ -188,6 +195,8 @@ static bool SCPDepthOfFieldEnabled()
         engine->IsInGame() && !engine->IsLevelMainMenuBackground() &&
         !building_cubemaps.GetBool() && g_pMaterialSystemHardwareConfig->SupportsPixelShaders_2_b();
 }
+
+#include "scp_screen_fx.inl"
 
 static void SCPDrawDepthOfField( const CViewSetup &view )
 {
@@ -229,6 +238,7 @@ static void SCPDrawDepthOfField( const CViewSetup &view )
         source.x, source.y, source.x + source.width - 1, source.y + source.height - 1,
         frame->GetActualWidth(), frame->GetActualHeight() );
 }
+// ---> Chest-Software
 
 extern ConVar cl_leveloverview;
 
@@ -504,6 +514,9 @@ public:
 private:
 	ITexture *m_pRenderTarget;
 	ITexture *m_pDepthTexture;
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    ScpLight m_spot;
+    // ---> Chest-Software
 };
 
 //-----------------------------------------------------------------------------
@@ -855,7 +868,9 @@ CLIENTEFFECT_REGISTER_BEGIN( PrecachePostProcessingEffects )
 	CLIENTEFFECT_MATERIAL( "dev/copyfullframefb" )
 	CLIENTEFFECT_MATERIAL( "dev/engine_post" )
 	CLIENTEFFECT_MATERIAL( "dev/motion_blur" )
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     CLIENTEFFECT_MATERIAL( "effects/scp_dof" )
+    // ---> Chest-Software
 	CLIENTEFFECT_MATERIAL( "dev/upscale" )
 
 #ifdef TF_CLIENT_DLL
@@ -1008,6 +1023,9 @@ CViewRender::CViewRender()
 //-----------------------------------------------------------------------------
 void CViewRender::LevelShutdown( void )
 {
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    ReleaseScreenFX();
+    // ---> Chest-Software
 	g_pScreenSpaceEffects->ShutdownScreenSpaceEffects();
 	g_CurrentViewID = VIEW_NONE;
 
@@ -1491,6 +1509,7 @@ void CViewRender::ViewDrawScene( bool bDrew3dSkybox, SkyboxVisibility_t nSkyboxV
 	ParticleMgr()->IncrementFrameCode();
 
 	DrawWorldAndEntities( drawSkybox, viewRender, nClearFlags, pCustomVisibility );
+
 
 	// Disable fog for the rest of the stuff
 	DisableFog();
@@ -2129,11 +2148,13 @@ void CViewRender::RenderView( const CViewSetup &viewRender, int nClearFlags, int
 		g_flFreezeFlash = 0.0f;
 
 		g_pClientShadowMgr->AdvanceFrame();
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef HL2_CLIENT_DLL
         extern void SCPUpdateWeaponScope(CViewRender &renderer, const CViewSetup &view);
         if ((whatToDraw & RENDERVIEW_DRAWVIEWMODEL) && !(whatToDraw & RENDERVIEW_SUPPRESSMONITORRENDERING))
             SCPUpdateWeaponScope(*this, viewRender);
 #endif
+// ---> Chest-Software
 
 
 	#ifdef USE_MONITORS
@@ -2178,6 +2199,7 @@ void CViewRender::RenderView( const CViewSetup &viewRender, int nClearFlags, int
 			}
 		}
 
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
         bool hasDepthOfFieldTexture = false;
         if ( SCPDepthOfFieldEnabled() && !g_pIntroData && materials->SupportsShadowDepthTextures() )
         {
@@ -2189,6 +2211,7 @@ void CViewRender::RenderView( const CViewSetup &viewRender, int nClearFlags, int
                 depthView.x = depthView.y = 0;
                 depthView.m_bDoBloomAndToneMapping = false;
                 hasDepthOfFieldTexture = UpdateShadowDepthTexture( dummy, depth, depthView );
+        // ---> Chest-Software
             }
         }
 
@@ -2235,15 +2258,19 @@ void CViewRender::RenderView( const CViewSetup &viewRender, int nClearFlags, int
 
 		GetClientModeNormal()->DoPostScreenSpaceEffects( &viewRender );
 
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
         if ( hasDepthOfFieldTexture )
             SCPDrawDepthOfField( viewRender );
+        // ---> Chest-Software
 
 		// Now actually draw the viewmodel
 		DrawViewModels( viewRender, whatToDraw & RENDERVIEW_DRAWVIEWMODEL );
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef HL2_CLIENT_DLL
         extern void SCPDrawWeaponReticle(const CViewSetup &view);
         if (whatToDraw & RENDERVIEW_DRAWVIEWMODEL) SCPDrawWeaponReticle(viewRender);
 #endif
+// ---> Chest-Software
 
 		DrawUnderwaterOverlay();
 
@@ -2277,12 +2304,28 @@ void CViewRender::RenderView( const CViewSetup &viewRender, int nClearFlags, int
 				{
 					bFlashlightIsOn = pLocal->IsEffectActive( EF_DIMLIGHT );
 				}
-				DoEnginePostProcessing( viewRender.x, viewRender.y, viewRender.width, viewRender.height, bFlashlightIsOn );
+				// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+				ProfilePass(ScpPost);
+				// ---> Chest-Software
+                DoEnginePostProcessing( viewRender.x, viewRender.y, viewRender.width, viewRender.height, bFlashlightIsOn );
+                // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+                ProfilePass(-ScpPost);
+                // ---> Chest-Software
 			}
 			pRenderContext.SafeRelease();
 		}
 
-		// And here are the screen-space effects
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        // Also grade LDR maps that skip Source's built-in HDR pass.
+        if(!building_cubemaps.GetBool() && !UseVR() && !viewRender.x && !viewRender.y &&
+           (whatToDraw & RENDERVIEW_DRAWHUD) && (r_aces.GetFloat() || r_blue_noise.GetFloat() ||
+           (*r_grade_lut.GetString() && r_grade_amount.GetFloat()))) {
+            CMatRenderContextPtr gradeContext(materials);
+            GradeScene(gradeContext,viewRender.width,viewRender.height);
+        // ---> Chest-Software
+        }
+
+        // And here are the screen-space effects
 
 		if ( IsPC() )
 		{
@@ -2346,7 +2389,9 @@ void CViewRender::RenderView( const CViewSetup &viewRender, int nClearFlags, int
 
 	}
 
-	if ( mat_viewportupscale.GetBool() && mat_viewportscale.GetFloat() < 1.0f ) 
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	if ( mat_viewportupscale.GetBool() && (mat_viewportscale.GetFloat() < 1.0f || (r_dynamic_resolution.GetBool() && !UseVR() && viewRender.width < viewRender.m_nUnscaledWidth)) ) 
+	// ---> Chest-Software
 	{
 		CMatRenderContextPtr pRenderContextUpscale( materials );
 
@@ -2381,7 +2426,18 @@ void CViewRender::RenderView( const CViewSetup &viewRender, int nClearFlags, int
 	}
 
 	// Draw the 2D graphics
-	render->Push2DView( viewRender, 0, saveRenderTarget, GetFrustum() );
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	if (r_framegen.GetBool() && !UseVR() && (whatToDraw & RENDERVIEW_DRAWHUD) &&
+        !building_cubemaps.GetBool() && !viewRender.x && !viewRender.y) {
+        if (IScpScreenFX *fx=ScreenFX()) {
+            CMatRenderContextPtr ctx(materials);
+            ctx->Flush(false);
+            if (ICallQueue *q=ctx->GetCallQueue()) q->QueueCall(fx,&IScpScreenFX::BeforeHUD);
+            else fx->BeforeHUD();
+        }
+    }
+	// ---> Chest-Software
+    render->Push2DView( viewRender, 0, saveRenderTarget, GetFrustum() );
 
 	Render2DEffectsPreHUD( viewRender );
 
@@ -3251,6 +3307,7 @@ void CViewRender::ViewDrawScene_Intro( const CViewSetup &viewRender, int nClearF
 //			highend - 
 // Output : Returns true on success, false on failure.
 //-----------------------------------------------------------------------------
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 // Use the same isolated scene path as point-camera monitors. A lens needs its
 // own projection and depth buffer, not a resampled copy of the player's frame.
 void CViewRender::DrawWeaponScopeView(const CViewSetup &cameraView, ITexture *target, float scopeFOV)
@@ -3276,6 +3333,7 @@ void CViewRender::DrawWeaponScopeView(const CViewSetup &cameraView, ITexture *ta
     if (hidePlayer) player->RemoveEffects(EF_NODRAW);
     g_bRenderingCameraView = previousCamera;
 }
+// ---> Chest-Software
 
 bool CViewRender::DrawOneMonitor( ITexture *pRenderTarget, int cameraNum, C_PointCamera *pCameraEnt, 
 	const CViewSetup &cameraView, C_BasePlayer *localPlayer, int x, int y, int width, int height )
@@ -5185,6 +5243,9 @@ void CShadowDepthView::Setup( const CViewSetup &shadowViewIn, ITexture *pRenderT
 	BaseClass::Setup( shadowViewIn );
 	m_pRenderTarget = pRenderTarget;
 	m_pDepthTexture = pDepthTexture;
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    m_spot = pendingSpot;
+    // ---> Chest-Software
 }
 
 
@@ -5246,7 +5307,10 @@ void CShadowDepthView::Draw()
 
 	engine->Sound_ExtraUpdate();	// Make sure sound doesn't stutter
 
-	m_DrawFlags = m_pMainView->GetBaseDrawFlags() | DF_RENDER_UNDERWATER | DF_RENDER_ABOVEWATER | DF_SHADOW_DEPTH_MAP;	// Don't draw water surface...
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	m_DrawFlags = m_pMainView->GetBaseDrawFlags() | DF_RENDER_UNDERWATER | DF_RENDER_ABOVEWATER | DF_SHADOW_DEPTH_MAP;
+    ProfilePass(ScpShadow); // Don't draw water surface...
+	// ---> Chest-Software
 
 	{
 		VPROF_BUDGET( "DrawWorld", VPROF_BUDGETGROUP_SHADOW_DEPTH_TEXTURING );
@@ -5260,6 +5324,9 @@ void CShadowDepthView::Draw()
 	{
 		VPROF_BUDGET( "DrawOpaqueRenderables", VPROF_BUDGETGROUP_SHADOW_DEPTH_TEXTURING );
 		DrawOpaqueRenderables( DEPTH_MODE_SHADOW );
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        ProfilePass(-ScpShadow);
+        // ---> Chest-Software
 	}
 
 	modelrender->ForcedMaterialOverride( 0 );
@@ -5274,10 +5341,21 @@ void CShadowDepthView::Draw()
 		pRenderContext->CopyRenderTargetToTextureEx( m_pDepthTexture, -1, NULL, NULL );
 	}
 
-	render->PopView( GetFrustum() );
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	if (m_spot.position[3]>0) {
+        if (IScpScreenFX *fx=ScreenFX()) {
+            VMatrix world,proj,clip,pixel;
+            render->GetMatricesForView(*this,&world,&proj,&clip,&pixel);
+            memcpy(m_spot.clip,&clip[0][0],64);
+            if (ICallQueue *q=pRenderContext->GetCallQueue()) q->QueueCall(fx,&IScpScreenFX::Capture,m_spot);
+            else fx->Capture(m_spot);
+        }
+    }
+	// ---> Chest-Software
+    render->PopView( GetFrustum() );
 
 #if defined( _X360 )
-	pRenderContext->PopVertexShaderGPRAllocation();
+    pRenderContext->PopVertexShaderGPRAllocation();
 #endif
 }
 
@@ -5553,7 +5631,9 @@ void CBaseWorldView::DrawSetup( float waterHeight, int nSetupFlags, float waterZ
 	}
 
 #ifdef TF_CLIENT_DLL
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     if ( savedViewID == VIEW_MAIN && (localplayer_visionflags.GetInt() & 0x01) && pyro_dof.GetBool() )
+    // ---> Chest-Software
         SSAO_DepthPass();
 #endif
 
@@ -5631,8 +5711,13 @@ void CBaseWorldView::DrawExecute( float waterHeight, view_id_t viewID, float wat
 
 	if ( m_DrawFlags & DF_DRAW_ENTITITES )
 	{
-		DrawWorld( waterZAdjust );
-		DrawOpaqueRenderables( DepthMode );
+		// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+		if(viewID==VIEW_MAIN) ProfilePass(ScpForward);
+		// ---> Chest-Software
+        DrawWorld( waterZAdjust );
+        DrawOpaqueRenderables( DepthMode );
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        if(viewID==VIEW_MAIN) ProfilePass(-ScpForward);
 
 #ifdef HL2_CLIENT_DLL
 		if ( viewID == VIEW_MAIN && !( m_DrawFlags & ( DF_RENDER_REFLECTION | DF_RENDER_REFRACTION ) ) )
@@ -5641,6 +5726,7 @@ void CBaseWorldView::DrawExecute( float waterHeight, view_id_t viewID, float wat
 			SCPDrawFirstPersonLegs();
 		}
 #endif
+        // ---> Chest-Software
 
 #ifdef TF_CLIENT_DLL
 		bool bVisionOverride = ( localplayer_visionflags.GetInt() & ( 0x01 ) ); // Pyro-vision Goggles
@@ -5650,7 +5736,13 @@ void CBaseWorldView::DrawExecute( float waterHeight, view_id_t viewID, float wat
 			DrawDepthOfField();
 		}
 #endif
-		DrawTranslucentRenderables( false, false );
+		// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+		if (viewID == VIEW_MAIN && !g_pIntroData &&
+            !(m_DrawFlags & (DF_RENDER_REFLECTION | DF_RENDER_REFRACTION)))
+            DrawScreenFX(*this);
+		// ---> Chest-Software
+
+        DrawTranslucentRenderables( false, false );
 		DrawNoZBufferTranslucentRenderables();
 	}
 	else
@@ -5729,6 +5821,9 @@ void CBaseWorldView::SSAO_DepthPass()
 	engine->Sound_ExtraUpdate();	// Make sure sound doesn't stutter
 
 	m_DrawFlags |= DF_SSAO_DEPTH_PASS;
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    ProfilePass(ScpDepth);
+    // ---> Chest-Software
 
 	{
 		VPROF_BUDGET( "DrawWorld", VPROF_BUDGETGROUP_SHADOW_DEPTH_TEXTURING );
@@ -5742,6 +5837,9 @@ void CBaseWorldView::SSAO_DepthPass()
 	{
 		VPROF_BUDGET( "DrawOpaqueRenderables", VPROF_BUDGETGROUP_SHADOW_DEPTH_TEXTURING );
 		DrawOpaqueRenderables( DEPTH_MODE_SSA0 );
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        ProfilePass(-ScpDepth);
+        // ---> Chest-Software
 	}
 
 #if 0
@@ -5767,7 +5865,7 @@ void CBaseWorldView::SSAO_DepthPass()
 	render->PopView( GetFrustum() );
 
 #if defined( _X360 )
-	pRenderContext->PopVertexShaderGPRAllocation();
+    pRenderContext->PopVertexShaderGPRAllocation();
 #endif
 
 	pRenderContext.SafeRelease();

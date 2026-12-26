@@ -26,7 +26,9 @@ public:
 						C_BaseHLPlayer();
 
 	virtual void		OnDataChanged( DataUpdateType_t updateType );
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	void				PostDataUpdate( DataUpdateType_t updateType ) OVERRIDE;
+	// ---> Chest-Software
 
 	void				Weapon_DropPrimary( void );
 		
@@ -40,9 +42,11 @@ public:
 	bool				IsBreatherActive( void ) { return m_HL2Local.m_bitsActiveDevices & bits_SUIT_DEVICE_BREATHER; }
 
 	virtual int			DrawModel( int flags );
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	virtual const QAngle& GetRenderAngles() OVERRIDE;
 	virtual bool ShouldDraw() OVERRIDE;
 	void GetRenderAnimationState( CStudioHdr *hdr, float currentTime, float &cycle, float poseParameters[MAXSTUDIOPOSEPARAM] ) OVERRIDE;
+	// ---> Chest-Software
 	virtual	void		BuildTransformations( CStudioHdr *hdr, Vector *pos, Quaternion q[], const matrix3x4_t& cameraTransform, int boneMask, CBoneBitList &boneComputed );
 
 	LadderMove_t		*GetLadderMove() { return &m_HL2Local.m_LadderMove; }
@@ -56,9 +60,11 @@ public:
 
 	bool				IsWeaponLowered( void ) { return m_HL2Local.m_bWeaponLowered; }
 
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	virtual void	HandleSpeedChanges( CMoveData *mv );
 	virtual void	ReduceTimers( CMoveData *mv );
 	bool CanSprint();
+	// ---> Chest-Software
 
 public:
 
@@ -66,9 +72,11 @@ public:
 	EHANDLE				m_hClosestNPC;
 	float				m_flSpeedModTime;
 	bool				m_fIsSprinting;
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	bool m_bSprintAllowed;
     float m_flWeaponPickupProgress = -1.0f;
 	float m_flFlashlightPowerDrainScale;
+	// ---> Chest-Software
 
 private:
 	C_BaseHLPlayer( const C_BaseHLPlayer & ); // not defined, not accessible
@@ -83,6 +91,7 @@ private:
 	bool				m_bPlayUseDenySound;		// Signaled by PlayerUse, but can be unset by HL2 ladder code...
 	float				m_flSpeedMod;
 	float				m_flExitSpeedMod;
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	QAngle m_angBodyRender;
 	float m_flServerAnimationCycle = 0.0f;
 	float m_flServerAnimationPose[MAXSTUDIOPOSEPARAM] = {};
@@ -92,6 +101,7 @@ private:
 	int m_nServerAnimationParity = -1;
 	CInterpolatedVar<float> m_ivServerAnimationCycle;
 	CInterpolatedVarArray<float, MAXSTUDIOPOSEPARAM> m_ivServerAnimationPose;
+	// ---> Chest-Software
 
 
 friend class CHL2GameMovement;

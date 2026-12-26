@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Chest-Software (REKISX)
+// SPDX-License-Identifier: LicenseRef-MITNC-1.0
 // Alien Swarm near/far focus model on the SDK 2013 linear-depth pass.
 sampler Frame : register(s0);
 sampler Depth : register(s1);

@@ -10,18 +10,23 @@
 
 $Group "gamedlls"
 {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     "lua51"
     "lua_bit"
 	"gamepadui"
+// ---> Chest-Software
 	"client"
 	"server"
 }
 
 $Group "game"
 {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    "shaderapidx11" [$WIN64]
     "lua51"
     "lua_bit"
     "gamepadui"
+// ---> Chest-Software
 	"client"
 	"launcher_main"
 	"mathlib"
@@ -40,13 +45,19 @@ $Group "shaders"
 
 $Group "everything"
 {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    "mallet" [$WIN64]
+    "shaderapidx11" [$WIN64]
     "lua51"
     "lua_bit"
     "gamepadui"
+// ---> Chest-Software
 	"captioncompiler"
 	"client"
 	"fgdlib"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	"lzma"
+// ---> Chest-Software
 	"glview"
 	"height2normal"
 	"launcher_main"
@@ -84,8 +95,10 @@ $Group "dedicated"
 	"tier1"
 }
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 $Group "tools"
 {
+    "mallet" [$WIN64]
 	"captioncompiler"
 	"fgdlib"
 	"lzma"
@@ -105,3 +118,10 @@ $Group "tools"
 	"vvis_launcher"
 }
 
+// Native DX11 MaterialSystem is CMake-only. VPC builds the standalone ShaderAPI without it.
+
+$Group "dx11"
+{
+    "shaderapidx11" [$WIN64]
+}
+// ---> Chest-Software

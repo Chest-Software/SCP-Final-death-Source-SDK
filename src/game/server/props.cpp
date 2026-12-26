@@ -2247,6 +2247,7 @@ void CDynamicProp::PropSetAnim( const char *szAnim )
 //------------------------------------------------------------------------------
 void CDynamicProp::InputSetAnimation( inputdata_t &inputdata )
 {
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	const char *animation = inputdata.value.String();
 	PropSetAnim( animation );
 #ifdef LUA_SDK
@@ -2260,6 +2261,7 @@ void CDynamicProp::InputSetAnimation( inputdata_t &inputdata )
 			EmitSound( "scp/sfx/door/doorclose1.wav" );
 	}
 #endif
+	// ---> Chest-Software
 }
 
 //------------------------------------------------------------------------------

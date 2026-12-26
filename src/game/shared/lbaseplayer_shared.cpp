@@ -13,10 +13,14 @@
 #include "lbaseplayer_shared.h"
 #ifdef CLIENT_DLL
 #include "lc_baseanimating.h"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #include "hl2/c_basehlplayer.h"
+// ---> Chest-Software
 #else
 #include "lbaseanimating.h"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #include "hl2/hl2_player.h"
+// ---> Chest-Software
 #endif
 #include "lbasecombatweapon_shared.h"
 #include "lbaseentity_shared.h"
@@ -133,6 +137,7 @@ static int CBasePlayer_EyeVectors (lua_State *L) {
 static int CBasePlayer_FindUseEntity (lua_State *L) {
   CBaseEntity *pUseEntity = luaL_checkplayer(L, 1)->FindUseEntity();
   lua_pushentity(L, pUseEntity);
+  // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
   return 1;
 }
 
@@ -144,6 +149,7 @@ static int CBasePlayer_IsSprinting(lua_State *state)
     CHL2_Player *player = dynamic_cast<CHL2_Player *>(luaL_checkplayer(state, 1));
 #endif
     lua_pushboolean(state, player && player->IsSprinting());
+  // ---> Chest-Software
     return 1;
 }
 
@@ -939,7 +945,9 @@ static const luaL_Reg CBasePlayermeta[] = {
   {"EyePositionAndVectors", CBasePlayer_EyePositionAndVectors},
   {"EyeVectors", CBasePlayer_EyeVectors},
   {"FindUseEntity", CBasePlayer_FindUseEntity},
+  // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
   {"IsSprinting", CBasePlayer_IsSprinting},
+  // ---> Chest-Software
   {"GetActiveWeapon", CBasePlayer_GetActiveWeapon},
   {"GetAmmoCount", CBasePlayer_GetAmmoCount},
   {"GetAutoaimVector", CBasePlayer_GetAutoaimVector},

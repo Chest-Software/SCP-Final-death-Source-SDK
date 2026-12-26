@@ -109,7 +109,9 @@ public:
 		return BaseClass::ShouldDrawHeadLabels();
 	}
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #if defined(LUA_SDK) && defined(CLIENT_DLL)
+// ---> Chest-Software
 	virtual void Think(void);
 #endif
 

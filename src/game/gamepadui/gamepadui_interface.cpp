@@ -1,24 +1,31 @@
 #include "gamepadui_interface.h"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #include "gamepadui_savegame.h"
 #include "gamepadui_mode.h"
+// ---> Chest-Software
 #include "gamepadui_basepanel.h"
 #include "gamepadui_mainmenu.h"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #include "gamepadui_language.h"
 #include "gamepadui_loading.h"
 #include "gamepadui_news.h"
+// ---> Chest-Software
 
 #include "vgui/ILocalize.h"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #include "matsys_controls/matsyscontrols.h"
 #include "materialsystem/materialsystem_config.h"
 #include "icommandline.h"
 #include "inputsystem/iinputsystem.h"
 #include "vgui/ISurface.h"
+// ---> Chest-Software
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 
 static CDllDemandLoader s_GameUI( "GameUI" );
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 static void ConsolePreferenceChanged( IConVar *var, const char *, float )
 {
     ConVarRef enabled( var );
@@ -37,6 +44,7 @@ CON_COMMAND( scp_toggleconsole, "Open or close the developer console." )
 {
     GamepadUI::GetInstance().ToggleConsole();
 }
+// ---> Chest-Software
 
 EXPOSE_SINGLE_INTERFACE_GLOBALVAR( GamepadUI, IGamepadUI, GAMEPADUI_INTERFACE_VERSION, GamepadUI::GetInstance() );
 
@@ -56,11 +64,15 @@ void GamepadUI::Initialize( CreateInterfaceFn factory )
     ConnectTier2Libraries( &factory, 1 );
     ConVar_Register( FCVAR_CLIENTDLL );
     ConnectTier3Libraries( &factory, 1 );
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     // Model browser previews use the separate matsys_controls interface table.
     vgui::VGui_InitMatSysInterfacesList( "GamepadUI", &factory, 1 );
+    // ---> Chest-Software
 
     m_pEngineClient           = (IVEngineClient*)         factory( VENGINE_CLIENT_INTERFACE_VERSION, NULL );
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     m_pInputSystem            = (IInputSystem*)           factory( INPUTSYSTEM_INTERFACE_VERSION, NULL );
+    // ---> Chest-Software
     m_pEngineSound            = (IEngineSound*)           factory( IENGINESOUND_CLIENT_INTERFACE_VERSION, NULL );
     m_pEngineVGui             = (IEngineVGui*)            factory( VENGINE_VGUI_VERSION, NULL );
     m_pGameUIFuncs            = (IGameUIFuncs*)           factory( VENGINE_GAMEUIFUNCS_VERSION, NULL );
@@ -93,7 +105,9 @@ void GamepadUI::Initialize( CreateInterfaceFn factory )
 
     g_pVGuiLocalize->AddFile( "resource/gameui_%language%.txt", "GAME", true );
     g_pVGuiLocalize->AddFile( "resource/deck_%language%.txt", "GAME", true );
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     GamepadUILoadSavedLanguage();
+    // ---> Chest-Software
 
 #ifdef HL2_RETAIL // not necessary on SDK2013 (Madi)
     SteamAPI_InitSafe();
@@ -111,12 +125,15 @@ void GamepadUI::Initialize( CreateInterfaceFn factory )
     GamepadUI_Log( "Overriding menu.\n" );
 
     m_pGameUI->SetMainMenuOverride( GetBaseVPanel() );
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     GamepadUILoadingInitialize();
+    // ---> Chest-Software
 
     m_pAnimationController = new vgui::AnimationController( m_pBasePanel );
     m_pAnimationController->SetProportional( false );
 
     GetMainMenu()->Activate();
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     if ( !CommandLine()->FindParm( "+map" ) && !CommandLine()->FindParm( "+map_background" ) &&
          !CommandLine()->FindParm( "+load" ) && !CommandLine()->FindParm( "+connect" ) )
         GamepadUIQueueMenuBackground();
@@ -146,19 +163,24 @@ void GamepadUI::UpdateMenuInput()
             ToggleConsole();
     }
     m_bConsoleKeyDown = down;
+    // ---> Chest-Software
 }
 
 void GamepadUI::Shutdown()
 {
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     GamepadUINewsShutdown();
     GamepadUIModesShutdown();
     GamepadUILoadingShutdown();
+    // ---> Chest-Software
     if ( m_pGameUI )
         m_pGameUI->SetMainMenuOverride( NULL );
 
     if ( m_pBasePanel )
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     {
         m_pBasePanel->ReleaseBackgroundMusic();
+    // ---> Chest-Software
         m_pBasePanel->DeletePanel();
     }
 
@@ -175,6 +197,8 @@ void GamepadUI::Shutdown()
 
 void GamepadUI::OnUpdate( float flFrametime )
 {
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    if (m_pBasePanel) m_pBasePanel->SyncToViewport();
     GamepadUISessionUpdate();
     UpdateMenuInput();
     if ( IsInBackgroundLevel() && m_pEngineClient->IsInGame() &&
@@ -199,10 +223,12 @@ void GamepadUI::OnUpdate( float flFrametime )
     }
     GamepadUISaveGameUpdate();
     GamepadUINewsUpdate();
+    // ---> Chest-Software
     if ( m_pAnimationController )
         m_pAnimationController->UpdateAnimations( GetTime() );
 }
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 void GamepadUI::RefreshVideoLayout()
 {
     int width, height;
@@ -230,28 +256,35 @@ void GamepadUI::RefreshVideoLayout()
     SCPUIClearTextFonts();
     m_pBasePanel->InvalidateLayout( false, true );
 }
+// ---> Chest-Software
 
 void GamepadUI::OnLevelInitializePreEntity()
 {
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     m_bShowBackgroundMenu = false;
     m_flNextBackgroundUnpause = 0.0;
     GamepadUICancelMenuBackground();
     m_pBasePanel->ReleaseBackgroundMusic();
+    // ---> Chest-Software
 }
 
 void GamepadUI::OnLevelInitializePostEntity()
 {
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     m_bShowBackgroundMenu = m_pEngineClient->IsLevelMainMenuBackground();
+    // ---> Chest-Software
     m_pBasePanel->OnMenuStateChanged();
     GetMainMenu()->OnMenuStateChanged();
 }
 
 void GamepadUI::OnLevelShutdown()
 {
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     m_bShowBackgroundMenu = false;
     if ( !m_pEngineClient->IsLevelMainMenuBackground() )
         GamepadUIQueueMenuBackground();
     m_pBasePanel->ReleaseBackgroundMusic();
+    // ---> Chest-Software
 
     if ( m_pAnimationController )
     {
@@ -264,7 +297,9 @@ void GamepadUI::OnLevelShutdown()
 
 void GamepadUI::VidInit()
 {
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     m_bVideoRefreshPending = true;
+    // ---> Chest-Software
 }
 
 

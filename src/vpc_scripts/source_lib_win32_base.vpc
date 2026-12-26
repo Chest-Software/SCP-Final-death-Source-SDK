@@ -26,7 +26,9 @@ $Configuration
 	$General
 	{
 		$TargetName	"$OUTLIBNAME"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 		$OutputDirectory "$OUTLIBDIR"
+// ---> Chest-Software
 	}
 
 

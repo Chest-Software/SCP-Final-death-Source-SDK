@@ -324,7 +324,9 @@ void GamepadUIBonusMapsPanel::OnThink()
 void GamepadUIBonusMapsPanel::ApplySchemeSettings( vgui::IScheme* pScheme )
 {
     BaseClass::ApplySchemeSettings( pScheme );
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     m_hGoalFont = SCPUIGetTextFont( vgui::surface(), pScheme, "Goal.Font", true );
+    // ---> Chest-Software
 
     if (GamepadUI::GetInstance().GetScreenRatio() != 1.0f)
     {

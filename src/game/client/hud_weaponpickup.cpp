@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Chest-Software (REKISX)
+// SPDX-License-Identifier: LicenseRef-MITNC-1.0
 #include "cbase.h"
 #include "hudelement.h"
 #include "hud.h"
@@ -14,6 +16,7 @@ class CHudWeaponPickup : public CHudElement, public vgui::Panel
 public:
     CHudWeaponPickup(const char *name) : CHudElement(name), BaseClass(NULL, "HudWeaponPickup")
     {
+        SetLayoutInCode();
         SetParent(g_pClientMode->GetViewport());
         SetPaintBackgroundEnabled(false);
         SetMouseInputEnabled(false);

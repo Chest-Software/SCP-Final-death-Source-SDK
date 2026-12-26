@@ -12,7 +12,9 @@
 #include "lbaseentity_shared.h"
 #include "lbaseplayer_shared.h"
 #include "lgametrace.h"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #include "recipientfilter.h"
+// ---> Chest-Software
 #include "mathlib/lvector.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
@@ -356,6 +358,7 @@ static int luasrc_UTIL_ValidateSoundName (lua_State *L) {
   UTIL_ValidateSoundName((string_t &)name, luaL_checkstring(L, 2));
   lua_pushstring(L, name);
   return 1;
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 }
 
 static int luasrc_SendLuaMessage( lua_State *L )
@@ -376,6 +379,7 @@ static int luasrc_SendLuaMessage( lua_State *L )
   WRITE_STRING( payload );
   MessageEnd();
   return 0;
+// ---> Chest-Software
 }
 
 static int luasrc_ClientPrint (lua_State *L) {
@@ -521,7 +525,9 @@ static const luaL_Reg util_funcs[] = {
   // {"UTIL_ValidateSoundName",  luasrc_UTIL_ValidateSoundName},
   {"ValidateSoundName",  luasrc_UTIL_ValidateSoundName},
   {"ClientPrint",  luasrc_ClientPrint},
+  // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
   {"SendLuaMessage", luasrc_SendLuaMessage},
+  // ---> Chest-Software
   // {"UTIL_SayText",  luasrc_UTIL_SayText},
   {"SayText",  luasrc_UTIL_SayText},
   // {"UTIL_SayTextAll",  luasrc_UTIL_SayTextAll},

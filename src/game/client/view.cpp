@@ -1090,7 +1090,10 @@ void CViewRender::Render( vrect_t *rect )
 
 	    ToolFramework_AdjustEngineViewport( vr.x, vr.y, vr.width, vr.height );
 
-	    float flViewportScale = mat_viewportscale.GetFloat();
+	    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	    extern float SCPViewportScale(float);
+        float flViewportScale = SCPViewportScale(mat_viewportscale.GetFloat());
+	    // ---> Chest-Software
 
 		viewEye.m_nUnscaledX = vr.x;
 		viewEye.m_nUnscaledY = vr.y;

@@ -53,7 +53,9 @@ void GamepadUIGenericConfirmationPanel::ApplySchemeSettings( vgui::IScheme* pSch
 {
     BaseClass::ApplySchemeSettings( pScheme );
 
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     m_hGenericConfirmationFont = SCPUIGetTextFont( vgui::surface(), pScheme, m_pszGenericConfirmationFontName, true );
+    // ---> Chest-Software
 }
 
 void GamepadUIGenericConfirmationPanel::PaintText()

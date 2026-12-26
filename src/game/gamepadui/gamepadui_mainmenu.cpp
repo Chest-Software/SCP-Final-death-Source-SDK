@@ -1,12 +1,14 @@
 #include "gamepadui_interface.h"
 #include "gamepadui_basepanel.h"
 #include "gamepadui_mainmenu.h"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #include "gamepadui_language.h"
 #include "gamepadui_news.h"
 #include "../shared/scp_gamemode_config.h"
 #include "../shared/scp_gamemode_content.h"
 #include "gamepadui_adminmenu.h"
 #include "gamepadui_mode.h"
+// ---> Chest-Software
 
 #include "vgui/ISurface.h"
 #include "vgui/ILocalize.h"
@@ -20,6 +22,7 @@
 #define GAMEPADUI_MAINMENU_SCHEME GAMEPADUI_RESOURCE_FOLDER "schememainmenu.res"
 #define GAMEPADUI_MAINMENU_FILE GAMEPADUI_RESOURCE_FOLDER "mainmenu.res"
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 namespace
 {
 // Keep this menu addition entirely in C++; no new resource or project files are needed.
@@ -221,6 +224,7 @@ public:
 private:
     bool m_bSquare;
 };
+// ---> Chest-Software
 
 GamepadUIMainMenu::GamepadUIMainMenu( vgui::Panel* pParent )
     : BaseClass( pParent, "MainMenu" )
@@ -241,9 +245,11 @@ GamepadUIMainMenu::GamepadUIMainMenu( vgui::Panel* pParent )
 
     LoadMenuButtons();
 
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     RefreshMenuLanguage();
 
     m_pNewsPanel = GamepadUICreateNewsPanel( this );
+    // ---> Chest-Software
 
     SetFooterButtons( FooterButtons::Select, FooterButtons::Select );
 }
@@ -264,6 +270,7 @@ void GamepadUIMainMenu::LoadMenuButtons()
         {
             for ( KeyValues* pData = pDataFile->GetFirstSubKey(); pData != NULL; pData = pData->GetNextKey() )
             {
+                // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
                 const bool bQuit = !V_stricmp( pData->GetName(), "Quit" );
                 const bool bMode = !V_stricmp( pData->GetName(), "Mode" );
                 const bool bLanguage = !V_stricmp( pData->GetName(), "Language" );
@@ -273,15 +280,18 @@ void GamepadUIMainMenu::LoadMenuButtons()
                         pData->GetString( "command", "" ), pData->GetString( "text", "" ), bLanguage )
                     : new GamepadUIButton( this, this,
                     pData->GetString( "scheme", GAMEPADUI_MAINMENU_SCHEME ),
+                // ---> Chest-Software
                     pData->GetString( "command" ),
                     pData->GetString( "text", "Sample Text" ),
                     pData->GetString( "description", "" ) );
                 pButton->SetPriority( V_atoi( pData->GetString( "priority", "0" ) ) );
+                // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
                 pButton->SetName( pData->GetName() );
                 pButton->m_bMainMenuAlignRight = pData->GetBool( "align_right", false );
                 if ( bQuit ) m_pQuitButton = pButton;
                 if ( bMode ) m_pModeButton = pButton;
                 if ( bLanguage ) m_pLanguageButton = pButton;
+                // ---> Chest-Software
                 pButton->SetVisible( true );
 
                 const char* pFamily = pData->GetString( "family", "all" );
@@ -295,6 +305,7 @@ void GamepadUIMainMenu::LoadMenuButtons()
         pDataFile->deleteThis();
     }
 
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     GamepadUIButton* returnButton = new GamepadUIButton( this, this,
         GAMEPADUI_MAINMENU_SCHEME, RETURN_MENU_COMMAND, GetReturnMenuText(), L"" );
     returnButton->SetName( RETURN_MENU_BUTTON );
@@ -306,7 +317,9 @@ void GamepadUIMainMenu::LoadMenuButtons()
     m_pAdminButton->SetName( "AdminMenuButton" );
     m_pAdminButton->SetPriority( 1 );
     m_Buttons[GamepadUIMenuStates::InGame].AddToTail( m_pAdminButton );
+    // ---> Chest-Software
     UpdateButtonVisibility();
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 }
 
 void GamepadUIMainMenu::RefreshMenuLanguage()
@@ -340,6 +353,7 @@ void GamepadUIMainMenu::RefreshMenuLanguage()
     if ( m_pLanguageButton )
         m_pLanguageButton->GetButtonText().SetText( GamepadUIGetLanguageCode() );
     SetFooterButtons( FooterButtons::Select, FooterButtons::Select );
+// ---> Chest-Software
 }
 
 void GamepadUIMainMenu::ApplySchemeSettings( vgui::IScheme* pScheme )
@@ -351,32 +365,43 @@ void GamepadUIMainMenu::ApplySchemeSettings( vgui::IScheme* pScheme )
     SetBounds( 0, 0, nParentW, nParentH );
 
     const char *pImage = pScheme->GetResourceString( "Logo.Image" );
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     m_LogoImage.Cleanup();
+    // ---> Chest-Software
     if ( pImage && *pImage )
         m_LogoImage.SetImage( pImage );
     m_hLogoFont = pScheme->GetFont( "Logo.Font", true );
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     m_hModeBadgeFont = SCPUIGetTextFont( vgui::surface(), pScheme, "Logo.Mode.Font", true );
     m_ModePresentationRevision = -1;
+    // ---> Chest-Software
 }
 
 void GamepadUIMainMenu::LayoutMainMenu()
 {
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     // Keep the original menu and logo position after detaching Quit from the stack.
     int nY = GetCurrentButtonOffset() + ( m_pQuitButton ? m_flQuitStackReserve : 0 );
     int nTopLeftY = -1;
+    // ---> Chest-Software
     CUtlVector<GamepadUIButton*>& currentButtons = GetCurrentButtons();
     for ( GamepadUIButton *pButton : currentButtons )
     {
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
         if ( !pButton->IsVisible() || pButton->m_bMainMenuAlignRight || pButton == m_pQuitButton ||
              pButton == m_pModeButton || pButton == m_pLanguageButton )
             continue;
+        // ---> Chest-Software
 
         nY += pButton->GetTall();
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
         nTopLeftY = GetTall() - nY;
         pButton->SetPos( int( m_flButtonsOffsetX ), nTopLeftY );
+        // ---> Chest-Software
         nY += m_flButtonSpacing;
     }
 
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     // Right-hand buttons start on the same row as the top left-hand button.
     int nRightY = nTopLeftY;
     for ( int i = currentButtons.Count() - 1; i >= 0; --i )
@@ -410,10 +435,12 @@ void GamepadUIMainMenu::LayoutMainMenu()
     if ( m_pLanguageButton )
         m_pLanguageButton->SetPos( Max( 0, nNewsLeft - ( bMainMenu && m_pModeButton ? m_pModeButton->GetWide() : 0 ) - m_pLanguageButton->GetWide() ),
                                   Max( 0, GetTall() - m_pLanguageButton->GetTall() ) );
+    // ---> Chest-Software
 }
 
 void GamepadUIMainMenu::PaintLogo()
 {
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     if ( GamepadUIGetModeConfig()->GetBool("hide_logo") ) return;
     if ( m_LogoImage.IsValid() )
     {
@@ -457,6 +484,7 @@ void GamepadUIMainMenu::PaintLogo()
         PaintCoopBadge( nX, nBottom + Max( 2, nMargin / 4 ), nAvailableW );
         return;
     }
+    // ---> Chest-Software
 
     vgui::surface()->DrawSetTextColor( m_colLogoColor );
     vgui::surface()->DrawSetTextFont( m_hLogoFont );
@@ -482,6 +510,7 @@ void GamepadUIMainMenu::PaintLogo()
 
         nLogoY -= nLogoH[ i ];
     }
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     PaintCoopBadge( int( m_flLogoOffsetX ) + nMaxLogosW + 16, GetTall() - int( GetCurrentLogoOffset() ) - nTotalLogosH, GetWide() / 4 );
 }
 
@@ -525,23 +554,45 @@ void GamepadUIMainMenu::RefreshModePresentation()
     }
     m_flLogoImageUVWidth=config->GetFloat("logo_uv_width",config->FindKey("logo") ? 1.0f : (float)atof(scheme->GetResourceString("Logo.Image.UVWidth")));
     m_flLogoImageUVHeight=config->GetFloat("logo_uv_height",config->FindKey("logo") ? 1.0f : (float)atof(scheme->GetResourceString("Logo.Image.UVHeight")));
+    // ---> Chest-Software
 }
 
 void GamepadUIMainMenu::OnThink()
 {
     BaseClass::OnThink();
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     if ( m_ModePresentationRevision != GamepadUIModeRevision() || V_strcmp(m_PresentationMode,GamepadUIGetModeId()) ) RefreshModePresentation();
     if ( m_bAdminAllowed != GamepadUICanOpenAdminMenu() )
         UpdateButtonVisibility();
+    // ---> Chest-Software
 
     LayoutMainMenu();
 }
 
 void GamepadUIMainMenu::Paint()
 {
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    // Only the disconnected main menu owns this backdrop. Never cover a
+    // running game, an explicit map_background, or the real loading panel.
+    if ( GamepadUIUsesStaticMenu() && GetCurrentMenuState() == GamepadUIMenuStates::MainMenu &&
+         !GamepadUI::GetInstance().GetEngineClient()->IsInGame() &&
+         !GamepadUI::GetInstance().GetEngineClient()->IsDrawingLoadingImage() )
+    {
+        vgui::ISurface* surface = vgui::surface();
+        surface->DrawSetTexture( -1 );
+        surface->DrawSetColor( Color( 17, 24, 25, 255 ) );
+        surface->DrawFilledRect( 0, 0, GetWide(), GetTall() );
+        // A quiet split behind the existing SCP logo and functional controls.
+        surface->DrawSetColor( Color( 24, 35, 35, 255 ) );
+        surface->DrawFilledRect( 0, 0, GetNewsLeft(), GetTall()/3 );
+        surface->DrawSetColor( Color( 56, 76, 72, 255 ) );
+        surface->DrawFilledRect( 0, GetTall()/3, GetNewsLeft(), GetTall()/3 + 1 );
+    }
+    // ---> Chest-Software
     BaseClass::Paint();
     PaintLogo();
 
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     if ( GetCurrentMenuState() == GamepadUIMenuStates::MainMenu )
     {
         const int nNewsLeft = GetNewsLeft();
@@ -551,10 +602,12 @@ void GamepadUIMainMenu::Paint()
         vgui::surface()->DrawSetColor( m_colNewsBorder );
         vgui::surface()->DrawFilledRect( nNewsLeft, 0, nNewsLeft + 1, GetTall() );
     }
+    // ---> Chest-Software
 }
 
 void GamepadUIMainMenu::OnCommand( char const* pCommand )
 {
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     if ( !pCommand || !*pCommand )
         return;
     if ( !V_strcmp( pCommand, "admin_menu" ) )
@@ -567,6 +620,7 @@ void GamepadUIMainMenu::OnCommand( char const* pCommand )
         OpenReturnMenuDialog( this );
         return;
     }
+    // ---> Chest-Software
     if ( StringHasPrefixCaseSensitive( pCommand, "cmd " ) )
     {
         const char* pszClientCmd = &pCommand[ 4 ];
@@ -587,14 +641,18 @@ void GamepadUIMainMenu::OnSetFocus()
 
 void GamepadUIMainMenu::OnMenuStateChanged()
 {
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     m_ModePresentationRevision=-1;
+    // ---> Chest-Software
     UpdateGradients();
     UpdateButtonVisibility();
 }
 
 void GamepadUIMainMenu::UpdateButtonVisibility()
 {
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     m_bAdminAllowed = GamepadUICanOpenAdminMenu();
+    // ---> Chest-Software
     for ( CUtlVector<GamepadUIButton*>& buttons : m_Buttons )
     {
         for ( GamepadUIButton* pButton : buttons )
@@ -607,13 +665,16 @@ void GamepadUIMainMenu::UpdateButtonVisibility()
     CUtlVector<GamepadUIButton*>& currentButtons = GetCurrentButtons();
     currentButtons.Sort( []( GamepadUIButton* const* a, GamepadUIButton* const* b ) -> int
     {
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
         const int nA = ( *a )->GetPriority();
         const int nB = ( *b )->GetPriority();
         return nA < nB ? -1 : ( nA > nB ? 1 : 0 );
+        // ---> Chest-Software
     });
 
     // Reset all directions when moving between the main menu and the pause menu.
     for ( GamepadUIButton* pButton : currentButtons )
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     {
         pButton->SetNavUp( static_cast<vgui::Panel*>( nullptr ) );
         pButton->SetNavDown( static_cast<vgui::Panel*>( nullptr ) );
@@ -671,6 +732,7 @@ void GamepadUIMainMenu::UpdateButtonVisibility()
         leftColumn[0]->NavigateTo();
     else if ( !currentButtons.IsEmpty() )
         currentButtons.Tail()->NavigateTo();
+    // ---> Chest-Software
 }
 
 void GamepadUIMainMenu::OnKeyCodeReleased( vgui::KeyCode code )
@@ -719,6 +781,7 @@ float GamepadUIMainMenu::GetCurrentLogoOffset()
     return GetCurrentMenuState() == GamepadUIMenuStates::InGame ? m_flLogoOffsetYInGame : m_flLogoOffsetYMenu;
 }
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 int GamepadUIMainMenu::GetNewsLeft()
 {
     // The supplied design uses a 240 px sidebar at 720p; scale it with the viewport.
@@ -726,3 +789,4 @@ int GamepadUIMainMenu::GetNewsLeft()
     const int width = Clamp( int( m_flNewsWidth * GetTall() / 720.0f ), 0, GetWide() / 3 );
     return GetWide() - width;
 }
+// ---> Chest-Software

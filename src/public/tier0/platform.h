@@ -691,8 +691,15 @@ typedef unsigned int *LPDWORD;
 #endif
 
 #if ( defined(__SANITIZE_ADDRESS__) && __SANITIZE_ADDRESS__ )
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+#if defined(_MSC_VER) && !defined(__clang__)
+    #define NO_ASAN __declspec(no_sanitize_address)
+    #define NO_ASAN_FORCEINLINE NO_ASAN inline
+#else
+// ---> Chest-Software
 	#define NO_ASAN __attribute__((no_sanitize("address")))
 	#define NO_ASAN_FORCEINLINE NO_ASAN inline
+#endif
 #else
 	#define NO_ASAN
 	#define NO_ASAN_FORCEINLINE FORCEINLINE

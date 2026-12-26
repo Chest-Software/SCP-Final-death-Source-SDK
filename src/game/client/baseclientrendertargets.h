@@ -50,7 +50,9 @@ protected:
 
 	// Used for monitors
 	CTextureReference		m_CameraTexture;
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	CTextureReference m_SCPDepth, m_SCPDepthDummy;
+	// ---> Chest-Software
 
 	// Used for the HUD in stereo and head tracking mode
 	CTextureReference		m_UITexture;
