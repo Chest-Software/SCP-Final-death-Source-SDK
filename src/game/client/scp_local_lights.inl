@@ -18,11 +18,24 @@ namespace ScpLocal
 {
 static CUtlVector<dworldlight_t> baked;
 static char level[MAX_PATH];
-static bool active=false;
+static bool active=false, submitted=false;
 static ScpLight fogLights[4];
 struct RoomBounds { Vector origin,lo,hi; float radius,expiry; };
-static RoomBounds rooms[ScpLocalFrame::Capacity];
-static void ClearBounds(){ for(auto &r:rooms)r.radius=0; }
+// Keep bounds across ranking changes. A new light can replace the oldest
+// entry in its bucket without invalidating the other 95 visible lamps.
+static RoomBounds rooms[128][4];
+static RoomBounds &BoundsFor(const Vector &p,float radius) {
+    unsigned hash=2166136261u;
+    for(int k=0;k<3;k++)hash=(hash^unsigned(int(clamp(p[k],-65536.f,65536.f)*.25f)))*16777619u;
+    auto &bucket=rooms[(hash^(hash>>12))&127];
+    RoomBounds *oldest=&bucket[0];
+    for(auto &r:bucket){
+        if(r.radius==radius && r.origin==p)return r;
+        if(!r.radius || r.expiry<oldest->expiry)oldest=&r;
+    }
+    return *oldest;
+}
+static void ClearBounds(){ for(auto &bucket:rooms)for(auto &r:bucket)r.radius=0; }
 static void Load(const char *name) {
     if(!Q_stricmp(level,name)) return;
     baked.Purge();
@@ -66,30 +79,38 @@ static IScpLocalLights *API() {
     return factory?(IScpLocalLights*)factory("ScpLocalLights002",NULL):NULL;
 }
 static void Reset(){
-    if(active) { if(IScpLocalLights *api=API()) {ScpLocalFrame zero={}; Send(api,zero);} }
-    active=false; ClearBounds();
+    if(submitted) { if(IScpLocalLights *api=API()) {ScpLocalFrame zero={}; Send(api,zero);} }
+    submitted=active=false; ClearBounds();
 }
 static void Shutdown(){Reset();level[0]=0;baked.Purge();}
 static void Begin(const CViewSetup &v) {
-    if((!r_scp_dynamic_light.GetBool() && !scp_light_preview.GetBool()) || !engine->IsInGame() || engine->IsLevelMainMenuBackground() ||
+    const bool relight=r_scp_dynamic_light.GetBool() || scp_light_preview.GetBool();
+    // Keep material highlights when the screen trace is disabled. In baked
+    // mode only send nearby BSP lamps, leaving Source's own lights active.
+    static ConVarRef reflections("r_scp_reflections",true);
+    static ConVarRef hdr("r_hdr",true), ao("r_gtao_enable",true), aces("r_aces",true);
+    const bool highlights=reflections.IsValid() && (reflections.GetFloat()<=0 ||
+        (hdr.IsValid() && !hdr.GetBool()) || (ao.IsValid() && !ao.GetBool()) ||
+        (!relight && aces.IsValid() && aces.GetFloat()<=0));
+    if((!relight && !highlights) || !engine->IsInGame() || engine->IsLevelMainMenuBackground() ||
         building_cubemaps.GetBool() || v.m_bOrtho) { Reset(); return; }
     IScpLocalLights *api=API();
     if(!api) {active=false;return;}
     Load(engine->GetLevelName());
     ScpLocalFrame frame={};
-    frame.enabled=1;
+    frame.enabled=relight?(highlights?2.f:1.f):0.f;
     const int powerMode=clamp(scp_grid_mode.GetInt(),0,3);
     const float seconds=MAX(0.f,gpGlobals->curtime-scp_grid_time.GetFloat());
     frame.effects[3]=float(powerMode);
     if(powerMode)frame.hasWorld=1;
-    CUtlVector<Candidate> pool;
+    static CUtlVector<Candidate> pool;pool.RemoveAll();
     Vector view;AngleVectors(v.angles,&view);
     auto add=[&](Vector p,Vector rgb,float radius,Vector axis,float inner,float outer,int flags,float priority,float area=0.f){
         if(!p.IsValid()||!rgb.IsValid()||!axis.IsValid()||!IsFinite(radius)||radius<1||
            !IsFinite(inner)||!IsFinite(outer))return;
         const Vector delta=p-v.origin;
         const float dist=delta.Length();
-        if(dist>radius+2200 || DotProduct(delta,view)<-radius-.4f*dist)return;
+        if(dist>radius+(relight?2200:640) || DotProduct(delta,view)<-radius-.4f*dist)return;
         const float peak=MAX(rgb.x,MAX(rgb.y,rgb.z));
         if(peak<.001f || !IsFinite(peak))return;
         Candidate c;
@@ -108,6 +129,7 @@ static void Begin(const CViewSetup &v) {
         float atten=w.constant_attn+128*w.linear_attn+16384*w.quadratic_attn;
         float e=peak/(atten>0?atten:16384.f);
         float power=clamp(sqrtf(e*1.9f),.05f,1.8f);
+        if(!relight && (power<.2f || w.origin.z<v.origin.z-24.f))continue;
         Vector rgb=w.intensity*(power*Style(w.style)/peak);
         if(powerMode){
             if(powerMode==1)continue;
@@ -124,13 +146,14 @@ static void Begin(const CViewSetup &v) {
         add(w.origin,rgb,radius,cone?w.normal:vec3_origin,w.type==emit_surface?.88f:w.stopdot,
             cone?w.stopdot2:-2.f,0,1,w.type==emit_surface?18.f:0.f);
     }
-    CUtlVector<dlight_t> lamps;ScpEntityLamps(lamps);
+    static CUtlVector<dlight_t> lamps;lamps.RemoveAll();
+    if(relight)ScpEntityLamps(lamps);
     int entities=lamps.Count();
     // A dynamic-only VMF may have white placeholder lightmaps. Avoid
     // changing exposure when the last switchable lamp is turned off.
     if(!baked.Count() && entities) frame.hasWorld=1;
     dlight_t *live[MAX_DLIGHTS];
-    int count=effects->CL_GetActiveDLights(live);
+    int count=relight?effects->CL_GetActiveDLights(live):0;
     for(int i=0;i<count;i++){
         const dlight_t &d=*live[i];
         if(d.radius<=0||d.die<gpGlobals->curtime||(d.flags&DLIGHT_DISPLACEMENT_MASK))continue;
@@ -152,12 +175,12 @@ static void Begin(const CViewSetup &v) {
             spot?cosf(DEG2RAD(d.m_InnerAngle*.5f)):1,spot?cosf(DEG2RAD(d.m_OuterAngle*.5f)):-2.f,d.flags&3,2,i<entities?d.minlight:0.f);
     }
     C_BasePlayer *player=C_BasePlayer::GetLocalPlayer();
-    if(player&&player->IsEffectActive(EF_DIMLIGHT))
+    if(relight&&player&&player->IsEffectActive(EF_DIMLIGHT))
         add(v.origin,Vector(1.3f,1.24f,1.12f),960,view,.994f,.941f,0,100);
-    const int n=MIN(pool.Count(),int(ScpLocalFrame::Capacity));
+    const int n=MIN(pool.Count(),(relight?int(ScpLocalFrame::Capacity):16));
     if(n)std::partial_sort(pool.Base(),pool.Base()+n,pool.Base()+pool.Count(),Brighter);
     frame.count=float(n);
-    frame.shadows=r_scp_soft_shadows.GetBool();
+    frame.shadows=relight && r_scp_soft_shadows.GetBool();
     frame.effects[0]=r_scp_contact.GetBool();
     frame.effects[1]=r_scp_ssgi.GetBool();
     frame.effects[2]=r_scp_balance.GetBool();
@@ -169,10 +192,9 @@ static void Begin(const CViewSetup &v) {
     int casterCount=0;
     if(n && frame.shadows){
         struct Body {Vector center,box;float score; bool actor;};
-        CUtlVector<Body> bodies;
-        for(int j=1;j<=cl_entitylist->GetHighestEntityIndex();++j){
-            C_BaseEntity *e=cl_entitylist->GetBaseEntity(j);
-            if(!e||e->IsDormant()||!e->IsSolid()||!e->GetModel()||e->IsEffectActive(EF_NODRAW))continue;
+        static CUtlVector<Body> bodies;bodies.RemoveAll();
+        for(C_BaseEntity *e=cl_entitylist->FirstBaseEntity();e;e=cl_entitylist->NextBaseEntity(e)){
+            if(e->entindex()<=0||e->IsDormant()||!e->IsSolid()||!e->GetModel()||e->IsEffectActive(EF_NODRAW))continue;
             bool actor=e->IsPlayer()||e->IsNPC();
             if(!actor && e->GetMoveType()==MOVETYPE_NONE)continue;
             Vector a,b;e->CollisionProp()->WorldSpaceAABB(&a,&b);
@@ -197,11 +219,24 @@ static void Begin(const CViewSetup &v) {
     Vector4D planes[2][17];
     for(int a=0;a<2;++a)for(int t=0;t<=(a?9:16);++t)
         for(int k=0;k<4;++k)planes[a][t][k]=(a?-1.f:1.f)*clip[a][k]+(1-2.f*t/(a?9:16))*clip[3][k];
+    // For sphere tests, convert the world radius to each plane's units.
+    float planeLength[2][17];
+    for(int a=0;a<2;++a)for(int t=0;t<=(a?9:16);++t){
+        const Vector4D &p=planes[a][t];
+        planeLength[a][t]=sqrtf(p.x*p.x+p.y*p.y+p.z*p.z);
+    }
+    // The spare tile word packs 3 axes x 16 slabs x 3 light banks.
+    // Clamp at both ends so distant geometry cannot lose any lights.
+    const bool clustered=n>=10;
+    if(clustered){
+        for(int k=0;k<3;++k)frame.lights[0].extra[1+k]=v.origin[k];
+        frame.lights[1].extra[1]=1;
+    }
     for(int i=0;i<n;++i){
         const Candidate &c=pool[i];ScpLocalLamp &l=frame.lights[i];
         l.position[3]=c.radius;l.energy[3]=c.outer;l.axis[3]=c.inner;l.lo[3]=float(c.flags);
         l.hi[3]=c.area;
-        if(fogCount<4 && !(c.flags&1) && (c.pos-v.origin).LengthSqr()>1){
+        if(relight && fogCount<4 && !(c.flags&1) && (c.pos-v.origin).LengthSqr()>1){
             ScpLight &f=fogLights[fogCount++];
             for(int k=0;k<3;++k){
                 f.position[k]=c.pos[k];f.color[k]=c.rgb[k]*5.5f;f.attenuation[k]=c.axis[k];
@@ -218,7 +253,7 @@ static void Begin(const CViewSetup &v) {
         l.extra[0]=float(blockers);
         // Refresh stationary room extents at 5 Hz. Moving lights cannot
         // reuse them. Stagger refresh to limit the cost of crowded views.
-        RoomBounds &r=rooms[i];
+        RoomBounds &r=BoundsFor(c.pos,c.radius);
         bool refresh=r.radius!=c.radius || r.origin!=c.pos || r.expiry<=gpGlobals->curtime;
         if(refresh){
             r.radius=c.radius; r.origin=c.pos;
@@ -234,23 +269,33 @@ static void Begin(const CViewSetup &v) {
             }
             l.lo[k]=r.lo[k]; l.hi[k]=r.hi[k];
         }
+        if(clustered)for(int k=0;k<3;k++){
+            float scale=k==2?1.f/48.f:1.f/96.f;
+            int begin=clamp(int((l.lo[k]-13-v.origin[k])*scale+8),0,15);
+            int end=clamp(int((l.hi[k]+13-v.origin[k])*scale+8),0,15);
+            for(int slab=begin;slab<=end;slab++)
+                frame.tiles[k*48+slab*3+i/32][3]|=1u<<(i%32);
+        }
         unsigned mask[2]={};
         for(int a=0;a<2;++a)for(int t=0;t<(a?9:16);++t){
             const Vector4D &left=planes[a][t], &right=planes[a][t+1];
             float x=left.w,y=-right.w;
+            float sx=x+(c.radius+1)*planeLength[a][t];
+            float sy=y+(c.radius+1)*planeLength[a][t+1];
             for(int k=0;k<3;++k){
+                sx+=left[k]*c.pos[k];sy-=right[k]*c.pos[k];
                 float lo=l.lo[k]-12,hi=l.hi[k]+12;
                 x+=left[k]*(left[k]>0?hi:lo);
                 y-=right[k]*(right[k]<0?hi:lo);
             }
-            if(x>=0&&y>=0)mask[a]|=1u<<t;
+            if(sx>=0&&sy>=0&&x>=0&&y>=0)mask[a]|=1u<<t;
         }
         for(int y=0;y<9;++y)if(mask[1]&(1u<<y))
             for(int x=0;x<16;++x)if(mask[0]&(1u<<x)){
                 frame.tiles[16*y+x][i/32]|=1u<<(i%32);++tileReferences;
             }
     }
-    Send(api,frame);active=true;
+    Send(api,frame);submitted=true;active=relight;
     if(r_scp_light_stats.GetBool()){
         static float next=0;
         if(gpGlobals->realtime>=next){next=gpGlobals->realtime+1;
@@ -258,4 +303,5 @@ static void Begin(const CViewSetup &v) {
     }
 }
 }
+bool ScpUsingLocalLights(){return ScpLocal::active;}
 // ---> Chest-Software

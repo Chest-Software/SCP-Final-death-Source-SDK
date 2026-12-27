@@ -11,6 +11,7 @@
 #include "d3d11_shader_shadow.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstring>
 #include <utility>
 #include <vector>
@@ -126,6 +127,51 @@ class DeviceManager final : public IShaderDeviceMgr, public IScpLocalLights
 {
 public:
     // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    // Private extension of PS b3. Keep the public client and SSR layout intact.
+    struct LightUpload {
+        ScpLocalFrame view;
+        float tint[96][4];
+        unsigned cells[12][16][16][4];
+    };
+    static void BinLights(LightUpload &data){
+        const auto &view=data.view;
+        const bool clustered=view.lights[1].extra[1]>0;
+        for(int i=0;i<96 && i<view.count;++i){
+            const auto &l=view.lights[i];
+            auto &t=data.tint[i];
+            const float *e=l.energy;
+            float spread=std::max({e[0],e[1],e[2]})-std::min({e[0],e[1],e[2]});
+            float neutral=std::max(0.f,1.f-3*spread);
+            t[0]=e[0]*(1-.21f*neutral);t[1]=e[1]*(1-.08f*neutral);t[2]=e[2];
+            t[3]=1.f/std::max(1.f,l.position[3]*l.position[3]);
+            if(!clustered)continue;
+            // Conservative squared distance from the emitter to each cell.
+            // First and last intervals are open to infinity on the outside.
+            float dist[3][16];
+            int lo[3],hi[3];
+            for(int k=0;k<3;k++){
+                int n=k==2?12:16;
+                float step=k==2?40.f:64.f;
+                float base=view.lights[0].extra[1+k]-step*(n/2);
+                lo[k]=n;hi[k]=-1;
+                for(int j=0;j<n;j++){
+                    float a=j?base+step*j-1:-1.e30f;
+                    float b=j+1<n?base+step*(j+1)+1:1.e30f;
+                    if(b<l.lo[k]-12 || a>l.hi[k]+12)continue;
+                    float delta=std::max(0.f,std::max(a-l.position[k],l.position[k]-b));
+                    dist[k][j]=delta*delta;
+                    lo[k]=std::min(j,lo[k]);hi[k]=j;
+                }
+            }
+            float radius2=l.position[3]*l.position[3];
+            for(int z=lo[2];z<=hi[2];z++)for(int y=lo[1];y<=hi[1];y++){
+                float remaining=radius2-dist[2][z]-dist[1][y];
+                if(remaining<=0)continue;
+                for(int x=lo[0];x<=hi[0];x++)
+                    if(dist[0][x]<remaining)data.cells[z][y][x][i/32]|=1u<<(i%32);
+            }
+        }
+    }
     void Submit(ScpLocalFrame frame) override
     {
         static_assert(sizeof(ScpLocalFrame)==16*(3+6*96+144+32));
@@ -135,11 +181,15 @@ public:
         if(!ctx)return;
         if(!m_device.lightGrid){
             D3D11_BUFFER_DESC desc={};
-            desc.ByteWidth=sizeof(ScpLocalFrame);
+            static_assert(sizeof(LightUpload)<=65536);
+            desc.ByteWidth=sizeof(LightUpload);
             desc.BindFlags=D3D11_BIND_CONSTANT_BUFFER;
             if(FAILED(device->CreateBuffer(&desc,nullptr,m_device.lightGrid.GetAddressOf())))return;
         }
-        ctx->UpdateSubresource(m_device.lightGrid.Get(),0,nullptr,&frame,0,0);
+        LightUpload upload={};
+        upload.view=frame;
+        BinLights(upload);
+        ctx->UpdateSubresource(m_device.lightGrid.Get(),0,nullptr,&upload,0,0);
     }
     // ---> Chest-Software
     DeviceManager() { m_shaderDevice.SetShaderAPI(&m_api); }

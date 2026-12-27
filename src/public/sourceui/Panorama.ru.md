@@ -18,7 +18,7 @@
 
 ### Пересборка главного меню
 
-Для изменений исходных TS, XML и SCSS в каталоге SDK `src/public/sourceui/panorama/` выполните `npm ci --ignore-scripts`, `npm test`, `npm run build` (Node 22). По умолчанию источники и результат находятся в `game/scp/panorama/` SDK. Для сборки прямо в каталоге установленной игры: `npm run build -- "C:\Users\REKISX\Desktop\scp\scpfd\scp\panorama"`. Команда перезаписывает подготовленные JS и CSS. Переносите постоянные изменения в TS и SCSS перед повторной сборкой. Node не нужен при запуске игры.
+Для изменений исходных TS, XML и SCSS в каталоге SDK `src/public/sourceui/panorama/` выполните `npm ci --ignore-scripts`, `npm test`, `npm run build` (Node 22). По умолчанию источники и результат находятся в `game/scp/panorama/` SDK. Для сборки прямо в каталоге установленной игры укажите свой путь к папке `panorama`. Пример команды для установки на диске D — `npm run build -- "D:\Games\scpfd\scp\panorama"`. Команда перезаписывает подготовленные JS и CSS. Переносите постоянные изменения в TS и SCSS перед повторной сборкой. Node не нужен при запуске игры.
 
 В `DocumentP2CE.generated.inl` попадает только реализация API из `runtime.ts` и `pages.ts`. После правок этой части пересоберите `vgui_controls`, затем `client` и `gamepadui` в Release x64 и обновите DLL в `scpfd/scp/bin/x64`.
 

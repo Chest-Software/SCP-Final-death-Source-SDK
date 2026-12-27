@@ -293,15 +293,6 @@ static void ControlGrid(const char *group,int mode)
     }
     Msg("Power grid %s mode %d lights %d\n",group,mode,count);
 }
-CON_COMMAND(scp_power,"scp_power <group|all> <on|off|emergency|failure>")
-{
-    if(!UTIL_IsCommandIssuedByServerAdmin())return;
-    const char *modes[]={"on","off","emergency","failure"};
-    if(args.ArgC()==3)for(int i=0;i<4;++i)if(!Q_stricmp(args[2],modes[i])){
-        ControlGrid(args[1],i);return;
-    }
-    Msg("scp_power <group|all> <on|off|emergency|failure>\n");
-}
 class CScpGrid:public CLogicalEntity
 {
     // ---> Chest-Software

@@ -9,6 +9,8 @@ struct ScpLocalLamp {
 struct ScpCaster {float center[4],extent[4];};
 struct ScpLocalFrame {
     enum { Capacity=96, Columns=16, Rows=9, Casters=16 };
+    // enabled: 0 baked (count>0 supplies floor glints only), 1 dynamic,
+    // 2 dynamic with material glints in place of screen-space reflections.
     float enabled,count,hasWorld,shadows;
     float screen[4],effects[4];
     ScpLocalLamp lights[Capacity];

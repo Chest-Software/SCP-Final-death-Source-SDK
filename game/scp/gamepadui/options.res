@@ -279,19 +279,86 @@
 				"options_from"	"displaymode"
 			}
 
-			"HUDAspectRatio"
+			"GraphicsQuality"
 			{
-				"text"			"#GameUI_HUDAspectRatio"
-				"type"			"wheelywheel"
-
-				"convar"		"_gamepadui_hudaspect"
-				"instantapply"	"1"
+				"text" "#SCPVideo_Quality"
+				"description" "#SCPVideo_Help"
+				"type" "wheelywheel"
+				"convar" "scp_graphics_quality"
 				"options"
 				{
-					"0"			"#GameUI_Achievement_Unlocked"
-					"1"			"#GameUI_AspectNormal"
-					"2"			"#GameUI_AspectWide16x9"
-					"3"			"#GameUI_AspectWide16x10"
+					"0" "#SCPVideo_Low"
+					"1" "#SCPVideo_Medium"
+					"2" "#SCPVideo_High"
+					"3" "#SCPVideo_Max"
+					"4" "#SCPVideo_Custom"
+				}
+			}
+
+			"Brightness"
+			{
+				"text" "#SCPVideo_Brightness"
+				"description" "#SCPVideo_BrightnessHelp"
+				"type" "slideyslide"
+				"convar" "r_aces"
+				"min" "50"
+				"max" "160"
+				"step" "5"
+				"textprecision" "0"
+			}
+
+			"VerticalSync"
+			{
+				"text"			"#GameUI_Wait_For_VSync"
+				"type"			"wheelywheel"
+				"convar"		"mat_vsync"
+
+				"options"
+				{
+					"0"		"#gameui_disabled"
+					"1"		"#gameui_enabled"
+				}
+			}
+
+			"FrameGeneration"
+			{
+				"text"			"#ColdUI_FrameGeneration"
+				"description" "#ColdFX_FG_help"
+				"type"			"wheelywheel"
+				"convar"		"r_framegen"
+
+				"options"
+				{
+					"0"		"#gameui_disabled"
+					"1" "Classic 2x"
+					"2" "Flux 2x"
+					"4" "Flux 4x"
+				}
+			}
+
+			"FOV"
+			{
+				"text"			"#GameUI_FOV"
+				"type"			"slideyslide"
+				"convar"		"fov_desired"
+
+				"min"			"75"
+				"max"			"120"
+				"step"			"5"
+
+				"textprecision" "0"
+			}
+
+			"MotionBlur"
+			{
+				"text"			"#GameUI_MotionBlur"
+				"type"			"wheelywheel"
+				"convar"		"mat_motion_blur_enabled"
+
+				"options"
+				{
+					"0"		"#gameui_disabled"
+					"1"		"#gameui_enabled"
 				}
 			}
 
@@ -308,38 +375,19 @@
 				}
 			}
 
-			"DynamicShadows"
+			"HUDAspectRatio"
 			{
-				"text"			"#SCPUI_DynamicShadows"
+				"text"			"#GameUI_HUDAspectRatio"
 				"type"			"wheelywheel"
-				"convar"		"r_flashlightdepthtexture"
 
+				"convar"		"_gamepadui_hudaspect"
+				"instantapply"	"1"
 				"options"
 				{
-					"0"		"#gameui_disabled"
-					"1"		"#gameui_enabled"
-				}
-			}
-
-			"AdvancedHeader"
-			{
-				"text"			"#GameUI_AdvancedNoEllipsis"
-				"type"			"headeryheader"
-				"advanced"		"1"
-			}
-
-			"ModelDetail"
-			{
-				"text"			"#GameUI_Model_Detail"
-				"type"			"wheelywheel"
-				"advanced"		"1"
-				"convar"		"r_rootlod"
-
-				"options"
-				{
-					"2"	"#gameui_low"
-					"1"	"#gameui_medium"
-					"0"	"#gameui_high"
+					"0"			"#GameUI_Achievement_Unlocked"
+					"1"			"#GameUI_AspectNormal"
+					"2"			"#GameUI_AspectWide16x9"
+					"3"			"#GameUI_AspectWide16x10"
 				}
 			}
 
@@ -347,7 +395,6 @@
 			{
 				"text"			"#GameUI_Texture_Detail"
 				"type"			"wheelywheel"
-				"advanced"		"1"
 				"convar"		"mat_picmip"
 
 				"options"
@@ -359,11 +406,24 @@
 				}
 			}
 
+			"ModelDetail"
+			{
+				"text"			"#GameUI_Model_Detail"
+				"type"			"wheelywheel"
+				"convar"		"r_rootlod"
+
+				"options"
+				{
+					"2"	"#gameui_low"
+					"1"	"#gameui_medium"
+					"0"	"#gameui_high"
+				}
+			}
+
 			"ShaderDetail"
 			{
 				"text"			"#GameUI_Shader_Detail"
 				"type"			"wheelywheel"
-				"advanced"		"1"
 				"convar"		"mat_reducefillrate"
 
 				"options"
@@ -377,7 +437,6 @@
 			{
 				"text"			"#GameUI_Water_Detail"
 				"type"			"wheelywheel"
-				"advanced"		"1"
 				"convar"		"_gamepadui_water_detail"
 
 				"options"
@@ -392,7 +451,6 @@
 			{
 				"text"			"#GameUI_Shadow_Detail"
 				"type"			"wheelywheel"
-				"advanced"		"1"
 				"convar"		"_gamepadui_shadow_detail"
 
 				"options"
@@ -403,11 +461,33 @@
 				}
 			}
 
+			"Antialiasing"
+			{
+				"text"			"#GameUI_Antialiasing_Mode"
+				"type"			"wheelywheel"
+				"convar"		"_gamepadui_antialiasing"
+
+				"options_from"	"antialiasing"
+			}
+
+			"HDR"
+			{
+				"text"			"#GameUI_HDR"
+				"type"			"wheelywheel"
+				"convar"		"mat_hdr_level"
+
+				"options"
+				{
+					"0"		"#GameUI_hdr_level0"
+					"1"		"#GameUI_hdr_level1"
+					"2"		"#GameUI_hdr_level2"
+				}
+			}
+
 			"ColorCorrection"
 			{
 				"text"			"#GameUI_Color_Correction"
 				"type"			"wheelywheel"
-				"advanced"		"1"
 				"convar"		"mat_colorcorrection"
 
 				"options"
@@ -417,14 +497,17 @@
 				}
 			}
 
-			"Antialiasing"
+			"MulticoreRendering"
 			{
-				"text"			"#GameUI_Antialiasing_Mode"
+				"text"			"#GameUI_MulticoreRendering"
 				"type"			"wheelywheel"
-				"advanced"		"1"
-				"convar"		"_gamepadui_antialiasing"
+				"convar"		"mat_queue_mode"
 
-				"options_from"	"antialiasing"
+				"options"
+				{
+					"0"		"#gameui_disabled"
+					"-1"	"#gameui_enabled"
+				}
 			}
 
 			"Scaling"
@@ -458,39 +541,44 @@
 				"textprecision" "0"
 			}
 
-			"r_drs_load"
+            "FSR1"
 			{
-				"text" "#ColdFX_r_drs_load"
-				"type" "slideyslide"
-				"convar" "r_drs_load"
-				"description" "#ColdFX_r_drs_load_help"
-				"min" "50"
-				"max" "100"
-				"step" "1"
+				"text"          "#ColdFX_Manual"
+				"description" "#ColdFX_Manual_help"
+				"type"          "slideyslide"
+				"convar"        "mat_viewportscale"
+				"min"           "1"
+				"max"           "100"
+				"step"          "1"
 				"textprecision" "0"
 			}
 
-			"r_drs_min"
-			{
-				"text" "#ColdFX_r_drs_min"
-				"type" "slideyslide"
-				"convar" "r_drs_min"
-				"min" "50"
-				"max" "100"
-				"step" "1"
-				"textprecision" "0"
-			}
+			"FluxMethod"
+            {
+                "text" "#Flux_Method"
+                "type" "wheelywheel"
+                "convar" "r_flux_ai"
+                "options" { "0" "FSR 1" "1" "Flux AI" }
+            }
 
-			"r_drs_max"
-			{
-				"text" "#ColdFX_r_drs_max"
-				"type" "slideyslide"
-				"convar" "r_drs_max"
-				"min" "50"
-				"max" "100"
-				"step" "1"
-				"textprecision" "0"
-			}
+            "FluxQuality"
+            {
+                "text" "#Flux_Quality"
+                "type" "wheelywheel"
+                "convar" "r_flux_quality"
+                "options" { "0" "Performance" "1" "Balanced" "2" "Quality" }
+            }
+
+            "FluxSharp"
+            {
+                "text" "#Flux_Sharp"
+                "type" "slideyslide"
+                "convar" "r_flux_sharp"
+                "min" "0"
+                "max" "100"
+                "step" "1"
+                "textprecision" "0"
+            }
 
 			"r_reflex"
 			{
@@ -505,405 +593,170 @@
 					"2" "#ColdFX_Latency"
 				}
 			}
-
-			"r_frame_pacing"
-			{
-				"text" "#ColdFX_r_frame_pacing"
-				"type" "wheelywheel"
-				"convar" "r_frame_pacing"
-				"description" "#ColdFX_r_frame_pacing_help"
-				"options"
-				{
-					"0" "#gameui_disabled"
-					"1" "#gameui_enabled"
-				}
-			}
-
-			"r_screenfx_profile"
-			{
-				"text" "#ColdFX_r_screenfx_profile"
-				"type" "wheelywheel"
-				"convar" "r_screenfx_profile"
-				"options"
-				{
-					"0" "#gameui_disabled"
-					"1" "#ColdFX_Console"
-					"2" "#ColdFX_Panel"
-				}
-			}
-
-			"FluxMethod"
-            {
-                "text" "#Flux_Method"
-                "type" "wheelywheel"
-                "convar" "r_flux_ai"
-                "options" { "0" "FSR 1" "1" "Flux AI" }
-            }
-            "FluxQuality"
-            {
-                "text" "#Flux_Quality"
-                "type" "wheelywheel"
-                "convar" "r_flux_quality"
-                "options" { "0" "Performance" "1" "Balanced" "2" "Quality" }
-            }
-            "FluxSharp"
-            {
-                "text" "#Flux_Sharp"
-                "type" "slideyslide"
-                "convar" "r_flux_sharp"
-                "min" "0"
-                "max" "100"
-                "step" "1"
-                "textprecision" "0"
-            }
-            "FSR1"
-			{
-				"text"          "#ColdFX_Manual"
-				"description" "#ColdFX_Manual_help"
-				"type"          "slideyslide"
-				"advanced"      "1"
-				"convar"        "mat_viewportscale"
-				"min"           "1"
-				"max"           "100"
-				"step"          "1"
-				"textprecision" "0"
-			}
-
-			"FrameGeneration"
-			{
-				"text"			"#ColdUI_FrameGeneration"
-				"description" "#ColdFX_FG_help"
-				"type"			"wheelywheel"
-				"advanced"		"1"
-				"convar"		"r_framegen"
-
-				"options"
-				{
-					"0"		"#gameui_disabled"
-					"1" "Classic 2x"
-					"2" "Flux 2x"
-					"4" "Flux 4x"
-				}
-			}
-
-			"VerticalSync"
-			{
-				"text"			"#GameUI_Wait_For_VSync"
-				"type"			"wheelywheel"
-				"advanced"		"1"
-				"convar"		"mat_vsync"
-
-				"options"
-				{
-					"0"		"#gameui_disabled"
-					"1"		"#gameui_enabled"
-				}
-			}
-
-			"MotionBlur"
-			{
-				"text"			"#GameUI_MotionBlur"
-				"type"			"wheelywheel"
-				"advanced"		"1"
-				"convar"		"mat_motion_blur_enabled"
-
-				"options"
-				{
-					"0"		"#gameui_disabled"
-					"1"		"#gameui_enabled"
-				}
-			}
-
-
-			"FOV"
-			{
-				"text"			"#GameUI_FOV"
-				"type"			"slideyslide"
-				"convar"		"fov_desired"
-				"advanced"		"1"
-
-				"min"			"75"
-				"max"			"120"
-				"step"			"5"
-
-				"textprecision" "0"
-			}
-
-			"MulticoreRendering"
-			{
-				"text"			"#GameUI_MulticoreRendering"
-				"type"			"wheelywheel"
-				"advanced"		"1"
-				"convar"		"mat_queue_mode"
-
-				"options"
-				{
-					"0"		"#gameui_disabled"
-					"-1"	"#gameui_enabled"
-				}
-			}
-
-			"HDR"
-			{
-				"text"			"#GameUI_HDR"
-				"type"			"wheelywheel"
-				"advanced"		"1"
-				"convar"		"mat_hdr_level"
-
-				"options"
-				{
-					"0"		"#GameUI_hdr_level0"
-					"1"		"#GameUI_hdr_level1"
-					"2"		"#GameUI_hdr_level2"
-				}
-			}
 		}
 	}
 	"ScreenFX"
 	{
-		"title" "#SCPFX_Tab"
+		"title" "#SCPVideo_FX"
 		"alternating" "1"
 		"items"
 		{
-			"Color"
+			"r_scp_dynamic_light"
 			{
-				"text" "#ColdFX_Color"
-				"type" "headeryheader"
+				"text" "#SCPVideo_r_scp_dynamic_light"
+				"type" "wheelywheel"
+				"convar" "r_scp_dynamic_light"
+				"options"
+				{
+					"0" "#gameui_disabled"
+					"1" "#gameui_enabled"
+				}
 			}
 
-			"r_aces"
+			"r_scp_soft_shadows"
 			{
-				"text" "#ColdFX_r_aces"
+				"text" "#SCPVideo_r_scp_soft_shadows"
+				"type" "wheelywheel"
+				"convar" "r_scp_soft_shadows"
+				"options"
+				{
+					"0" "#gameui_disabled"
+					"1" "#gameui_enabled"
+				}
+			}
+
+			"r_scp_contact"
+			{
+				"text" "#SCPVideo_r_scp_contact"
+				"type" "wheelywheel"
+				"convar" "r_scp_contact"
+				"options"
+				{
+					"0" "#gameui_disabled"
+					"1" "#gameui_enabled"
+				}
+			}
+
+			"r_scp_ssgi"
+			{
+				"text" "#SCPVideo_r_scp_ssgi"
+				"type" "wheelywheel"
+				"convar" "r_scp_ssgi"
+				"options"
+				{
+					"0" "#gameui_disabled"
+					"1" "#gameui_enabled"
+				}
+			}
+
+			"r_gtao_enable"
+			{
+				"text" "#SCPVideo_r_gtao_enable"
+				"type" "wheelywheel"
+				"convar" "r_gtao_enable"
+				"options"
+				{
+					"0" "#gameui_disabled"
+					"1" "#gameui_enabled"
+				}
+			}
+
+			"r_gtao_quality"
+			{
+				"text" "#SCPVideo_r_gtao_quality"
+				"type" "wheelywheel"
+				"convar" "r_gtao_quality"
+				"depends_on" "r_gtao_enable"
+				"options"
+				{
+					"0" "#SCPVideo_Low"
+					"1" "#SCPVideo_Medium"
+					"2" "#SCPVideo_High"
+					"3" "#SCPVideo_Max"
+				}
+			}
+
+			"Reflections"
+			{
+				"text" "#SCPVideo_Reflect"
 				"type" "slideyslide"
-				"convar" "r_aces"
-				"description" "#ColdFX_r_aces_help"
+				"convar" "r_scp_reflections"
 				"min" "0"
-				"max" "8"
+				"max" "3"
 				"step" "0.1"
 				"textprecision" "1"
+			}
+
+			"r_volumetric_enable"
+			{
+				"text" "#SCPVideo_r_volumetric_enable"
+				"type" "wheelywheel"
+				"convar" "r_volumetric_enable"
+				"options"
+				{
+					"0" "#gameui_disabled"
+					"1" "#gameui_enabled"
+				}
+			}
+
+			"r_volumetric_quality"
+			{
+				"text" "#SCPVideo_r_volumetric_quality"
+				"type" "wheelywheel"
+				"convar" "r_volumetric_quality"
+				"depends_on" "r_volumetric_enable"
+				"options"
+				{
+					"0" "#SCPVideo_Low"
+					"1" "#SCPVideo_Medium"
+					"2" "#SCPVideo_High"
+					"3" "#SCPVideo_Max"
+				}
+			}
+
+			"r_volumetric_shadows"
+			{
+				"text" "#SCPVideo_r_volumetric_shadows"
+				"type" "wheelywheel"
+				"convar" "r_volumetric_shadows"
+				"depends_on" "r_volumetric_enable"
+				"options"
+				{
+					"0" "#gameui_disabled"
+					"1" "#gameui_enabled"
+				}
 			}
 
 			"r_hdr"
 			{
-				"text" "#ColdFX_r_hdr"
+				"text" "#SCPVideo_r_hdr"
 				"type" "wheelywheel"
 				"convar" "r_hdr"
-				"description" "#ColdFX_r_hdr_help"
 				"options"
 				{
 					"0" "#gameui_disabled"
 					"1" "#gameui_enabled"
 				}
-			}
-
-			"r_blue_noise"
-			{
-				"text" "#ColdFX_r_blue_noise"
-				"type" "slideyslide"
-				"convar" "r_blue_noise"
-				"description" "#ColdFX_r_blue_noise_help"
-				"min" "0"
-				"max" "2"
-				"step" "0.1"
-				"textprecision" "1"
 			}
 
 			"r_bloom_pyramid"
 			{
-				"text" "#ColdFX_r_bloom_pyramid"
+				"text" "#SCPVideo_r_bloom_pyramid"
 				"type" "wheelywheel"
 				"convar" "r_bloom_pyramid"
-				"description" "#ColdFX_r_bloom_pyramid_help"
 				"options"
 				{
 					"0" "#gameui_disabled"
 					"1" "#gameui_enabled"
 				}
-			}
-
-			"r_grade_lut"
-			{
-				"text" "#ColdFX_r_grade_lut"
-				"type" "wheelywheel"
-				"convar" "r_grade_lut"
-				"description" "#ColdFX_r_grade_lut_help"
-				"options_from" "luts"
-			}
-
-			"r_grade_amount"
-			{
-				"text" "#ColdFX_r_grade_amount"
-				"type" "slideyslide"
-				"convar" "r_grade_amount"
-				"min" "0"
-				"max" "100"
-				"step" "1"
-				"textprecision" "0"
-			}
-
-			"Adapt"
-			{
-				"text" "#ColdFX_Adapt"
-				"type" "headeryheader"
 			}
 
 			"r_auto_exposure"
 			{
-				"text" "#ColdFX_r_auto_exposure"
+				"text" "#SCPVideo_r_auto_exposure"
 				"type" "wheelywheel"
 				"convar" "r_auto_exposure"
-				"description" "#ColdFX_r_auto_exposure_help"
-				"options"
-				{
-					"0" "#gameui_disabled"
-					"1" "#gameui_enabled"
-				}
-			}
-
-			"r_exposure_speed"
-			{
-				"text" "#ColdFX_r_exposure_speed"
-				"type" "slideyslide"
-				"convar" "r_exposure_speed"
-				"description" "#ColdFX_r_exposure_speed_help"
-				"min" "0"
-				"max" "12"
-				"step" "0.1"
-				"textprecision" "1"
-			}
-
-			"mat_autoexposure_min"
-			{
-				"text" "#ColdFX_mat_autoexposure_min"
-				"type" "slideyslide"
-				"convar" "mat_autoexposure_min"
-				"min" "0.001"
-				"max" "32"
-				"step" "0.01"
-				"textprecision" "3"
-			}
-
-			"mat_autoexposure_max"
-			{
-				"text" "#ColdFX_mat_autoexposure_max"
-				"type" "slideyslide"
-				"convar" "mat_autoexposure_max"
-				"min" "0.001"
-				"max" "32"
-				"step" "0.01"
-				"textprecision" "3"
-			}
-
-			"GTAOHeader"
-			{
-				"text" "#SCPFX_GTAOHeader"
-				"type" "headeryheader"
-			}
-
-			"gtao_quality"
-			{
-				"text" "#SCPFX_gtao_quality"
-				"type" "wheelywheel"
-				"convar" "r_gtao_quality"
-				"options"
-				{
-					"0" "#SCPFX_Low"
-					"1" "#SCPFX_Medium"
-					"2" "#SCPFX_High"
-					"3" "#SCPFX_Ultra"
-				}
-			}
-
-			"gtao_halfres"
-			{
-				"text" "#SCPFX_gtao_halfres"
-				"type" "wheelywheel"
-				"convar" "r_gtao_halfres"
-				"options"
-				{
-					"0" "#SCPFX_Full"
-					"1" "#SCPFX_Half"
-				}
-			}
-
-			"gtao_temporal"
-			{
-				"text" "#SCPFX_gtao_temporal"
-				"type" "wheelywheel"
-				"convar" "r_gtao_temporal"
-				"options"
-				{
-					"0" "#gameui_disabled"
-					"1" "#gameui_enabled"
-				}
-			}
-
-			"FogHeader"
-			{
-				"text" "#SCPFX_FogHeader"
-				"type" "headeryheader"
-			}
-
-			"volumetric_quality"
-			{
-				"text" "#SCPFX_volumetric_quality"
-				"type" "wheelywheel"
-				"convar" "r_volumetric_quality"
-				"options"
-				{
-					"0" "#SCPFX_Eighth"
-					"1" "#SCPFX_Quarter"
-					"2" "#SCPFX_Half"
-					"3" "#SCPFX_Full"
-				}
-			}
-
-			"volumetric_steps"
-			{
-				"text" "#SCPFX_volumetric_steps"
-				"type" "wheelywheel"
-				"convar" "r_volumetric_steps"
-				"options"
-				{
-					"8" "8"
-					"16" "16"
-					"32" "32"
-					"64" "64"
-				}
-			}
-
-			"volumetric_lights"
-			{
-				"text" "#SCPFX_volumetric_lights"
-				"type" "wheelywheel"
-				"convar" "r_volumetric_lights"
-				"options"
-				{
-					"0" "0"
-					"1" "1"
-					"2" "2"
-					"3" "3"
-					"4" "4"
-				}
-			}
-
-			"volumetric_shadows"
-			{
-				"text" "#SCPFX_volumetric_shadows"
-				"type" "wheelywheel"
-				"convar" "r_volumetric_shadows"
-				"options"
-				{
-					"0" "#gameui_disabled"
-					"1" "#gameui_enabled"
-				}
-			}
-
-			"volumetric_temporal"
-			{
-				"text" "#SCPFX_volumetric_temporal"
-				"type" "wheelywheel"
-				"convar" "r_volumetric_temporal"
+				"depends_on" "r_scp_dynamic_light"
 				"options"
 				{
 					"0" "#gameui_disabled"

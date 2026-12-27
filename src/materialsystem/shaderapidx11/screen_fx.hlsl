@@ -203,7 +203,17 @@ float4 Fog(float4 sv:SV_Position):SV_Target {
     int2 p=centerPixel(int2(sv.xy),modes.y);
     float3 ray=worldRay(p);
     float z=depth[p];
-    float stepLen=(z>0?min(z*length(ray),fog.y):fog.y)/height.z;
+    float pathLength=z>0?min(z*length(ray),fog.y):fog.y;
+    // Stop oversampling short indoor paths. Keep the full budget for
+    // long rays, projected shadows and small local light volumes.
+    float steps=height.z;
+    if(state.w>0 && state.z==0 && height.z>12){
+        float spacing=min(24.,fog.y/height.z);
+        [unroll]for(int k=0;k<4;k++)if(k<state.w)
+            spacing=min(spacing,points[k].position.w/9.);
+        steps=clamp(ceil(pathLength/max(1.,spacing)),12.,height.z);
+    }
+    float stepLen=pathLength/steps;
     ray=normalize(ray);
     // Stratify within each interval. For local emitters, cluster samples near
     // the camera so the player's cone isn't skipped by long sky rays.
@@ -212,10 +222,10 @@ float4 Fog(float4 sv:SV_Position):SV_Target {
     float3 scattered=0;
     float trans=1;
     float3 ambient=float3(.12,.14,.17)+sunColor.rgb*phase(clamp(dot(ray,sun.xyz),-1,1));
-    [loop] for(int j=0;j<(int)height.z && trans>.01;++j) {
-        float t=j/height.z;
+    [loop] for(int j=0;j<(int)steps && trans>.01;++j) {
+        float t=j/steps;
         float start=j*stepLen*lerp(1,t,warp);
-        float span=stepLen*lerp(1,2*t+1/height.z,warp);
+        float span=stepLen*lerp(1,2*t+1/steps,warp);
         float3 pos=camera.xyz+ray*(start+offset*span);
         float density=fog.x*exp(-max(0,pos.z-height.x)*height.y);
         float extinction=exp(-density*span);
@@ -239,7 +249,9 @@ float4 Fog(float4 sv:SV_Position):SV_Target {
         }
         [loop] for(int k=0;k<(int)state.w;k++) {
             float3 L=points[k].position.xyz-pos;
-            float dist=max(.01,length(L));
+            float d2=dot(L,L);
+            if(d2>=points[k].position.w*points[k].position.w)continue;
+            float dist=max(.01,sqrt(d2));
             float fade=saturate(1-dist/points[k].position.w);
             if(fade<=0) continue;
             // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
@@ -247,6 +259,7 @@ float4 Fog(float4 sv:SV_Position):SV_Target {
                 fade*=smoothstep(points[k].attenuation.w,max(points[k].color.w,points[k].attenuation.w+.001),
                     dot(-L/dist,points[k].attenuation.xyz));
             // ---> Chest-Software
+            if(fade<=0)continue;
             source+=points[k].color.rgb*fade*fade*localVisibility(pos,points[k].position.xyz)*lerp(phase(dot(ray,L)/dist),1/(4*PI),.18);
         }
         scattered+=source*trans*(1-extinction);

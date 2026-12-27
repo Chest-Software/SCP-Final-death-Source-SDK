@@ -78,7 +78,8 @@ void ScpEntityLamps(CUtlVector<dlight_t> &out)
         // as emitter half-length. The engine's own dlight is untouched.
         d.minlight=lamp->m_OuterAngle<=0?clamp(lamp->m_SpotRadius,0.f,96.f):0.f;
         d.m_InnerAngle=lamp->m_InnerAngle;d.m_OuterAngle=lamp->m_OuterAngle;
-        AngleVectors(lamp->GetAbsAngles(),&d.m_Direction);
+        if(d.minlight>0 || d.m_OuterAngle>0)AngleVectors(lamp->GetAbsAngles(),&d.m_Direction);
+        else d.m_Direction.Init();
         out.AddToTail(d);
     }
 }
@@ -135,13 +136,13 @@ void C_DynamicLight::Release()
 	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	s_scpLamps.FindAndFastRemove(this);
 	// ---> Chest-Software
-    if (m_pDynamicLight)
+    if (m_pDynamicLight && m_pDynamicLight->key==index)
 	{
 		m_pDynamicLight->die = gpGlobals->curtime;
 		m_pDynamicLight = 0;
 	}
 	
-	if (m_pSpotlightEnd)
+	if (m_pSpotlightEnd && m_pSpotlightEnd->key==-index)
 	{
 		m_pSpotlightEnd->die = gpGlobals->curtime;
 		m_pSpotlightEnd = 0;
@@ -154,8 +155,18 @@ void C_DynamicLight::Release()
 //------------------------------------------------------------------------------
 // Purpose :
 //------------------------------------------------------------------------------
+extern bool ScpUsingLocalLights();
 void C_DynamicLight::ClientThink(void)
 {
+    // The native renderer reads the entities directly. Avoid updating Source
+    // lightmaps and tracing spot endpoints for those same lamps twice.
+    if(ScpUsingLocalLights()){
+        if(m_pDynamicLight && m_pDynamicLight->key==index)m_pDynamicLight->die=gpGlobals->curtime;
+        if(m_pSpotlightEnd && m_pSpotlightEnd->key==-index)m_pSpotlightEnd->die=gpGlobals->curtime;
+        m_pDynamicLight=m_pSpotlightEnd=NULL;
+        SetNextClientThink(gpGlobals->curtime+.05f);
+        return;
+    }
 	Vector forward;
 	AngleVectors( GetAbsAngles(), &forward );
 

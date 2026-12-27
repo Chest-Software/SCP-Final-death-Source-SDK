@@ -33,6 +33,80 @@ const int MAX_OPTIONS_TABS = 8;
 
 #define GAMEPADUI_OPTIONS_FILE GAMEPADUI_RESOURCE_FOLDER "options.res"
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+static ConVar scp_graphics_quality("scp_graphics_quality","-1",FCVAR_ARCHIVE,
+    "0 low, 1 medium, 2 high, 3 maximum with real-time lights, 4 custom",true,-1,true,4);
+
+    struct GraphicsSetting { const char *name; float level[4]; };
+    static const GraphicsSetting graphicsSettings[] = {
+        { "mat_reducefillrate",     { 1, 0, 0, 0 } },
+        { "r_waterforceexpensive",  { 0, 1, 1, 1 } },
+        { "r_waterforcereflectentities",{0,0,1,1} },
+        { "r_rootlod",              { 2, 1, 0, 0 } },
+        { "mat_picmip",             { 2, 1, 0,-1 } },
+        { "r_shadowrendertotexture",{ 0, 1, 1, 1 } },
+        { "r_flashlightdepthtexture",{0, 0, 1, 1 } },
+        { "r_gtao_enable",          { 0, 1, 1, 1 } },
+        { "r_gtao_quality",         { 0, 1, 2, 3 } },
+        { "r_gtao_halfres",         { 1, 1, 1, 0 } },
+        // Keep occlusion local to joints. Broad shadows already exist in lightmaps.
+        { "r_gtao_radius",          { 24,24,24,24 } },
+        { "r_gtao_falloff",         { .22f,.22f,.22f,.22f } },
+        { "r_gtao_intensity",       { .2f,.2f,.2f,.2f } },
+        { "r_volumetric_enable",    { 0, 1, 1, 1 } },
+        { "r_volumetric_quality",   { 0, 1, 2, 3 } },
+        { "r_volumetric_steps",     { 8,16,32,64 } },
+        { "r_volumetric_lights",    { 0, 2, 4, 4 } },
+        { "r_volumetric_shadows",   { 0, 0, 1, 1 } },
+        { "r_bloom_pyramid",        { 0, 1, 1, 1 } },
+        { "r_scp_reflections",      { 0,.3f,.7f,1 } },
+        { "r_scp_soft_shadows",     { 0, 0, 1, 1 } },
+        { "r_scp_contact",          { 0, 0, 1, 1 } },
+        { "r_scp_ssgi",             { 0, 0, 0, 1 } },
+        { "r_scp_balance",          { 1, 1, 1, 1 } },
+        { "r_hdr",                  { 1, 1, 1, 1 } },
+        { "r_adaptive_light",       { 1, 1, 1, 1 } },
+        { "r_auto_exposure",        { 1, 1, 1, 1 } },
+        { "r_grade_amount",         {.3f,.3f,.3f,.3f} },
+        { "r_scp_dynamic_light",    { 0, 0, 0, 1 } }
+    };
+
+void UpdateGraphicsQuality()
+{
+    static int applied = -1;
+    int quality = scp_graphics_quality.GetInt();
+    if (quality == applied && applied >= 0) return;
+    if (quality == 4) { applied = quality; return; }
+    ConVarRef exposure("r_aces",true), lighting("r_scp_dynamic_light",true);
+    if (!exposure.IsValid() || !lighting.IsValid()) return;
+
+    // Migrate existing configs once. Subsequent preset changes preserve brightness.
+    if (quality < 0)
+    {
+        quality = lighting.GetBool() ? 3 : 2;
+        scp_graphics_quality.SetValue(quality);
+        exposure.SetValue(1.0f);
+        ConVarRef tab("gamepadui_last_options_tab",true);
+        if (tab.IsValid() && tab.GetInt() >= 5) tab.SetValue(4);
+        ConVarRef profile("r_screenfx_profile",true);
+        if (profile.IsValid()) profile.SetValue(0);
+    }
+    for (const GraphicsSetting &setting : graphicsSettings)
+    {
+        ConVarRef var(setting.name,true);
+        if (var.IsValid() && var.GetFloat()!=setting.level[quality])
+            var.SetValue(setting.level[quality]);
+    }
+    // Use only supported standard MSAA modes, including on older GPUs.
+    int samples = 1 << quality;
+    while (samples > 1 && !materials->SupportsMSAAMode(samples)) samples /= 2;
+    ConVarRef aa("mat_antialias",true), mode("mat_aaquality",true);
+    if (mode.IsValid()) mode.SetValue(0);
+    if (aa.IsValid()) aa.SetValue(samples);
+    applied = quality;
+}
+// ---> Chest-Software
+
 class GamepadUIWheelyWheel;
 void OnResolutionsNeedUpdate( IConVar *var, const char *pOldValue, float flOldValue );
 
@@ -82,6 +156,7 @@ public:
     int GetActiveTab();
     void OnMouseWheeled( int delta ) OVERRIDE;
 
+    void PreviewQuality(int quality);
     void UpdateResolutions();
     void ClearBindings();
     void FillInBindings();
@@ -347,6 +422,7 @@ public:
         // ---> Chest-Software
 
     virtual void UpdateConVar() = 0;
+    virtual void PreviewValue(float value) {}
     virtual bool IsDirty() = 0;
     virtual void SetToDefault() = 0;
     virtual bool IsConVarEnabled() const { return true; }
@@ -391,8 +467,7 @@ public:
 #endif
             if ( --m_nSelectedItem < 0 )
                 m_nSelectedItem = Max( 0, m_Options.Count() - 1 );
-            if ( m_bInstantApply )
-                UpdateConVar();
+            SelectionChanged();
             break;
 
         case KEY_RIGHT:
@@ -403,8 +478,7 @@ public:
 #endif
             if ( m_Options.Count() )
                 m_nSelectedItem = ( m_nSelectedItem + 1 ) % m_Options.Count();
-            if ( m_bInstantApply )
-                UpdateConVar();
+            SelectionChanged();
             break;
 
         default:
@@ -419,8 +493,20 @@ public:
 
         if ( m_Options.Count() )
             m_nSelectedItem = ( m_nSelectedItem + 1 ) % m_Options.Count();
-        if ( m_bInstantApply )
-            UpdateConVar();
+        SelectionChanged();
+    }
+
+    void SelectionChanged()
+    {
+        if (!V_stricmp(GetConVarName(),"scp_graphics_quality") && m_Options.IsValidIndex(m_nSelectedItem))
+            GamepadUIOptionsPanel::GetInstance()->PreviewQuality(m_Options[m_nSelectedItem].nValue);
+        if (m_bInstantApply) UpdateConVar();
+    }
+
+    void PreviewValue(float value) OVERRIDE
+    {
+        for (int i=0; i<m_Options.Count(); ++i)
+            if (m_Options[i].nValue == int(value)) { m_nSelectedItem=i; break; }
     }
 
     void UpdateConVar() OVERRIDE
@@ -621,7 +707,7 @@ public:
         m_bViewportScale = pszCvar && !V_stricmp( pszCvar, "mat_viewportscale" );
         m_bPercent = m_bViewportScale || (pszCvar && (!V_stricmp(pszCvar,"r_drs_min") ||
             !V_stricmp(pszCvar,"r_drs_max") || !V_stricmp(pszCvar,"r_drs_load") ||
-            !V_stricmp(pszCvar,"r_grade_amount")));
+            !V_stricmp(pszCvar,"r_aces") || !V_stricmp(pszCvar,"r_grade_amount")));
     }
 
     void OnMousePressed( vgui::MouseCode code ) OVERRIDE
@@ -726,6 +812,11 @@ public:
         // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
         return m_cvar.IsValid() && ReadSliderValue() != m_flValue;
         // ---> Chest-Software
+    }
+
+    void PreviewValue(float value) OVERRIDE
+    {
+        m_flValue = Clamp(m_bPercent ? value*100.f : value,m_flMin,m_flMax);
     }
 
     float GetMultiplier() const
@@ -1628,6 +1719,41 @@ CON_COMMAND( _gamepadui_resetkeys, "" )
     GamepadUIOptionsPanel::GetInstance()->FillInBindings();
 }
 
+static bool GraphicsValue(const char *name, int quality, float &value)
+{
+    if (quality < 0 || quality > 3) return false;
+    if (!V_stricmp(name,"_gamepadui_antialiasing"))
+    {
+        value=0;
+        for (int i=0;i<g_nNumAAModes;++i)
+            if (!g_AAModes[i].m_nQualityLevel && g_AAModes[i].m_nNumSamples <= (1<<quality))
+                value=float(i);
+        return true;
+    }
+    if (!V_stricmp(name,"_gamepadui_shadow_detail") || !V_stricmp(name,"_gamepadui_water_detail"))
+    {
+        value=float(Min(quality,2));
+        return true;
+    }
+    for (const auto &setting : graphicsSettings)
+        if (!V_stricmp(name,setting.name)) { value=setting.level[quality]; return true; }
+    return false;
+}
+
+void GamepadUIOptionsPanel::PreviewQuality(int quality)
+{
+    // Change pending controls only. Back must leave the renderer untouched.
+    for (int tab=0;tab<m_nTabCount;++tab)
+        for (auto *button:m_Tabs[tab].pButtons)
+            if (auto *opt=dynamic_cast<GamepadUIConvarButton*>(button))
+            {
+                float value;
+                if (!GraphicsValue(opt->GetConVarName(),quality==4?0:quality,value)) continue;
+                if (quality==4) opt->SetToDefault();
+                else opt->PreviewValue(value);
+            }
+}
+
 void GamepadUIOptionsPanel::OnCommand( char const* pCommand )
 {
     if ( !V_strcmp( pCommand, "action_back" ) )
@@ -1637,6 +1763,20 @@ void GamepadUIOptionsPanel::OnCommand( char const* pCommand )
     else if ( !V_strcmp( pCommand, "action_apply" ) )
     {
         // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        GamepadUIConvarButton *preset=nullptr;
+        for (int tab=0;tab<m_nTabCount;++tab)
+            for (auto *button:m_Tabs[tab].pButtons)
+                if (auto *opt=dynamic_cast<GamepadUIConvarButton*>(button))
+                    if (!V_stricmp(opt->GetConVarName(),"scp_graphics_quality")) preset=opt;
+        if (preset && preset->IsDirty())
+        {
+            preset->UpdateConVar();
+            UpdateGraphicsQuality();
+            _gamepadui_water_detail.SetValue(GetCurrentWaterDetail());
+            _gamepadui_shadow_detail.SetValue(GetCurrentShadowDetail());
+            _gamepadui_antialiasing.SetValue(GetCurrentAntialiasing());
+        }
+        bool custom=false;
         bool changedScale=false,changedBounds=false,changedExposure=false;
         for ( int tab = 0; tab < m_nTabCount; ++tab )
         {
@@ -1646,6 +1786,8 @@ void GamepadUIOptionsPanel::OnCommand( char const* pCommand )
                 if ( option && option->IsDirty() )
                 {
                     const char *name=option->GetConVarName();
+                    float value;
+                    if (GraphicsValue(name,scp_graphics_quality.GetInt(),value)) custom=true;
                     changedScale |= !V_stricmp(name,"r_dynamic_resolution");
                     changedBounds |= !V_stricmp(name,"r_drs_min") || !V_stricmp(name,"r_drs_max");
                     changedExposure |= !V_stricmp(name,"mat_autoexposure_min") || !V_stricmp(name,"mat_autoexposure_max");
@@ -1670,6 +1812,12 @@ void GamepadUIOptionsPanel::OnCommand( char const* pCommand )
         if(changedBounds) orderLimits("r_drs_min","r_drs_max");
         if(changedExposure) orderLimits("mat_autoexposure_min","mat_autoexposure_max");
         // ---> Chest-Software
+        if (custom && preset)
+        {
+            scp_graphics_quality.SetValue(4);
+            UpdateGraphicsQuality();
+            preset->SetToDefault();
+        }
         FlushHelperConVars();
         ApplyKeyBindings();
         // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0

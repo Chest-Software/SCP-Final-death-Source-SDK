@@ -142,6 +142,8 @@ cbuffer ForwardGrid : register(b3) {
     LocalLight localLamps[96];
     uint4 tileList[144];
     ShadowBody bodies[16];
+    float4 lightTint[96];
+    uint4 lightCells[3072];
 };
 
 // Analytic, soft visibility against moving bounds. Use a vertical capsule
@@ -177,7 +179,22 @@ float BodyVisibility(float3 p,float3 ray,float lengthRay,LocalLight l,bool model
     }
     return visibility;
 }
-float3 ShadeLocal(float3 p,float3 normal,float3 eye,float3 albedo,float rough,float3 original,bool model,float2 pixel){
+void AccumulateLamp(float3 normal,float3 eye,float3 energy,float gloss,bool model,
+                    float3 L,float d2,float fade,float invRange2,
+                    inout float3 direct,inout float3 shine){
+    float nl=saturate(dot(normal,L));
+    float fall=fade*fade/(.16+7*d2*invRange2);
+    direct+=energy*(fall*(.045+.955*nl)+.024*fade*fade);
+    if(nl<=0)return;
+    float3 H=(L+eye)*rsqrt(max(1e-7,dot(L+eye,L+eye)));
+    float spec=pow(saturate(dot(normal,H)),36+225*gloss);
+    float f=1-saturate(dot(eye,H));
+    float F=.042+.88*(f*f)*(f*f)*f;
+    shine+=energy*(spec*F*fall*(.56+5.2*gloss)*saturate(nl*4));
+    if(!model && d2<1024)shine+=energy*(.56*exp2(-.008*d2)*nl);
+}
+float3 ShadeLocal(float3 p,float3 normal,float3 eye,float3 albedo,float rough,float3 original,bool model,float2 pixel,float floorMask){
+    const bool baked=localInfo.x<.5;
     float3 ambient=float3(.005,.008,.011);
     float3 fill=min(original,albedo*1.15)*(localInfo.z>.5?.115:.65);
     if(options.w>0){
@@ -187,21 +204,29 @@ float3 ShadeLocal(float3 p,float3 normal,float3 eye,float3 albedo,float rough,fl
     float3 rgb=albedo*ambient+fill;
     float3 direct=0,shine=0;
     float gloss=1-rough;
+    float nv=saturate(dot(eye,normal));
+    float floorF=floorMask*(.045+.65*pow(1-nv,5));
     int2 tile=clamp(int2((pixel-gridViewport.xy)*gridViewport.zw),0,int2(15,8));
     uint4 bin=tileList[tile.x+16*tile.y];
-    [loop]for(uint bank=0;bank<3;bank++){
+    // Same 16 x 16 x 12 grid as BinLights. Edge cells include distant geometry.
+    [branch]if(localLamps[1].extra.y>0){
+        float3 relative=p-localLamps[0].extra.yzw;
+        uint3 cell=uint3(clamp(float3(8,8,6)+relative*float3(1./64,1./64,1./40),0,float3(15,15,11)));
+        bin.xyz&=lightCells[cell.x+16*cell.y+256*cell.z].xyz;
+    }
+    [loop]for(uint bank=0;bank<(baked?1u:3u);bank++){
       uint bits=bin[bank];
       [loop]while(bits){
         uint i=bank*32+firstbitlow(bits);bits&=bits-1;
         LocalLight l=localLamps[i];
         float3 center=l.position.xyz-p;
         float range2=l.position.w*l.position.w;
-        if(dot(center,center)>=range2 || ((int)l.lo.w & (model?2:1)))continue;
+        float center2=dot(center,center);
         float3 outside=max(l.lo.xyz-p,p-l.hi.xyz);
         float boundary=max(outside.x,max(outside.y,outside.z));
-        if(boundary>12)continue;
-        float dist=max(.01,length(center));
-        float3 direction=center/dist;
+        if(center2>=range2 || boundary>12 || ((int)l.lo.w & (model?2:1)))continue;
+        float invDist=rsqrt(max(.0001,center2));
+        float3 direction=center*invDist;
         float cone=1;
         if(l.energy.w>=-1){
             float cosAngle=dot(-direction,l.axis.xyz);
@@ -209,30 +234,48 @@ float3 ShadeLocal(float3 p,float3 normal,float3 eye,float3 albedo,float rough,fl
         }
         if(cone<=0)continue;
         float trans=cone*(1-smoothstep(1,12,boundary));
-        if(localInfo.w>0 && l.extra.x>0)trans*=BodyVisibility(p,direction,dist,l,model);
-        float3 energy=l.energy.rgb;
-        float neutral=saturate(1-3*(max(energy.r,max(energy.g,energy.b))-min(energy.r,min(energy.g,energy.b))));
-        energy*=lerp(float3(1,1,1),float3(.79,.92,1),neutral);
+        if(localInfo.w>0 && l.extra.x>0)trans*=BodyVisibility(p,direction,rcp(invDist),l,model);
+        float3 energy=lightTint[i].rgb;
+        // The polished floor still reflects light sources with SSR off.
+        // Share the existing light bins, room bounds and cone attenuation.
+        // The tight core follows the normal map, the shoulder softens at
+        // grazing angles. No screen trace or change to baked diffuse light.
+        if(floorMask>0 && center.z>12){
+            float3 H=SafeUnit(direction+eye,normal);
+            float nh=saturate(dot(normal,H));
+            float fade=saturate(4*(1-center2/range2));
+            float lobe=pow(nh,42+125*gloss);
+            float glint=lobe*(1.2+5.5*lobe*lobe*lobe);
+            shine+=energy*(trans*fade*fade*floorF*glint*saturate(direction.z*5));
+        }
+        if(baked)continue;
+        float angular=l.hi.w*invDist;
+        // Point bulbs and small projected strips need just one evaluation.
+        // Reuse the cone direction and distance for the centre sample.
+        [branch]if(angular<=.135){
+            float invRange2=lightTint[i].w;
+            float3 L=center2>=.001?direction:center*rsqrt(.001);
+            AccumulateLamp(normal,eye,energy*trans,gloss,model,L,center2,
+                           saturate(1-center2*invRange2),invRange2,direct,shine);
+            continue;
+        }
         // Integrate an elongated emitter, oriented by entity angles.
         float3 axis=l.energy.w>=-1?SafeUnit(cross(l.axis.xyz,float3(0,0,1)),float3(1,0,0)):l.axis.xyz;
-        int samples=l.hi.w>0?4:1;
-        energy*=trans/samples;
-        [loop]for(int k=0;k<samples;k++){
-            float3 delta=center+axis*((2*(k+.5)/samples-1)*l.hi.w);
+        // Two Gauss nodes integrate the length of a fixture. Collapse
+        // smoothly to its centre as the apparent size becomes small.
+        float halfSpan=l.hi.w*.57735027*smoothstep(.135,.20,angular);
+        energy*=trans*.5;
+        float invRange2=lightTint[i].w;
+        [unroll(2)]for(int k=0;k<2;k++){
+            float3 delta=center+axis*(k?halfSpan:-halfSpan);
             float d2=dot(delta,delta);
             float3 L=delta*rsqrt(max(.001,d2));
-            float fade=saturate(1-d2/range2);
-            float nl=saturate(dot(normal,L));
-            float fall=fade*fade/(.16+7*d2/range2);
-            direct+=energy*(fall*(.045+.955*nl)+.024*fade*fade);
-            float3 H=SafeUnit(L+eye,normal);
-            float spec=pow(saturate(dot(normal,H)),36+225*gloss);
-            float F=.042+.88*pow(1-saturate(dot(eye,H)),5);
-            shine+=energy*(spec*F*fall*(.56+5.2*gloss)*saturate(nl*4));
-            if(!model && d2<1024)shine+=energy*(.56*exp2(-.008*d2)*nl);
+            float fade=saturate(1-d2*invRange2);
+            AccumulateLamp(normal,eye,energy,gloss,model,L,d2,fade,invRange2,direct,shine);
         }
       }
     }
+    if(baked)return original+shine;
     float peak=max(direct.x,max(direct.y,direct.z));
     if(options.z>0){
         float scale=1/(1+.25*max(0,peak-1));
@@ -342,7 +385,9 @@ LitPixel world_ps(Vertex v)
     }
     // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     float ceiling=0;
-    if(localInfo.x>.5 && (localInfo.y>0 || localInfo.z>.5)){
+    bool relight=localInfo.x>.5 && (localInfo.y>0 || localInfo.z>.5);
+    bool glints=brushOpts.y>0 && localInfo.y>0 && (localInfo.x<.5 || localInfo.x>1.5);
+    if(relight || glints){
         float3 dx=-ddx(v.toEye),dy=-ddy(v.toEye);
     // ---> Chest-Software
         float3 eye=SafeUnit(v.toEye,float3(0,0,1));
@@ -356,7 +401,10 @@ LitPixel world_ps(Vertex v)
         float3 T=SafeUnit((dx*b.y-dy*a.y)*sg,float3(0,0,0));
         float3 B=SafeUnit((dy*a.x-dx*b.x)*sg,float3(0,0,0));
         float3 N=SafeUnit(face*max(.3,n.z)+.67*(T*n.x+B*n.y),face);
-        result=ShadeLocal(v.worldPos,N,eye,albedo,mrao.g,result,false,v.position.xy);
+        float floorMask=glints?smoothstep(.84,.98,face.z)*smoothstep(.8,1,n.z)
+            *smoothstep(.09,.35,1.07-mrao.g+.25*mrao.r):0;
+        [branch]if(relight || floorMask>0)
+            result=ShadeLocal(v.worldPos,N,eye,albedo,mrao.g,result,false,v.position.xy,floorMask);
         ceiling=step(.7,-face.z);
     }
     LitPixel output=litPixel(float4(result*mrao.b,1));
@@ -609,7 +657,7 @@ LitPixel model_ps(ModelVertex v)
     float3 albedo=texel.rgb*uiModulation.rgb;
     float3 rgb=albedo*v.irradiance;
     if(localInfo.x>.5 && (localInfo.y>0 || localInfo.z>.5))
-        rgb=ShadeLocal(v.world,ModelUnitVector(v.normalWS),ModelUnitVector(v.toEye),albedo,.76,rgb,true,v.position.xy);
+        rgb=ShadeLocal(v.world,ModelUnitVector(v.normalWS),ModelUnitVector(v.toEye),albedo,.76,rgb,true,v.position.xy,0);
     return litPixel(float4(rgb, lerp(1, alpha, uiOptions.w)));
     // ---> Chest-Software
 }

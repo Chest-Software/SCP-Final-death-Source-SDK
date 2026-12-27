@@ -208,6 +208,8 @@ void GamepadUI::OnUpdate( float flFrametime )
 {
     // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     if (m_pBasePanel) m_pBasePanel->SyncToViewport();
+    extern void UpdateGraphicsQuality();
+    UpdateGraphicsQuality();
     GamepadUISessionUpdate();
     UpdateMenuInput();
     if ( IsInBackgroundLevel() && m_pEngineClient->IsInGame() &&

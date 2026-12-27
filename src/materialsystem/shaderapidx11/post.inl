@@ -179,7 +179,7 @@ ID3D11ShaderResourceView* ScreenFX::NoiseTile() {
     return noiseTile.Get();
 }
 // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
-static ConVar glossySSR("r_scp_reflections","1.35",FCVAR_ARCHIVE|FCVAR_MATERIAL_SYSTEM_THREAD,
+static ConVar glossySSR("r_scp_reflections","1.35",FCVAR_ARCHIVE,
     "Screen-space highlights on world materials (requires r_hdr, r_aces and GTAO)",true,0,true,3);
 static ConVar adaptiveLight("r_adaptive_light","1",FCVAR_ARCHIVE|FCVAR_MATERIAL_SYSTEM_THREAD,
     "When r_aces > 0 use photographic mapping (1) or the original ACES fit (0)");
@@ -247,7 +247,8 @@ void ScreenFX::Grade(ScpGrade g) {
     // Request next frame's optional material target even while the current
     // frame is warming up. No map-specific bindings or CPU readback.
     const float gain=glossySSR.GetFloat();
-    auto *gloss=photo && g.aces>0 && gain>0 ? device.GlossSource() : nullptr;
+    // SSR uses the material mask and depth with either tone curve.
+    auto *gloss=g.aces>0 && gain>0 ? device.GlossSource() : nullptr;
     if(geometry && (gloss || (photo && device.lightGrid))) {
         c->PSSetConstantBuffers(3,1,device.lightGrid.GetAddressOf());
         if(!post.reflectScene)

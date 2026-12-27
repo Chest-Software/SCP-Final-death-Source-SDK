@@ -75,7 +75,7 @@ static ConVar r_gtao_halfres("r_gtao_halfres","1",FCVAR_ARCHIVE);
 static ConVar r_gtao_temporal("r_gtao_temporal","0",FCVAR_ARCHIVE);
 static ConVar r_gtao_debug("r_gtao_debug","0",0,"1 visibility, 2 depth, 3 view normals");
 static ConVar r_volumetric_enable("r_volumetric_enable","1",FCVAR_ARCHIVE);
-static ConVar r_volumetric_quality("r_volumetric_quality","2",FCVAR_ARCHIVE,"0 eighth, 1 quarter, 2 half, 3 full",true,0,true,3);
+static ConVar r_volumetric_quality("r_volumetric_quality","2",FCVAR_ARCHIVE,"0 eighth, 1 quarter, 2 half (third with dynamic lights), 3 full",true,0,true,3);
 static ConVar r_volumetric_steps("r_volumetric_steps","16",FCVAR_ARCHIVE,"8/16/32/64",true,8,true,64);
 static ConVar r_volumetric_density("r_volumetric_density","0.000085",FCVAR_ARCHIVE,"Extinction per unit",true,0,true,0.1f);
 static ConVar r_volumetric_distance("r_volumetric_distance","2400",FCVAR_ARCHIVE,"Source units",true,1,true,32768);
@@ -257,6 +257,10 @@ static void DrawScreenFX(const CViewSetup &v)
     f.height[3]=r_volumetric_shadows.GetBool();
     f.modes[0]=r_gtao_enable.GetBool()?(r_gtao_halfres.GetBool()?2:1):0;
     f.modes[1]=r_volumetric_enable.GetBool()?(8>>r_volumetric_quality.GetInt()):0;
+    // Keep all ray steps and lights. Depth-aware reconstruction allows a
+    // coarser volume grid on High. Full resolution remains available.
+    if(ScpLocal::active && f.modes[1]==2 && r_volumetric_lights.GetInt()>0)
+        f.modes[1]=3;
     f.modes[2]=f.modes[0]?r_gtao_debug.GetInt():0;
     f.modes[3]=f.modes[1]?r_volumetric_debug.GetInt():0;
     f.temporal[0]=r_gtao_temporal.GetBool(); f.temporal[1]=r_volumetric_temporal.GetBool();
