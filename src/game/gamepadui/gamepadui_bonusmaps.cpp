@@ -735,6 +735,9 @@ void GamepadUIBonusMapsPanel::OnMouseWheeled( int nDelta )
 
 CON_COMMAND( gamepadui_openbonusmapsdialog, "" )
 {
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    if (SourceUI::Open("bonusmaps")) return;
+    // ---> Chest-Software
     new GamepadUIBonusMapsPanel( GamepadUI::GetInstance().GetBasePanel(), "" );
 }
 

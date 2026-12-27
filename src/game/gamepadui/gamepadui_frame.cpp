@@ -9,26 +9,12 @@
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 
-// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
-// A fullscreen child can be created after its parent's last scheme reload.
-// Fit once at construction, then again only when the parent actually resizes.
-static void FitFullscreenFrame( vgui::Panel *frame )
-{
-    vgui::Panel *parent = frame->GetParent();
-    if ( !parent ) return;
-    int wide, tall;
-    parent->GetSize( wide, tall );
-    if ( wide > 0 && tall > 0 && ( frame->GetWide() != wide || frame->GetTall() != tall ) )
-        frame->SetBounds( 0, 0, wide, tall );
-}
-// ---> Chest-Software
-
 GamepadUIFrame::GamepadUIFrame( vgui::Panel *pParent, const char *pszPanelName, bool bShowTaskbarIcon, bool bPopup )
     : BaseClass( pParent, pszPanelName, bShowTaskbarIcon, bPopup )
 {
     SetConsoleStylePanel( true );
     // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
-    FitFullscreenFrame( this );
+    FitParent();
     // ---> Chest-Software
     // bodge to disable the frames title image and display our own
     // (the frames title has an invalid zpos and does not draw over the garnish)
@@ -50,6 +36,15 @@ void GamepadUIFrame::ApplySchemeSettings( vgui::IScheme* pScheme )
     SetMenuButtonResponsive( false );
     SetMinimizeToSysTrayButtonVisible( false );
     SetSizeable( false );
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    // Frame still places resize grips above the footer on fixed-size windows.
+    const char *grips[] = { "frame_topGrip", "frame_bottomGrip", "frame_leftGrip",
+        "frame_rightGrip", "frame_tlGrip", "frame_trGrip", "frame_blGrip",
+        "frame_brGrip", "frame_caption" };
+    for ( const char *name : grips )
+        if ( vgui::Panel *grip = FindChildByName( name ) )
+            grip->SetMouseInputEnabled( false );
+    // ---> Chest-Software
     SetDeleteSelfOnClose( true );
     SetPaintBackgroundEnabled( false );
     SetPaintBorderEnabled( false );
@@ -74,7 +69,7 @@ void GamepadUIFrame::OnThink()
 {
     BaseClass::OnThink();
     // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
-    FitFullscreenFrame( this );
+    FitParent();
     // ---> Chest-Software
 
     LayoutFooterButtons();
@@ -113,6 +108,20 @@ void GamepadUIFrame::PaintBackgroundGradients()
         pGradients->GetGradient( GradientSides::Down,  flTime ),
     };
 
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    if(frameSkin.Load("ui/native/frame.html",GetName())){
+        frameSkin.Pixels("--LeftSize",int(GetWide()*gradients[GradientSides::Left].flExtent));
+        frameSkin.Number("--LeftAlpha",gradients[GradientSides::Left].flAmount);
+        frameSkin.Pixels("--RightSize",int(GetWide()*gradients[GradientSides::Right].flExtent));
+        frameSkin.Number("--RightAlpha",gradients[GradientSides::Right].flAmount);
+        frameSkin.Pixels("--UpSize",int(GetTall()*gradients[GradientSides::Up].flExtent));
+        frameSkin.Number("--UpAlpha",gradients[GradientSides::Up].flAmount);
+        frameSkin.Pixels("--DownSize",int(GetTall()*gradients[GradientSides::Down].flExtent));
+        frameSkin.Number("--DownAlpha",gradients[GradientSides::Down].flAmount);
+        frameSkin.Draw(this);
+    // ---> Chest-Software
+        return;
+    }
     if ( gradients[ GradientSides::Left ].flExtent &&
          gradients[ GradientSides::Left ].flAmount )
     {
@@ -207,12 +216,25 @@ void GamepadUIFrame::LayoutFooterButtons()
     int nLeftOffset = 0, nRightOffset = 0;
     for ( int i = 0; i < FooterButtons::MaxFooterButtons; i++ )
     {
-        if ( !m_pFooterButtons[i] || !m_pFooterButtons[i]->IsVisible() )
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        if ( !m_pFooterButtons[i] )
+        // ---> Chest-Software
             continue;
 
         m_nFooterButtonWidth = m_pFooterButtons[i]->GetWide();
         m_nFooterButtonHeight = m_pFooterButtons[i]->GetTall();
         FooterButton button = FooterButtons::GetButtonByIdx( i );
+        #ifdef HL2_RETAIL // Steam input and Steam Controller are not supported in SDK2013 (Madi)
+        const bool bController = g_pInputSystem->IsSteamControllerActive();
+#else
+        const bool bController = ( g_pInputSystem->GetJoystickCount() >= 1 );
+#endif
+
+        const bool bVisible = bController || !( m_ControllerOnlyFooterMask & button );
+        m_pFooterButtons[i]->SetVisible( bVisible );
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        if ( !bVisible ) continue;
+        // ---> Chest-Software
         if ( button & FooterButtons::LeftMask )
         {
             m_pFooterButtons[i]->SetPos( m_flFooterButtonsOffsetX + nLeftOffset, nParentH - m_flFooterButtonsOffsetY - m_nFooterButtonHeight );
@@ -224,14 +246,7 @@ void GamepadUIFrame::LayoutFooterButtons()
             nRightOffset += m_flFooterButtonsSpacing + m_pFooterButtons[i]->GetWide();
         }
 
-#ifdef HL2_RETAIL // Steam input and Steam Controller are not supported in SDK2013 (Madi)
-        const bool bController = g_pInputSystem->IsSteamControllerActive();
-#else
-        const bool bController = ( g_pInputSystem->GetJoystickCount() >= 1 );
-#endif
 
-        const bool bVisible = bController || !( m_ControllerOnlyFooterMask & button );
-        m_pFooterButtons[i]->SetVisible( bVisible );
     }
 }
 

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BEGIN Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0 -->
+<root>
+    <styles>
+        <include src="file://{resources}/styles/mainmenu.css" />
+    </styles>
+    <CSGOMainMenu id="MainMenu" hittest="false">
+        <Panel class="Navigation">
+            <Label class="Title" text="SCP" />
+            <Label class="Subtitle" text="FINAL DEATH" />
+            <Frame id="Actions" src="s2r://panorama/layout/actions.vxml" />
+        </Panel>
+    </CSGOMainMenu>
+</root>
+<!-- END Chest-Software -->

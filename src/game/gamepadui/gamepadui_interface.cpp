@@ -1,5 +1,8 @@
 #include "gamepadui_interface.h"
 // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+#include "gamepadui_adminmenu.h"
+// ---> Chest-Software
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #include "gamepadui_savegame.h"
 #include "gamepadui_mode.h"
 // ---> Chest-Software
@@ -85,7 +88,9 @@ void GamepadUI::Initialize( CreateInterfaceFn factory )
     if ( gameuiFactory )
         m_pGameUI = (IGameUI*) gameuiFactory( GAMEUI_INTERFACE_VERSION, NULL );
 
-    m_pAchievementMgr = (IAchievementMgr*) m_pEngineClient->GetAchievementMgr();
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    m_pAchievementMgr = m_pEngineClient ? (IAchievementMgr*) m_pEngineClient->GetAchievementMgr() : nullptr;
+    // ---> Chest-Software
 
     bool bFailed = !m_pEngineClient           ||
                    !m_pEngineSound            ||
@@ -169,6 +174,7 @@ void GamepadUI::UpdateMenuInput()
 void GamepadUI::Shutdown()
 {
     // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    GamepadUIReleaseAdminMenu();
     GamepadUINewsShutdown();
     GamepadUIModesShutdown();
     GamepadUILoadingShutdown();
@@ -182,6 +188,9 @@ void GamepadUI::Shutdown()
         m_pBasePanel->ReleaseBackgroundMusic();
     // ---> Chest-Software
         m_pBasePanel->DeletePanel();
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        m_pBasePanel=nullptr;
+        // ---> Chest-Software
     }
 
 #ifdef HL2_RETAIL // not necessary on SDK2013 (Madi)
@@ -292,6 +301,9 @@ void GamepadUI::OnLevelShutdown()
         m_pAnimationController->RunAllAnimationsToCompletion();
     }
 
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    GamepadUIReleaseAdminMenu();
+    // ---> Chest-Software
     GetMainMenu()->OnMenuStateChanged();
 }
 

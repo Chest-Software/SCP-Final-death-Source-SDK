@@ -69,10 +69,16 @@ QString mapsFolder;
                 QDesktopServices::openUrl(QUrl::fromLocalFile(info.absolutePath()));return;
             }
         }
-        bool script=ext=="lua";QString vmf=ext=="vmf"?file:baseOf(file)+".vmf";
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        bool client=file.endsWith(".client.lua",Qt::CaseInsensitive);
+        int index=client?1:ext=="html"?2:ext=="css"?3:0;
+        bool script=ext=="lua"||index;QString vmf=ext=="vmf"?file:(client?baseOf(baseOf(file)):baseOf(file))+".vmf";
+        // ---> Chest-Software
         if(script&&!QFileInfo::exists(vmf)){editScript(file);return;}
-        if(path.compare(vmf,Qt::CaseInsensitive)!=0)open(vmf,script?2:1);
-        else page(script?2:1);
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        if(path.compare(vmf,Qt::CaseInsensitive)!=0)open(vmf,script?2:1,false,index);
+        else {if(script)scripts->setCurrentIndex(index);page(script?2:1);}
+        // ---> Chest-Software
     }
     void tree(){
         rescan.stop();
@@ -97,14 +103,19 @@ QString mapsFolder;
                 item->setExpanded(expanded.contains(item->toolTip(0))||path.startsWith(sub.absoluteFilePath()+"/",Qt::CaseInsensitive));
             }
             QHash<QString,QTreeWidgetItem*> maps;
-            auto entries=d.entryInfoList({"*.vmf","*.lua","*.bsp"},QDir::Files|QDir::NoSymLinks,QDir::Name|QDir::IgnoreCase);
+            // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+            auto entries=d.entryInfoList({"*.vmf","*.lua","*.html","*.css","*.bsp"},QDir::Files|QDir::NoSymLinks,QDir::Name|QDir::IgnoreCase);
+            // ---> Chest-Software
             for(auto &f:entries)if(f.suffix().toLower()=="vmf"){
                 auto item=add(parent,f.absoluteFilePath(),"box",mint);
                 maps.insert(f.completeBaseName().toLower(),item);
             }
             for(auto &f:entries){
                 auto ext=f.suffix().toLower();if(ext=="vmf")continue;
-                auto map=maps.value(f.completeBaseName().toLower());
+                // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+                auto key=f.completeBaseName().toLower();if(ext=="lua"&&key.endsWith(".client"))key.chop(7);
+                auto map=maps.value(key);
+                // ---> Chest-Software
                 add(map?map:parent,f.absoluteFilePath(),ext=="lua"?"lua":"build",ext=="lua"?QColor("#c4d7f0"):QColor("#909090"));
                 if(map)map->setExpanded(true);
             }

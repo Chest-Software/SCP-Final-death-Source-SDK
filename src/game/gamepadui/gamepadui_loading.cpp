@@ -1,3 +1,6 @@
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+#include "sourceui/skin.h"
+// ---> Chest-Software
 // Copyright (c) 2026 Chest-Software (REKISX)
 // SPDX-License-Identifier: LicenseRef-MITNC-1.0
 #include "gamepadui_interface.h"
@@ -15,6 +18,9 @@
 #undef GetClassName
 #endif
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+#include "sourceui/window.h"
+// ---> Chest-Software
 #include "tier0/memdbgon.h"
 
 namespace
@@ -75,9 +81,14 @@ bool IsLoading()
     return engine && engine->IsDrawingLoadingImage();
 }
 
-class GamepadUILoadingOverlay : public vgui::Panel
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+class GamepadUILoadingOverlay : public SourceUI::Widget
+// ---> Chest-Software
 {
-    DECLARE_CLASS_SIMPLE( GamepadUILoadingOverlay, vgui::Panel );
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    SourceUI::Skin loadingSkin;
+    DECLARE_SOURCEUI_CONTROL( GamepadUILoadingOverlay, SourceUI::Widget );
+    // ---> Chest-Software
 public:
     explicit GamepadUILoadingOverlay( vgui::VPANEL parent ) : BaseClass( nullptr, "SCPLoadingOverlay" )
     {
@@ -107,6 +118,9 @@ public:
     {
         if ( !IsLoading() || GetWide() <= 0 || GetTall() <= 0 )
             return;
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        if(SourceUI::Paint("loading",this)) return;
+        // ---> Chest-Software
         if ( !m_Logo.IsValid() )
             m_Logo.SetImage( "gamepadui/scp_loading_overlay" );
 
@@ -114,7 +128,10 @@ public:
         // Cover its complete rectangle, including the logo and progress widgets.
         vgui::surface()->DrawSetTexture( -1 );
         vgui::surface()->DrawSetColor( Color( 28, 28, 28, 255 ) );
-        vgui::surface()->DrawFilledRect( 0, 0, GetWide(), GetTall() );
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        if(loadingSkin.Load("ui/native/loading.html"))loadingSkin.Draw(this);
+        else vgui::surface()->DrawFilledRect( 0, 0, GetWide(), GetTall() );
+        // ---> Chest-Software
 
         const float scale = Max( 0.5f, GetTall() / 1080.0f );
         const float halfSize = Min( GetWide() * 0.16f, GetTall() * 0.105f );

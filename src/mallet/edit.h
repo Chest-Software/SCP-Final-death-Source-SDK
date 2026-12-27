@@ -46,7 +46,60 @@ struct Edit{
     std::function<void()> redraw=[](){};
     bool previewing=false;
     QMatrix4x4 preview;
-    B material="scp/map/concretefloor",classname="info_target";
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    B material="scp/map/concretefloor",classname="info_target",lightClass="light_dynamic";
+    int lampPreset=0,lampLength=-1;
+    bool lampAuto=false;
+    B lampGroup;
+    struct RoomEstimate { int radius,exponent;float drop;int walls; };
+    RoomEstimate measureRoom(V p)const{
+        float reach[6]={1024,1024,1024,1024,1024,1024};int hits=0;
+        for(const auto &o:scene.objs){
+            if(o.point||o.hidden||o.faces.isEmpty())continue;
+            for(int i=0;i<6;++i){
+                V d=axis(i/2)*(i%2?1.f:-1.f);
+                float near=reach[i];
+                if(!o.box.ray(p,d,near))continue;
+                for(const auto &f:o.faces){
+                    float k=dot(d,f.normal);if(k>=-.0001f)continue;
+                    float t=(f.d-dot(p,f.normal))/k;
+                    if(t>1&&t<reach[i]&&f.hit(p+d*t))reach[i]=t;
+                }
+            }
+        }
+        for(float &a:reach){if(a<1024)++hits;else a=192;}
+        float dx=reach[0]+reach[1],dy=reach[2]+reach[3];
+        float h=qBound(48.f,reach[4],480.f);
+        float spread=std::sqrt(dx*dy);
+        int radius=qBound(144,qRound((1.75f*h+.35f*spread)/8)*8,896);
+        int exponent=qBound(1,qRound(3.f+std::log2(h/128.f)+.4f*std::log2(spread/384.f)),5);
+        return {radius,exponent,reach[4],hits};
+    }
+    void configureLamp(Node &n,V pos,int preset,bool automatic,const B &group,bool setGroup=true)const{
+        const bool dyn=n.get("classname")=="light_dynamic";
+        if(dyn && setGroup){if(group.isEmpty())n.drop("powergroup");else n.set("powergroup",group);}
+        if(dyn && preset){
+            static const B color[]={"","192 227 255","255 198 123","255 48 23","105 154 222"};
+            static const int power[]={0,3,2,4,1};
+            static const int range[]={0,320,288,205,184};
+            n.set("_light",color[preset]);n.set("brightness",B::number(power[preset]));
+            n.set("distance",B::number(range[preset]));
+            n.set("powerbackup",preset>=3?"1":"0");
+            if(n.get("_cone").toFloat()==0)n.set("spotlight_radius",preset==1?"28":"0");
+        }
+        if(dyn && lampLength>=0 && n.get("_cone").toFloat()==0)n.set("spotlight_radius",fmt(.5f*lampLength));
+        if(!automatic)return;
+        const auto m=measureRoom(pos);
+        if(dyn){
+            int ev=qBound(0,m.exponent+(preset==4?-2:preset==2?-1:preset==3?1:0),6);
+            n.set("distance",B::number(m.radius));n.set("brightness",B::number(ev));
+        }else{
+            auto c=numbers(n.get("_light","255 232 207 180"));
+            n.set("_light",str(V(c[0],c[1],c[2]))+" "+B::number(60*m.exponent));
+            n.set("_zero_percent_distance",B::number(m.radius));
+        }
+    }
+    // ---> Chest-Software
     V cursor{};
     std::shared_ptr<Scene> pendingPrefab;
     Box prefabBounds;
@@ -58,7 +111,9 @@ struct Edit{
         auto source=std::move(pendingPrefab);
         if(!source)return;
         pointer(at);
-        if(!insertPrefab(*source,at)){message("Не удалось вставить префаб");changed(false);}
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        if(!insertPrefab(*source,at)){message("РќРµ СѓРґР°Р»РѕСЃСЊ РІСЃС‚Р°РІРёС‚СЊ РїСЂРµС„Р°Р±");changed(false);}
+        // ---> Chest-Software
     }
     template<class Draw> void prefabPreview(V at,Draw draw)const{
         V shift=at-prefabBounds.lo;
@@ -87,7 +142,9 @@ struct Edit{
     bool editable(int i)const{return i>=0&&i<scene.objs.size()&&!scene.objs.at(i).layerHidden&&!scene.objs.at(i).locked;}
     #include "workshop.inl"
     void choose(int i,bool multi=false,int f=-1,bool individual=false){
-        if(i>=0&&!editable(i)){message("Объект скрыт или заблокирован в VisGroups");return;}
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        if(i>=0&&!editable(i)){message("РћР±СЉРµРєС‚ СЃРєСЂС‹С‚ РёР»Рё Р·Р°Р±Р»РѕРєРёСЂРѕРІР°РЅ РІ VisGroups");return;}
+        // ---> Chest-Software
         resetHandles();if(!multi)selected.clear();
         if(i>=0){
             bool remove=multi&&selected.contains(i);
@@ -191,19 +248,29 @@ struct Edit{
         });
     }
     bool makeHollow(int thickness){
-        if(!canHollow()){message("Выбери один обычный браш мира без displacement");return false;}
-        if(!thickness){message("Толщина стенки не может быть нулевой");return false;}
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        if(!canHollow()){message("Р’С‹Р±РµСЂРё РѕРґРёРЅ РѕР±С‹С‡РЅС‹Р№ Р±СЂР°С€ РјРёСЂР° Р±РµР· displacement");return false;}
+        if(!thickness){message("РўРѕР»С‰РёРЅР° СЃС‚РµРЅРєРё РЅРµ РјРѕР¶РµС‚ Р±С‹С‚СЊ РЅСѓР»РµРІРѕР№");return false;}
+        // ---> Chest-Software
         auto parts=Hollow::walls(node(),obj().faces,thickness);
-        if(parts.isEmpty()){message("Не удалось создать полость. Проверь форму браша или уменьши толщину.");return false;}
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        if(parts.isEmpty()){message("РќРµ СѓРґР°Р»РѕСЃСЊ СЃРѕР·РґР°С‚СЊ РїРѕР»РѕСЃС‚СЊ. РџСЂРѕРІРµСЂСЊ С„РѕСЂРјСѓ Р±СЂР°С€Р° РёР»Рё СѓРјРµРЅСЊС€Рё С‚РѕР»С‰РёРЅСѓ.");return false;}
+        // ---> Chest-Software
         commit([&]{
             scene.remove(selected);
             for(Node &part:parts){scene.renumber(part);scene.insert(part);}
         },true);
-        message(QString("Make Hollow   ·   стенок %1   ·   толщина %2").arg(parts.size()).arg(qAbs(thickness)));
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        message(QString("Make Hollow   В·   СЃС‚РµРЅРѕРє %1   В·   С‚РѕР»С‰РёРЅР° %2").arg(parts.size()).arg(qAbs(thickness)));
+        // ---> Chest-Software
         return true;
     }
     void addEnt(V p){
-        commit([&]{auto n=scene.entity(tool==Light?B("light_dynamic"):classname,p);
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        commit([&]{auto n=scene.entity(tool==Light?lightClass:classname,p);
+            if(tool==Light)configureLamp(n,p,lampPreset,lampAuto,lampGroup);
+            if(tool==Entity&&classname=="logic_scp_power")n.set("powergroup",lampGroup.isEmpty()?B("all"):lampGroup);
+        // ---> Chest-Software
             if(tool==Entity&&classname.startsWith("prop_")&&!propModel.isEmpty())n.set("model",propModel);
             scene.insert(n);},true);
     }
@@ -228,7 +295,9 @@ struct Edit{
         },true);
     }
     void resize(Box to){
-        if(!active()||displacement()){message("Масштабирование displacement отключено");return;}
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        if(!active()||displacement()){message("РњР°СЃС€С‚Р°Р±РёСЂРѕРІР°РЅРёРµ displacement РѕС‚РєР»СЋС‡РµРЅРѕ");return;}
+        // ---> Chest-Software
         Box from=bounds();V s=to.size()/from.size();
         if(s.x()<=0||s.y()<=0||s.z()<=0)return;
         QMatrix4x4 m;m.translate(to.lo);m.scale(s);m.translate(-from.lo);matrix(m);
@@ -245,7 +314,9 @@ struct Edit{
         if(angle){
             for(auto &node:std::as_const(clipboard)){
                 Obj o;o.build(node,{});
-                if(o.disp){message("Вращение displacement отключено");return;}
+                // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+                if(o.disp){message("Р’СЂР°С‰РµРЅРёРµ displacement РѕС‚РєР»СЋС‡РµРЅРѕ");return;}
+                // ---> Chest-Software
                 if(o.box.valid()){box.add(o.box.lo);box.add(o.box.hi);}
             }
             if(!box.valid())return;
@@ -272,7 +343,9 @@ struct Edit{
         const auto &side=o.side(std::as_const(scene.doc),j);
         material=side.get("material");style.read(side,o.faces.at(j).normal);
         choose(i,false,j,true);
-        message("Образец   ·   "+display(material)+"   ·   ПКМ применить к грани");
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        message("РћР±СЂР°Р·РµС†   В·   "+display(material)+"   В·   РџРљРњ РїСЂРёРјРµРЅРёС‚СЊ Рє РіСЂР°РЅРё");
+        // ---> Chest-Software
     }
     void paint(int i,int j,bool whole){
         if(i<0||j<0)return;
@@ -326,8 +399,10 @@ struct Edit{
         scene.doc.child("world").kids.removeIf([&](const Node &k){return k.kind=="group"&&ids.contains(k.get("id"));});
     }
     void group(){
-        if(selected.size()<2){message("Для группы выбери несколько объектов с Ctrl");return;}
-        if(!canGroup()){message("Объекты уже в одной группе");return;}
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        if(selected.size()<2){message("Р”Р»СЏ РіСЂСѓРїРїС‹ РІС‹Р±РµСЂРё РЅРµСЃРєРѕР»СЊРєРѕ РѕР±СЉРµРєС‚РѕРІ СЃ Ctrl");return;}
+        if(!canGroup()){message("РћР±СЉРµРєС‚С‹ СѓР¶Рµ РІ РѕРґРЅРѕР№ РіСЂСѓРїРїРµ");return;}
+        // ---> Chest-Software
         auto old=selectedGroups();
         commit([&]{
             B id=scene.uid();Node g{"group",{{"id",id}}};
@@ -339,13 +414,17 @@ struct Edit{
     }
     void selectGroup(){
         if(!active())return;B id=obj().group;
-        if(id.isEmpty()){message("Объект вне группы");return;}
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        if(id.isEmpty()){message("РћР±СЉРµРєС‚ РІРЅРµ РіСЂСѓРїРїС‹");return;}
+        // ---> Chest-Software
         resetHandles();selected.clear();for(int i=0;i<scene.objs.size();++i)if(editable(i)&&scene.objs.at(i).group==id)selected.insert(i);
         face=-1;changed(false);
     }
     void ungroup(){
-        auto ids=selectedGroups();if(ids.isEmpty()){message("В выделении нет групп");return;}
-        for(int i=0;i<scene.objs.size();i++)if(!editable(i)&&ids.contains(scene.objs.at(i).group)){message("Сначала разблокируй всю группу");return;}
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        auto ids=selectedGroups();if(ids.isEmpty()){message("Р’ РІС‹РґРµР»РµРЅРёРё РЅРµС‚ РіСЂСѓРїРї");return;}
+        for(int i=0;i<scene.objs.size();i++)if(!editable(i)&&ids.contains(scene.objs.at(i).group)){message("РЎРЅР°С‡Р°Р»Р° СЂР°Р·Р±Р»РѕРєРёСЂСѓР№ РІСЃСЋ РіСЂСѓРїРїСѓ");return;}
+        // ---> Chest-Software
         commit([&]{
             for(int i=0;i<scene.objs.size();++i)if(ids.contains(scene.objs.at(i).group))selected.insert(i);
             removeGroups(ids,true);resetHandles();
@@ -353,7 +432,9 @@ struct Edit{
     }
     void tie(B cls){
         if(!active())return;
-        for(int i:selected)if(scene.objs.at(i).child<0||scene.objs.at(i).hidden){message("Выбери только браши мира");return;}
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        for(int i:selected)if(scene.objs.at(i).child<0||scene.objs.at(i).hidden){message("Р’С‹Р±РµСЂРё С‚РѕР»СЊРєРѕ Р±СЂР°С€Рё РјРёСЂР°");return;}
+        // ---> Chest-Software
         commit([&]{
             Node ent=scene.entity(cls,{});ent.drop("origin");ent.drop("angles");
             for(int i:std::as_const(selected))ent.kids.append(scene.objs.at(i).node(std::as_const(scene.doc)));
@@ -365,10 +446,14 @@ struct Edit{
         commit([&]{Node n=node();scene.remove({current});for(Node child:std::as_const(n.kids))if(child.kind=="solid"){scene.renumber(child);scene.insert(child);}},true);
     }
     void split(V a,V b,int normal){
-        if(!active()||obj().child<0||obj().hidden||obj().disp||a==b){message("Для разреза выбери обычный браш");return;}
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        if(!active()||obj().child<0||obj().hidden||obj().disp||a==b){message("Р”Р»СЏ СЂР°Р·СЂРµР·Р° РІС‹Р±РµСЂРё РѕР±С‹С‡РЅС‹Р№ Р±СЂР°С€");return;}
+        // ---> Chest-Software
         V c=a+axis(normal)*64,dir=cross(c-a,b-a).normalized();bool left=false,right=false;
         for(auto &f:obj().faces)for(V p:f.poly){float d=dot(dir,p-a);left|=d<-.1;right|=d>.1;}
-        if(!left||!right){message("Линия не пересекает браш");return;}
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        if(!left||!right){message("Р›РёРЅРёСЏ РЅРµ РїРµСЂРµСЃРµРєР°РµС‚ Р±СЂР°С€");return;}
+        // ---> Chest-Software
         commit([&]{
             Node s=node();scene.remove({current});
             for(int pass=0;pass<2;pass++){
@@ -403,11 +488,15 @@ struct SelectionDrag{
         switch(op){
         case Translate:
             delta=free?d:e.alignWalls(box,snap(d,e.grid),d);m.translate(delta);
-            caption=(clone?"Копия   ":"Сдвиг   ")+display(str(delta));break;
+            // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+            caption=(clone?"РљРѕРїРёСЏ   ":"РЎРґРІРёРі   ")+display(str(delta));break;
+            // ---> Chest-Software
         case Pivot:
             delta=d;
             for(int k=0;k<3;k++)if(normal[k]==0)delta[k]=fit(center[k]+d[k])-center[k];
-            caption="Центр   "+display(str(center+delta));break;
+            // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+            caption="Р¦РµРЅС‚СЂ   "+display(str(center+delta));break;
+            // ---> Chest-Software
         case Stretch:{
             Box to=box;
             for(int k=0;k<3;k++){
@@ -427,17 +516,23 @@ struct SelectionDrag{
                 for(int k=0;k<3;k++)if(box.size()[k]>.0001f)ratio[k]=to.size()[k]/box.size()[k];
                 m.translate(to.lo);m.scale(ratio);m.translate(-box.lo);
             }
-            caption=display(str(to.size())).replace(" "," × ");break;
+            // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+            caption=display(str(to.size())).replace(" "," Г— ");break;
+            // ---> Chest-Software
         }
         case Turn:
             angle=free?degrees:snapped(degrees,15);
             if(qAbs(angle)>.0001f){m.translate(center);m.rotate(angle,normal);m.translate(-center);}
-            caption=QString::number(angle,'f',free?1:0)+"°";break;
+            // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+            caption=QString::number(angle,'f',free?1:0)+"В°";break;
+            // ---> Chest-Software
         case Shear:
             for(int k=0;k<3;k++)if(sides[k]&&box.size()[k]>.0001f){
                 float shift=fit(d[shearAxis]),fixed=sides[k]>0?box.lo[k]:box.hi[k];
                 if(shift){m(shearAxis,k)=shift*sides[k]/box.size()[k];m(shearAxis,3)=-fixed*float(m(shearAxis,k));}
-                caption="Наклон   "+display(fmt(shift));break;
+                // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+                caption="РќР°РєР»РѕРЅ   "+display(fmt(shift));break;
+                // ---> Chest-Software
             }break;
         default:return;
         }

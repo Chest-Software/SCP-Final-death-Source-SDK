@@ -178,6 +178,31 @@ ID3D11ShaderResourceView* ScreenFX::NoiseTile() {
     }
     return noiseTile.Get();
 }
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+static ConVar glossySSR("r_scp_reflections","1.35",FCVAR_ARCHIVE|FCVAR_MATERIAL_SYSTEM_THREAD,
+    "Screen-space highlights on world materials (requires r_hdr, r_aces and GTAO)",true,0,true,3);
+static ConVar adaptiveLight("r_adaptive_light","1",FCVAR_ARCHIVE|FCVAR_MATERIAL_SYSTEM_THREAD,
+    "When r_aces > 0 use photographic mapping (1) or the original ACES fit (0)");
+bool ScreenFX::InitMeter() {
+    if(post.evOut) return true;
+// ---> Chest-Software
+    auto *d=device.GetDevice();
+    D3D11_TEXTURE2D_DESC t{};
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    t.Width=32; t.Height=17; t.MipLevels=t.ArraySize=t.SampleDesc.Count=1;
+    t.Format=DXGI_FORMAT_R32_FLOAT;
+    // ---> Chest-Software
+    t.BindFlags=D3D11_BIND_SHADER_RESOURCE|D3D11_BIND_UNORDERED_ACCESS;
+    Ptr<ID3D11Texture2D> tex;
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    const float zero[32*17]{};
+    D3D11_SUBRESOURCE_DATA initial{zero,32*sizeof(float),0};
+    return SUCCEEDED(d->CreateComputeShader(fxMeter,sizeof(fxMeter),nullptr,post.meter.ReleaseAndGetAddressOf())) &&
+        SUCCEEDED(d->CreateTexture2D(&t,&initial,&tex)) &&
+        SUCCEEDED(d->CreateShaderResourceView(tex.Get(),nullptr,post.ev.ReleaseAndGetAddressOf())) &&
+        SUCCEEDED(d->CreateUnorderedAccessView(tex.Get(),nullptr,&post.evOut));
+}
+    // ---> Chest-Software
 void ScreenFX::Grade(ScpGrade g) {
     if(color!=SHADER_RENDERTARGET_BACKBUFFER || !InitPost() || g.width<1 || g.height<1 ||
        UINT(g.width)>post.width || UINT(g.height)>post.height) return;
@@ -201,6 +226,69 @@ void ScreenFX::Grade(ScpGrade g) {
     c->PSSetShaderResources(19,1,post.lut.GetAddressOf());
     float params[]={float(post.side),post.side?g.mix:0,std::abs(g.aces),tile?g.dither:0};
     CopyPostScene(c,post.scene.tex.Get(),back.Get(),g.width,g.height,post.width,post.height);
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    // Keep the public ScpGrade ABI unchanged. Its sign still controls MRT
+    // recovery. Only the private shader constant selects the mapping curve.
+    // Match the legacy ACES curve when the game's switch is off.
+    auto *dynamicMode=g_pCVar?g_pCVar->FindVar("r_scp_dynamic_light"):nullptr;
+    auto *preview=g_pCVar?g_pCVar->FindVar("scp_light_preview"):nullptr;
+    const bool photo=g.aces!=0 && adaptiveLight.GetBool() && (!dynamicMode || dynamicMode->GetBool() || (preview && preview->GetBool()));
+    auto *automatic=photo && g_pCVar ? g_pCVar->FindVar("r_auto_exposure") : nullptr;
+    const bool measure=photo && (!automatic || automatic->GetBool()) && InitMeter();
+    if(photo) params[2]=-params[2];
+    bool geometry=valid && last==frame && r.ao && r.width==UINT(g.width) && r.height==UINT(g.height)
+        && !data.frame.modes[2] && !data.frame.modes[3];
+    if(geometry) {
+        const UINT index=r.temporal?(frame&1):0;
+        ID3D11ShaderResourceView *views[]={r.depth[index].in.Get(),r.normal.in.Get(),r.filtered[index].in.Get()};
+        c->PSSetConstantBuffers(0,1,gpu.constants.GetAddressOf());
+        c->PSSetShaderResources(2,3,views);
+    }
+    // Request next frame's optional material target even while the current
+    // frame is warming up. No map-specific bindings or CPU readback.
+    const float gain=glossySSR.GetFloat();
+    auto *gloss=photo && g.aces>0 && gain>0 ? device.GlossSource() : nullptr;
+    if(geometry && (gloss || (photo && device.lightGrid))) {
+        c->PSSetConstantBuffers(3,1,device.lightGrid.GetAddressOf());
+        if(!post.reflectScene)
+            d->CreatePixelShader(fxTraceGloss,sizeof(fxTraceGloss),nullptr,&post.reflectScene);
+        if(!post.reflected.in) {
+            Target target;
+            if(target.Create(d,(post.width+1)/2,(post.height+1)/2,DXGI_FORMAT_R16G16B16A16_FLOAT))
+                post.reflected=std::move(target);
+        }
+        if(post.reflectScene && post.reflected.in) {
+            float args[]={float(g.width),float(g.height),gloss?gain:0,0};
+            c->UpdateSubresource(post.params.Get(),0,nullptr,args,0,0);
+    // ---> Chest-Software
+            c->PSSetShaderResources(13,1,post.scene.view.GetAddressOf());
+            c->PSSetShaderResources(17,1,&hdr);
+            // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+            c->PSSetShaderResources(21,1,&gloss);
+            Quad(post.reflectScene.Get(),post.reflected.out.Get(),(g.width+1)/2,(g.height+1)/2);
+            c->PSSetShaderResources(22,1,post.reflected.in.GetAddressOf());
+        }
+    }
+    double now=0;
+    if(measure) {
+        now=PostTime();
+        double delta=now-post.meteredAt;
+        bool reset=!post.meteredAt || frame-post.meteredFrame>1 || delta>.5;
+        float meterParams[]={float(g.width),float(g.height),reset?-1.f:float(std::min(delta,.1)),geometry?1.f:0.f};
+        c->UpdateSubresource(post.params.Get(),0,nullptr,meterParams,0,0);
+        c->CSSetConstantBuffers(1,1,post.params.GetAddressOf());
+        c->CSSetShaderResources(13,1,post.scene.view.GetAddressOf());
+        c->CSSetShaderResources(17,1,&hdr);
+        c->CSSetUnorderedAccessViews(1,1,post.evOut.GetAddressOf(),nullptr);
+        c->CSSetShader(post.meter.Get(),nullptr,0);
+        c->Dispatch(1,1,1);
+            // ---> Chest-Software
+        ID3D11UnorderedAccessView *none=nullptr;
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        c->CSSetUnorderedAccessViews(1,1,&none,nullptr);
+        c->PSSetShaderResources(20,1,post.ev.GetAddressOf());
+    }
+        // ---> Chest-Software
     c->UpdateSubresource(post.params.Get(),0,nullptr,params,0,0);
     c->PSSetShaderResources(13,1,post.scene.view.GetAddressOf());
     c->PSSetShaderResources(17,1,&hdr);
@@ -208,6 +296,10 @@ void ScreenFX::Grade(ScpGrade g) {
     if(activeTimer && activeTimer->verbose) Stamp(ScpTone,device.GetContext());
     bool submitted=SubmitPost();
     if(activeTimer && activeTimer->verbose) Stamp(-ScpTone,device.GetContext());
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    post.meteredAt=submitted?now:0;
+    post.meteredFrame=frame;
+    // ---> Chest-Software
     if(submitted) PostTrace("grade",frame,g.aces);
 }
 static ConVar fluxAI("r_flux_ai","0",FCVAR_ARCHIVE|FCVAR_MATERIAL_SYSTEM_THREAD,"Flux neural reconstruction instead of FSR1");

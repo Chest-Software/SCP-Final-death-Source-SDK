@@ -1,3 +1,6 @@
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+#include "sourceui/skin.h"
+// ---> Chest-Software
 #ifndef GAMEPADUI_MAINMENU_H
 #define GAMEPADUI_MAINMENU_H
 #ifdef _WIN32
@@ -22,6 +25,9 @@ using GamepadUIMenuState = GamepadUIMenuStates::GamepadUIMenuState;
 
 class GamepadUIMainMenu : public GamepadUIFrame
 {
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    SourceUI::Skin menuSkin;
+    // ---> Chest-Software
     DECLARE_CLASS_SIMPLE( GamepadUIMainMenu, GamepadUIFrame );
 
 public:
@@ -33,6 +39,9 @@ public:
     void ApplySchemeSettings( vgui::IScheme* pScheme ) OVERRIDE;
     void OnCommand( char const* pCommand ) OVERRIDE;
     void OnSetFocus() OVERRIDE;
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    vgui::VPANEL GetCurrentKeyFocus() OVERRIDE;
+    // ---> Chest-Software
     void UpdateGradients() OVERRIDE;
 
     void OnThink() OVERRIDE;
@@ -43,6 +52,9 @@ public:
     void RefreshMenuLanguage();
     // ---> Chest-Software
     void LayoutMainMenu();
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    bool m_CustomRoot=false;
+    // ---> Chest-Software
     void PaintLogo();
     // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     void PaintCoopBadge( int x, int y, int maxWidth );
@@ -50,7 +62,9 @@ public:
     // ---> Chest-Software
     void OnMenuStateChanged();
 
-    void OnKeyCodeReleased( vgui::KeyCode code );
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    void OnKeyCodePressed( vgui::KeyCode code ) OVERRIDE;
+    // ---> Chest-Software
 
 private:
 

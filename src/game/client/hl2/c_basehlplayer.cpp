@@ -15,6 +15,8 @@
 #include "igamesystem.h"
 #include "view.h"
 #include "view_scene.h"
+#include "view_shared.h"
+#include "iviewrender.h"
 #include "datacache/imdlcache.h"
 #include "filesystem.h"
 #include "model_types.h"
@@ -816,10 +818,30 @@ public:
             player->GetPredictionErrorSmoothingVector( offset );
         else
             offset.Init();
-        // Keep the cut at the thighs below the screen, including when the
-        // player is walking and one leg swings forward.
-        const float setback = RemapValClamped( MainViewAngles().x, 72.0f, 90.0f, 20.0f, 31.0f );
-        offset -= forward * ( setback * GetModelScale() );
+        // Project the front of each upper thigh onto the lower edge of the
+        // actual view. Use the animated skeleton so crouch and model height
+        // change the clearance without moving the player's eye or aim.
+        const float scale = GetModelScale();
+        float setback = scale * RemapValClamped(MainViewAngles().x, 72.f, 90.f, 20.f, 31.f);
+        const CViewSetup *setup = view->GetPlayerViewSetup();
+        if (setup && setup->width > 0 && setup->height > 0 && MainViewAngles().x > 0)
+        {
+            const float halfFov = atanf(tanf(DEG2RAD(setup->fov * 0.5f)) * setup->height / setup->width);
+            const float slope = tanf(clamp(DEG2RAD(MainViewAngles().x - 90.f) + halfFov, 0.f, DEG2RAD(55.f)));
+            const char *hips[] = {"ValveBiped.Bip01_L_Thigh", "ValveBiped.Bip01_R_Thigh"};
+            for (int side = 0; side < 2; ++side)
+            {
+                const int bone = LookupBone(hips[side]);
+                if (bone < 0 || !(hdr->pBone(bone)->flags & boneMask)) continue;
+                Vector hip;
+                MatrixGetColumn(GetBoneForWrite(bone), 3, hip);
+                const Vector relative = hip + offset - MainViewOrigin();
+                const float depth = clamp(6.f * scale - relative.z, 0.f, 48.f * scale);
+                const float required = DotProduct(relative, forward) + 8.f * scale + depth * slope;
+                setback = MAX(setback, MIN(required, 54.f * scale));
+            }
+        }
+        offset -= forward * setback;
         for (int bone = 0; bone < hdr->numbones(); ++bone)
         {
             if (!(hdr->pBone(bone)->flags & boneMask)) continue;

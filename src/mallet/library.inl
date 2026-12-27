@@ -5,11 +5,15 @@
     QTimer backupTimer;
     QString storage(QString sub)const{return libraryRoot+"/"+sub;}
     bool backup(){
-        if(loading||(!e.dirty()&&!lua->document()->isModified()))return true;
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        if(loading||(!e.dirty()&&!scriptsDirty()))return true;
+        // ---> Chest-Software
         QString dir=storage("Recovery");if(!QDir().mkpath(dir))return false;
         QString key=QString::fromLatin1(QCryptographicHash::hash((path.isEmpty()?unsavedKey:path).toUtf8(),QCryptographicHash::Sha256).toHex().left(20));
         B contents;QDataStream stream(&contents,QIODevice::WriteOnly);stream.setVersion(QDataStream::Qt_6_0);
-        stream<<quint32(0x4d4c5431)<<path<<e.scene.doc.data()<<lua->toPlainText()<<hasLua;
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        stream<<quint32(0x4d4c5431)<<path<<e.scene.doc.data()<<lua->toPlainText()<<hasLua<<clientLua->toPlainText()<<html->toPlainText()<<css->toPlainText();
+        // ---> Chest-Software
         QString hash=QString::fromLatin1(QCryptographicHash::hash(contents,QCryptographicHash::Sha256).toHex());
         if(lastBackup==hash)return true;
         auto name=key+"-"+QDateTime::currentDateTimeUtc().toString("yyyyMMdd-HHmmss-zzz")+".recover";
@@ -31,6 +35,12 @@
         try{s.doc=Parser(vmf).parse();s.ids(s.doc);s.index();}catch(const QString &){return false;}
         if(!canLeave())return true;
         resetBackup();path.clear();clearLeak();e.load(std::move(s));reference=e.scene;e.saved=-1;
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        loadUI();
+        for(int i=1;i<pages.size()&&!stream.atEnd();++i){
+            QString data;stream>>data;pages[i]->setPlainText(data);pages[i]->document()->setModified(!data.isEmpty());
+        }
+        // ---> Chest-Software
         hiddenAction->setChecked(false);hasLua=false;lua->setPlainText(script);lua->document()->setModified(paired||!script.isEmpty());
         scriptStatus->clear();needsFrame=true;refresh(true);tree();page(0);setTool(Select);world->spawn();
         notice("Восстановлена копия. Сохрани её под новым именем. "+original);return true;

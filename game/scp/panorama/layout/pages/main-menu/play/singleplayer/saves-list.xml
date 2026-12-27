@@ -1,0 +1,17 @@
+<root>
+	<styles>
+		<include src="file://{resources}/styles/main.scss" />
+	</styles>
+	<scripts>
+		<include src="file://{scripts}/common/dev.ts" />
+		<include src="file://{scripts}/common/fancy-list.ts" />
+		<include src="file://{scripts}/pages/main-menu/play/singleplayer/campaign-saves.ts" />
+	</scripts>
+
+	<Panel class="mainmenu__page" onload="CampaignSaves.init()" tabindex="auto" selectionpos="auto">
+		<Button id="CreateSaveBtn" class="button mb-2" onactivate="CampaignSaves.save()">
+			<Label class="button__text" text="#MainMenu_SaveRestore_CreateSave" />
+		</Button>
+		<Panel id="CampaignSaves" class="fancy-list__entries fancy-list__entries__saves" tabindex="auto" selectionpos="auto" />
+	</Panel>
+</root>

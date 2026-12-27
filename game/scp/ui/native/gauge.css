@@ -1,0 +1,5 @@
+/* <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0 */
+body { background: #0000004b; padding: 1px; }
+#rim { width: 100%; height: 100%; border: 1px solid var(--rim); }
+#fill { position: absolute; left: var(--gap); right: var(--gap); bottom: var(--gap); height: var(--level); background: var(--color); }
+/* ---> Chest-Software */

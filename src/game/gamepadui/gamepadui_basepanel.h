@@ -4,13 +4,20 @@
 #pragma once
 #endif
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+#include "sourceui/window.h"
+// ---> Chest-Software
 #include "gamepadui_interface.h"
 
 class GamepadUIMainMenu;
 
-class GamepadUIBasePanel : public vgui::Panel
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+class GamepadUIBasePanel : public SourceUI::Widget
+// ---> Chest-Software
 {
-    DECLARE_CLASS_SIMPLE( GamepadUIBasePanel, vgui::Panel );
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    DECLARE_SOURCEUI_CONTROL( GamepadUIBasePanel, SourceUI::Widget );
+    // ---> Chest-Software
 public:
     GamepadUIBasePanel( vgui::VPANEL parent );
 

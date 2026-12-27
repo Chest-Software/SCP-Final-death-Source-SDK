@@ -49,12 +49,17 @@ struct Packet
 {
     IndexedMesh mesh{};
     const DrawPass* pass = nullptr; // stable map node until ClearSnapshots/ReleaseDevice
-    ComPtr<ID3D11Buffer> vertices, indices;
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    ComPtr<ID3D11Buffer> vertices, indices, grid;
+    // ---> Chest-Software
     Bindings bindings;
     ComPtr<ID3D11ShaderResourceView> views[Slots];
     ComPtr<ID3D11SamplerState> samplers[Slots];
     ID3D11RenderTargetView* target = nullptr;
     ID3D11RenderTargetView* radiance = nullptr;
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    ID3D11RenderTargetView* gloss = nullptr;
+    // ---> Chest-Software
     UINT reference = 0;
     ID3D11Buffer* page = nullptr;
     UINT firstConstant = 0;
@@ -74,6 +79,9 @@ struct Packet
     void Release()
     {
         pass = nullptr;
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        grid.Reset();
+        // ---> Chest-Software
         vertices.Reset();
         indices.Reset();
         for (UINT i=0; i<Slots; ++i)
@@ -115,9 +123,15 @@ struct Recorder
             if (p->target != target)
             {
                 target = p->target;
-                ID3D11RenderTargetView* outputs[]={target,p->radiance};
-                ctx->OMSetRenderTargets(p->radiance?2:1,outputs,depth);
+                // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+                ID3D11RenderTargetView* outputs[]={target,p->radiance,p->gloss};
+                ctx->OMSetRenderTargets(p->gloss?3:(p->radiance?2:1),outputs,depth);
+                // ---> Chest-Software
             }
+            // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+            if(p==first || p->grid.Get()!=(p-1)->grid.Get())
+                ctx->PSSetConstantBuffers(3,1,p->grid.GetAddressOf());
+            // ---> Chest-Software
             p->bindings.Bind(ctx, p == first ? nullptr : &(p-1)->bindings);
             if (p->page)
             {
@@ -398,7 +412,10 @@ HRESULT DrawQueue::Draw(Device& device, const DrawPass& pass, const IndexedMesh&
                 (material.srgbWrite ? device.m_colorSrgb.Get() : device.m_color.Get());
             auto *radiance=material.srgbWrite && (device.m_hdr.samples>1)==device.m_msActive ?
                 device.m_hdr.target.Get():nullptr;
-            if (p.radiance!=radiance || !p.Matches(pass, mesh, bindings, target, reference))
+            // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+            auto *gloss=radiance?device.m_gloss.target.Get():nullptr;
+            if (p.grid.Get()!=device.lightGrid.Get() || p.gloss!=gloss || p.radiance!=radiance || !p.Matches(pass, mesh, bindings, target, reference))
+            // ---> Chest-Software
             {
                 p.Release();
                 m->changed = true;
@@ -409,6 +426,10 @@ HRESULT DrawQueue::Draw(Device& device, const DrawPass& pass, const IndexedMesh&
                 p.indices = mesh.indices;
                 p.target = target;
                 p.radiance = radiance;
+                // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+                p.grid = device.lightGrid;
+                p.gloss = gloss;
+                // ---> Chest-Software
                 p.reference = reference;
                 p.bindings = bindings;
                 for (UINT i=0; i<Slots; ++i)
@@ -438,6 +459,9 @@ HRESULT DrawQueue::Draw(Device& device, const DrawPass& pass, const IndexedMesh&
     m->lastBackBuffer = screen;
     m->lastSrgb = srgb;
     m->lastEpoch = device.BindingEpoch();
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    ctx->PSSetConstantBuffers(3,1,device.lightGrid.GetAddressOf());
+    // ---> Chest-Software
     hr = device.GetShaderConstants(false).Bind(ctx, false);
     if (SUCCEEDED(hr)) hr = device.GetShaderConstants(true).Bind(ctx, true);
     return FAILED(hr) ? hr : pass.DrawIndexed(ctx, mesh, reference);

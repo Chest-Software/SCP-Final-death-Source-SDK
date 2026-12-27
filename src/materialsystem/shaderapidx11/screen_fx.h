@@ -65,7 +65,15 @@ class ScreenFX final : public IScpScreenFX {
     struct Post {
         Ptr<ID3D11DeviceContext> ctx;
         Ptr<ID3D11VertexShader> vs;
-        Ptr<ID3D11PixelShader> extract,tent,grade;
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        Ptr<ID3D11PixelShader> extract,tent,grade,reflectScene;
+        Target reflected;
+        Ptr<ID3D11ComputeShader> meter;
+        Ptr<ID3D11ShaderResourceView> ev;
+        Ptr<ID3D11UnorderedAccessView> evOut;
+        double meteredAt=0;
+        UINT meteredFrame=0;
+        // ---> Chest-Software
         Ptr<ID3D11Buffer> params;
         Ptr<ID3D11SamplerState> sample;
         Ptr<ID3D11BlendState> add;
@@ -92,6 +100,9 @@ class ScreenFX final : public IScpScreenFX {
     Ptr<ID3D11ShaderResourceView> noiseTile;
     ID3D11ShaderResourceView* NoiseTile();
     bool InitPost();
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    bool InitMeter();
+    // ---> Chest-Software
     bool InitGeneration();
     void Quad(ID3D11PixelShader*,ID3D11RenderTargetView*,UINT,UINT);
     bool SubmitPost();
@@ -104,7 +115,9 @@ class ScreenFX final : public IScpScreenFX {
 public:
     ScreenFX(Device &d,const ShaderAPITextureHandle_t &c,const ShaderAPITextureHandle_t &z)
         :device(d),color(c),depth(z){}
-    void InvalidateHistory() { valid=false; fg={}; }
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    void InvalidateHistory() { valid=false; fg={}; post.meteredAt=0; }
+    // ---> Chest-Software
     void Bloom(int,int,float,float) override;
     std::mutex latencyLock;
     Ptr<ID3D11Device> latencyDevice;

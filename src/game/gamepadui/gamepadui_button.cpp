@@ -208,6 +208,17 @@ void GamepadUIButton::OnThink()
 
 void GamepadUIButton::PaintButton()
 {
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    if(buttonSkin.Load("ui/native/button.html",GetName())){
+        buttonSkin.Tint("--fill",m_colBackgroundColor);
+        buttonSkin.Tint("--edge",m_colLeftBorder);
+        buttonSkin.Tint("--rail",m_colBottomBorder);
+        buttonSkin.Pixels("--edge-size",int(m_flTextLeftBorder));
+        buttonSkin.Pixels("--rail-size",int(m_flTextBottomBorder));
+        buttonSkin.Draw(this,0,0,int(m_flWidth),int(m_flHeight+m_flExtraHeight));
+    // ---> Chest-Software
+        return;
+    }
     vgui::surface()->DrawSetColor(m_colBackgroundColor);
     vgui::surface()->DrawFilledRect(0, 0, m_flWidth, m_flHeight + m_flExtraHeight);
 

@@ -11,6 +11,9 @@
 // ---> Chest-Software
 
 #include "vgui/ISurface.h"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+#include "vgui/IPanel.h"
+// ---> Chest-Software
 #include "vgui/ILocalize.h"
 #include "vgui/IVGui.h"
 
@@ -194,11 +197,18 @@ void OpenReturnMenuDialog( vgui::Panel* parent )
 {
     if ( !GamepadUI::GetInstance().IsInLevel() )
         return;
+    if (SourceUI::Open("return")) return;
     if ( s_ReturnMenuPanel.Get() )
         s_ReturnMenuPanel->Activate();
     else
         s_ReturnMenuPanel = new GamepadUIReturnMenuPanel( parent );
 }
+}
+
+CON_COMMAND( gamepadui_openreturndialog, "Confirm returning to the main menu." )
+{
+    if ( auto parent = GamepadUI::GetInstance().GetMainMenuPanel() )
+        OpenReturnMenuDialog( parent );
 }
 
 // Utility buttons retain their dimensions when focused. The language tile is square
@@ -220,6 +230,12 @@ public:
                 m_flWidthAnimationValue[i] = m_flHeightAnimationValue[i];
             SetSize( int( m_flWidth ), int( m_flHeight ) );
         }
+    }
+    void RunAnimations( ButtonState state ) OVERRIDE
+    {
+        // The shared scheme would otherwise immediately animate the square back to full width.
+        if ( m_bSquare ) RunStyleAnimations( state );
+        else GamepadUIButton::RunAnimations( state );
     }
 private:
     bool m_bSquare;
@@ -561,6 +577,14 @@ void GamepadUIMainMenu::OnThink()
 {
     BaseClass::OnThink();
     // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    bool custom=SourceUI::Dispatch("root",GetCurrentMenuState()==GamepadUIMenuStates::MainMenu ? "main" : "pause",this);
+    if(custom) {
+        m_CustomRoot=true;
+        for(auto &buttons:m_Buttons) for(auto button:buttons) button->SetVisible(false);
+        if(m_pNewsPanel) m_pNewsPanel->SetVisible(false);
+        return;
+    }
+    if(m_CustomRoot) { m_CustomRoot=false; UpdateButtonVisibility(); }
     if ( m_ModePresentationRevision != GamepadUIModeRevision() || V_strcmp(m_PresentationMode,GamepadUIGetModeId()) ) RefreshModePresentation();
     if ( m_bAdminAllowed != GamepadUICanOpenAdminMenu() )
         UpdateButtonVisibility();
@@ -572,12 +596,20 @@ void GamepadUIMainMenu::OnThink()
 void GamepadUIMainMenu::Paint()
 {
     // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    if(m_CustomRoot) return;
+    // ---> Chest-Software
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     // Only the disconnected main menu owns this backdrop. Never cover a
     // running game, an explicit map_background, or the real loading panel.
     if ( GamepadUIUsesStaticMenu() && GetCurrentMenuState() == GamepadUIMenuStates::MainMenu &&
          !GamepadUI::GetInstance().GetEngineClient()->IsInGame() &&
          !GamepadUI::GetInstance().GetEngineClient()->IsDrawingLoadingImage() )
     {
+        if(menuSkin.Load("ui/native/menu.html")){
+            menuSkin.Pixels("--split",GetNewsLeft());
+            menuSkin.Pixels("--header-height",GetTall()/3);
+            menuSkin.Draw(this);
+        } else {
         vgui::ISurface* surface = vgui::surface();
         surface->DrawSetTexture( -1 );
         surface->DrawSetColor( Color( 17, 24, 25, 255 ) );
@@ -587,6 +619,7 @@ void GamepadUIMainMenu::Paint()
         surface->DrawFilledRect( 0, 0, GetNewsLeft(), GetTall()/3 );
         surface->DrawSetColor( Color( 56, 76, 72, 255 ) );
         surface->DrawFilledRect( 0, GetTall()/3, GetNewsLeft(), GetTall()/3 + 1 );
+        }
     }
     // ---> Chest-Software
     BaseClass::Paint();
@@ -633,6 +666,27 @@ void GamepadUIMainMenu::OnCommand( char const* pCommand )
     }
 }
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+vgui::VPANEL GamepadUIMainMenu::GetCurrentKeyFocus()
+{
+    // The menu and its Lua root belong to different modules. The local
+    // EditablePanel focus group cannot resolve the client's Panel pointer.
+    if ( m_CustomRoot )
+    {
+        auto panels = vgui::ipanel();
+        for ( int i = panels->GetChildCount( GetVPanel() ) - 1; i >= 0; --i )
+        {
+            auto child = panels->GetChild( GetVPanel(), i );
+            if ( !panels->IsVisible( child ) || !panels->IsKeyBoardInputEnabled( child ) ||
+                 V_strcmp( panels->GetClassName( child ), "LPanel" ) ) continue;
+            auto focus = panels->GetCurrentKeyFocus( child );
+            return focus ? focus : child;
+        }
+    }
+    return BaseClass::GetCurrentKeyFocus();
+}
+// ---> Chest-Software
+
 void GamepadUIMainMenu::OnSetFocus()
 {
     BaseClass::OnSetFocus();
@@ -645,7 +699,9 @@ void GamepadUIMainMenu::OnMenuStateChanged()
     m_ModePresentationRevision=-1;
     // ---> Chest-Software
     UpdateGradients();
-    UpdateButtonVisibility();
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    if ( !m_CustomRoot ) UpdateButtonVisibility();
+    // ---> Chest-Software
 }
 
 void GamepadUIMainMenu::UpdateButtonVisibility()
@@ -735,7 +791,9 @@ void GamepadUIMainMenu::UpdateButtonVisibility()
     // ---> Chest-Software
 }
 
-void GamepadUIMainMenu::OnKeyCodeReleased( vgui::KeyCode code )
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+void GamepadUIMainMenu::OnKeyCodePressed( vgui::KeyCode code )
+// ---> Chest-Software
 {
     ButtonCode_t buttonCode = GetBaseButtonCode( code );
     switch (buttonCode)
@@ -744,17 +802,20 @@ void GamepadUIMainMenu::OnKeyCodeReleased( vgui::KeyCode code )
     case STEAMCONTROLLER_B:
 #endif
 
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    case KEY_ESCAPE:
+    // ---> Chest-Software
     case KEY_XBUTTON_B:
-        if ( GamepadUI::GetInstance().IsInLevel() )
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        if ( GetCurrentMenuState() == GamepadUIMenuStates::InGame )
+        // ---> Chest-Software
         {
             GamepadUI::GetInstance().GetEngineClient()->ClientCmd_Unrestricted( "gamemenucommand resumegame" );
-            // I tried it and didn't like it.
-            // Oh well.
-            //vgui::surface()->PlaySound( "UI/buttonclickrelease.wav" );
+
         }
         break;
     default:
-        BaseClass::OnKeyCodeReleased( code );
+        BaseClass::OnKeyCodePressed( code );
         break;
     }
 }

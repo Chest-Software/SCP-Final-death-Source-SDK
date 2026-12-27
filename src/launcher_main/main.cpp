@@ -440,8 +440,17 @@ static bool SCPPrepareStartup(int showWindow, int& exitStatus)
         GetFileAttributesW((directory + L"\\bin\\x64\\shaderapidx11.dll").c_str()) != INVALID_FILE_ATTRIBUTES &&
         GetFileAttributesW((directory + L"\\bin\\x64\\shaderapidx9.dll").c_str()) == INVALID_FILE_ATTRIBUTES)
     {
-        command += L" -insecure -nojoy -windowed -noborder"
-                   L" +mat_queue_mode 0 +mat_forceaniso 16"
+        command += L" -insecure -nojoy -windowed";
+        // Borderless must cover the desktop even after a smaller windowed run.
+        DEVMODEW display = {};
+        display.dmSize = sizeof(display);
+        if (EnumDisplaySettingsW(nullptr, ENUM_CURRENT_SETTINGS, &display) &&
+            display.dmPelsWidth && display.dmPelsHeight)
+        {
+            command += L" -noborder -w " + std::to_wstring(display.dmPelsWidth) +
+                       L" -h " + std::to_wstring(display.dmPelsHeight);
+        }
+        command += L" +mat_queue_mode 0 +mat_forceaniso 16"
                    L" +mat_hdr_level 0 +mat_colorcorrection 0 +r_rootlod 0"
                    L" +sv_lan 1 +maxplayers 1 +fps_max 90";
     }

@@ -1,0 +1,78 @@
+<root>
+	<styles>
+		<include src="file://{resources}/styles/main.scss" />
+	</styles>
+	<scripts>
+		<include src="file://{scripts}/common/dev.ts" />
+		<include src="file://{scripts}/pages/main-menu/pause-menu.ts" />
+	</scripts>
+
+	<snippets>
+		<snippet name="MenuBackgroundLayer">
+			<Panel class="full">
+				<!-- Backbuffer blur: used to blur the backbuffer in the pause menu -->
+				<BaseBlurTarget
+					id="PauseMenuMainMenuBlur"
+					class="mainmenu__pause-blur"
+					blurrects="PauseMenuMainMenuContent"
+					hittest="false"
+				>
+					<!-- Backbuffer background -->
+					<BackbufferImagePanel hittest="false" class="mainmenu__background" />
+				</BaseBlurTarget>
+
+				<Panel id="PauseMenuMainMenuContent" hittest="false" class="mainmenu__pause-content-blur" />
+			</Panel>
+		</snippet>
+	</snippets>
+
+	<Panel class="full" hittest="false" onload="PauseMenu.onLoad()">
+		<Panel id="MapPanel" hittest="false" class="full hide">
+			<Panel class="mainmenu__addon" hittest="false">
+				<Panel class="full mainmenu__addon__bg" />
+			</Panel>
+			<Panel class="mainmenu__addon" hittest="false">
+				<Panel id="VoteBox" class="mainmenu__addon__voters">
+					<RadioButton group="vote" id="MapUpvote" class="vote upvote" onactivate="PauseMenu.setMapVote(1)">
+						<Image class="vote__icon flip-vertical" texturewidth="96" textureheight="96" src="file://{images}/icons/thumb.svg" />
+					</RadioButton>
+					<RadioButton group="vote" id="MapDownvote" class="vote downvote" onactivate="PauseMenu.setMapVote(2)">
+						<Image class="vote__icon" texturewidth="96" textureheight="96" src="file://{images}/icons/thumb.svg" />
+					</RadioButton>
+					<ToggleButton id="MapFavorite" class="vote favorite" disabled="true" onactivate="PauseMenu.toggleMapFavorite()">
+						<Image class="vote__icon" texturewidth="128" textureheight="128" src="file://{images}/star.svg" />
+					</ToggleButton>
+				</Panel>
+				<Panel id="AddonBottom" class="mainmenu__addon__bottom">
+					<Button class="button full-width vertical-align-center" onactivate="PauseMenu.openMapWorkshop()">
+						<Image
+							class="button__icon button__icon--left"
+							texturewidth="32"
+							textureheight="32"
+							src="file://{images}/icons/steam.svg"
+						/>
+						<Label class="button__text button__text--right" text="#MainMenu_Addons_ViewOnWS" />
+					</Button>
+				</Panel>
+			</Panel>
+			<Panel class="mainmenu__addon mainmenu__addon__back" hittest="false">
+				<Panel class="flow-down overflow-noclip">
+					<Panel class="mainmenu__addon__overflow">
+						<Image id="MapImage" class="mainmenu__addon__cover" />
+					</Panel>
+					<Label id="MapTitle" class="mainmenu__addon__title" text="[PH] Map Title" />
+					<Label id="MapAuthor" class="mainmenu__addon__desc" text="[PH] Map Author" />
+					<Button
+						id="AuthSteamProfile"
+						class="ml-5"
+						onactivate="PauseMenu.openSteamProfile()"
+						onmouseover="UiToolkitAPI.ShowTextTooltip('AuthSteamProfile', $.Localize('#MainMenu_Campaigns_MM_OpenSteamProfile'));"
+						onmouseout="UiToolkitAPI.HideTextTooltip();"
+					>
+						<AvatarImage id="MapAvatar" class="mainmenu__addon__avatar" />
+					</Button>
+				</Panel>
+			</Panel>
+		</Panel>
+	</Panel>
+</root>

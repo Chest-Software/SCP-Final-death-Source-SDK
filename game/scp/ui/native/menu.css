@@ -1,0 +1,5 @@
+/* <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0 */
+body { background: #111819; }
+#header { width: var(--split); height: var(--header-height); background: #182323; }
+#separator { width: var(--split); height: 1px; background: #384c48; }
+/* ---> Chest-Software */

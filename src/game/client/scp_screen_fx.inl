@@ -12,6 +12,9 @@ static IScpScreenFX *GradeFX() {
 static void GradeScene(IMatRenderContext *ctx,int w,int h) {
     ScpGrade g={};
     g.width=w; g.height=h; g.aces=r_aces.GetFloat();
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    if(ScpLocal::active && !g.aces) g.aces=1.f;
+    // ---> Chest-Software
     // Negative multiplier disables MRT recovery while keeping the v003 payload layout.
     if(!r_hdr.GetBool()) g.aces=-g.aces;
     g.dither=r_blue_noise.GetFloat();
@@ -263,6 +266,10 @@ static void DrawScreenFX(const CViewSetup &v)
         SCPVolumeSun(f.sun,f.sunColor);
         extern void SCPSubmitUnshadowedSpots();
         if (f.temporal[2]>0) SCPSubmitUnshadowedSpots();
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        if(ScpLocal::active) memcpy(f.points,ScpLocal::fogLights,sizeof(f.points));
+        else {
+        // ---> Chest-Software
         dlight_t *list[MAX_DLIGHTS];
         int count=effects->CL_GetActiveDLights(list), used=0;
         for(int j=0;j<count && used<4;++j) {
@@ -273,6 +280,7 @@ static void DrawScreenFX(const CViewSetup &v)
             l.position[3]=d.radius;
             float scale=ldexpf(1.f,d.color.exponent)/255.f;
             l.color[0]=d.color.r*scale; l.color[1]=d.color.g*scale; l.color[2]=d.color.b*scale;
+        }
         }
     }
     CMatRenderContextPtr ctx(materials);

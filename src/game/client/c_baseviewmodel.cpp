@@ -146,6 +146,13 @@ void C_BaseViewModel::FireEvent( const Vector& origin, const QAngle& angles, int
 	// We override sound requests so that we can play them locally on the owning player
 	if ( ( event == AE_CL_PLAYSOUND ) || ( event == CL_EVENT_SOUND ) )
 	{
+#ifdef LUA_SDK
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        // SWEP movement loops are silent; footsteps come from the player.
+        if (m_bScriptedSequenceLoop && dynamic_cast<CHL2MPScriptedWeapon *>(GetWeapon()))
+        // ---> Chest-Software
+            return;
+#endif
 		// Only do this if we're owned by someone
 		if ( GetOwner() != NULL )
 		{
@@ -441,6 +448,8 @@ int C_BaseViewModel::DrawModel( int flags )
     C_BaseAnimating *hands = GetScriptedHands();
     if (hands && (flags & STUDIO_RENDER))
     {
+        if (m_hScriptedHandsRig) m_hScriptedHandsRig->InvalidateBoneCache();
+        hands->InvalidateBoneCache();
         hands->RemoveEffects(EF_NODRAW);
         hands->DrawModel(flags);
         hands->AddEffects(EF_NODRAW);

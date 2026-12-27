@@ -8,6 +8,9 @@
 #include "filesystem.h"
 #ifndef CLIENT_DLL
 #include "gameinterface.h"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+#include "source_npcs.h"
+// ---> Chest-Software
 #endif
 #include "steam/isteamfriends.h"
 #include "networkstringtabledefs.h"
@@ -22,6 +25,7 @@
 #include "tier1/utlstring.h"
 #ifdef CLIENT_DLL
 #include "vgui_int.h"
+namespace SourceUI { void Shutdown(lua_State *); }
 #include "vgui_controls/Panel.h"
 #endif
 // ---> Chest-Software
@@ -212,6 +216,10 @@ void luasrc_init_gameui (void) {
 
   luasrc_setmodulepaths(LGameUI);
 
+  lua_pushboolean(LGameUI,1);
+  // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+  lua_setglobal(LGameUI,"CLIENT");
+  // ---> Chest-Software
   luaopen_ConCommand(LGameUI);
   luaopen_dbg(LGameUI);
   luaopen_engine(LGameUI);
@@ -219,14 +227,27 @@ void luasrc_init_gameui (void) {
   luaopen_FCVAR(LGameUI);
   luaopen_KeyValues(LGameUI);
   luaopen_Panel(LGameUI);
+  // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+  luaopen_HFont(LGameUI);
+  luaopen_FONTFLAG(LGameUI);
+  // ---> Chest-Software
   luaopen_surface(LGameUI);
   luaopen_vgui(LGameUI);
+  // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+  lua_settop(LGameUI,0);
+  // ---> Chest-Software
 }
 
 void luasrc_shutdown_gameui (void) {
+  // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+  SourceUI::Shutdown(LGameUI);
+  // ---> Chest-Software
   ResetGameUIConCommandDatabase();
 
   lua_close(LGameUI);
+  // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+  LGameUI=nullptr;
+  // ---> Chest-Software
 }
 #endif
 
@@ -248,12 +269,25 @@ void luasrc_init (void) {
 
   luaL_openlibs(L);
   base_open(L);
+  lua_pushboolean(L,1);
+#ifdef CLIENT_DLL
+  // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+  lua_setglobal(L,"CLIENT");
+#else
+  lua_setglobal(L,"SERVER");
+#endif
+  // ---> Chest-Software
   lcf_open(L);
 
   // Andrew; Someone set us up the path for great justice
   luasrc_setmodulepaths(L);
 
   luasrc_openlibs(L);
+#ifndef CLIENT_DLL
+  // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+  SourceNPC::Open(L);
+#endif
+  // ---> Chest-Software
 #ifdef CLIENT_DLL
   Msg("Client Lua initialized (" LUA_VERSION ")\n");
 #else
@@ -269,6 +303,7 @@ void luasrc_shutdown (void) {
 
 // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef CLIENT_DLL
+  SourceUI::Shutdown(L);
   vgui::Panel *roots[]={VGui_GetClientLuaRootPanel(),VGui_GetINGamePanel()};
   for(int i=0;i<2;++i) if(roots[i])
       while(roots[i]->GetChildCount()) roots[i]->GetChild(0)->DeletePanel();
@@ -287,6 +322,9 @@ void luasrc_shutdown (void) {
   ResetConVarDatabase();
 
 #ifndef CLIENT_DLL
+  // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+  SourceNPC::Reset();
+  // ---> Chest-Software
   ResetTriggerFactoryDatabase();
 #endif
   ResetEntityFactoryDatabase();
@@ -390,6 +428,8 @@ static void LoadModeContent()
     LoadModeFolder("includes/modules");
 #ifdef CLIENT_DLL
     LoadModeFolder("vgui");
+#else
+    LoadModeFolder("npcs");
 #endif
     luasrc_LoadWeapons(contentRelativePath);
 #ifdef CLIENT_DLL
@@ -737,7 +777,26 @@ void luasrc_LoadWeapons (const char *path)
 	g_pFullFileSystem->FindClose( fh );
 }
 
-bool luasrc_LoadGamemode (const char *gamemode) {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+// Resolve inheritance only after the reload transaction has completed.
+// Each parent is loaded under its own script root and never mounts its assets.
+static bool LoadModeDefinition(const char *gamemode, const char **chain, int depth) {
+  if(!SCPGamemodeIdentifier(gamemode) || depth>=16) return false;
+  for(int i=0;i<depth;++i)
+      if(!V_stricmp(chain[i],gamemode)) {
+          Warning("Circular gamemode inheritance at %s\n",gamemode);
+// ---> Chest-Software
+          return false;
+      // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+      }
+  chain[depth]=gamemode;
+  SCPLuaReload::PushRegisteredMode(L,gamemode);
+  const bool loaded=lua_istable(L,-1);
+      // ---> Chest-Software
+  lua_pop(L,1);
+  // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+  if(loaded) return true;
+  // ---> Chest-Software
   // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
   if(!SCPGamemodeIdentifier(gamemode)) return false;
   // ---> Chest-Software
@@ -761,6 +820,35 @@ bool luasrc_LoadGamemode (const char *gamemode) {
 	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	if (SCPLuaReload::LoadGameMode(L, fullpath, gamemode) == 0) {
 	// ---> Chest-Software
+      lua_getglobal(L,"GM");
+      // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+      if(!lua_istable(L,-1)) { lua_pop(L,1); return false; }
+      lua_getfield(L,-1,"__base");
+      if(!lua_isnil(L,-1)) {
+          const char *name=lua_tostring(L,-1);
+          if(!SCPGamemodeIdentifier(name)) {
+      // ---> Chest-Software
+              lua_pop(L,2);
+              // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+              lua_pushnil(L); lua_setglobal(L,"GM");
+              // ---> Chest-Software
+              return false;
+          // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+          }
+          char parent[64]; V_strncpy(parent,name,sizeof(parent));
+          // ---> Chest-Software
+          lua_pop(L,1);
+          // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+          const int child=luaL_ref(L,LUA_REGISTRYINDEX);
+          bool ok=LoadModeDefinition(parent,chain,depth+1);
+          if(ok) lua_rawgeti(L,LUA_REGISTRYINDEX,child); else lua_pushnil(L);
+          // ---> Chest-Software
+          lua_setglobal(L,"GM");
+          // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+          luaL_unref(L,LUA_REGISTRYINDEX,child);
+          if(!ok) { Warning("Could not load base %s for %s\n",parent,gamemode); return false; }
+      } else lua_pop(L,2);
+          // ---> Chest-Software
 	  lua_getglobal(L, "gamemode");
 	  lua_getfield(L, -1, "register");
 	  lua_remove(L, -2);
@@ -771,10 +859,14 @@ bool luasrc_LoadGamemode (const char *gamemode) {
 	    lua_pop(L, 1);
 		lua_pushstring(L, LUA_BASE_GAMEMODE);
 	  }
-	  luasrc_pcall(L, 3, 0, 0);
+      // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+      const bool registered=luasrc_pcall(L,3,0,0)==0;
+      // ---> Chest-Software
 	  lua_pushnil(L);
 	  lua_setglobal(L, "GM");
-	  return true;
+	  // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	  return registered;
+	  // ---> Chest-Software
 	}
 	else
 	{
@@ -793,6 +885,16 @@ bool luasrc_LoadGamemode (const char *gamemode) {
   }
 }
 
+bool luasrc_LoadGamemode(const char *gamemode) {
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    const char *chain[16];
+    int top=lua_gettop(L);
+    bool ok=LoadModeDefinition(gamemode,chain,0);
+    lua_settop(L,top);
+    return ok;
+}
+    // ---> Chest-Software
+
 bool luasrc_SetGamemode (const char *gamemode) {
   // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
   if(!SCPGamemodeIdentifier(gamemode)) return false;
@@ -803,7 +905,18 @@ bool luasrc_SetGamemode (const char *gamemode) {
 	if (lua_isfunction(L, -1)) {
 	  lua_remove(L, -2);
 	  lua_pushstring(L, gamemode);
-	  luasrc_pcall(L, 1, 1, 0);
+      // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+      if(luasrc_pcall(L,1,1,0)!=0) return false;
+      if(!lua_istable(L,-1)) {
+      // ---> Chest-Software
+          lua_pop(L,1);
+          // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+          Warning("Gamemode '%s' not registered, switching to base rules.\n",gamemode);
+          SCPLuaReload::PushRegisteredMode(L,LUA_BASE_GAMEMODE);
+          if(!lua_istable(L,-1)) { lua_pop(L,1); return false; }
+      }
+      lua_pushvalue(L,-1); lua_setglobal(L,"GAMEMODE");
+          // ---> Chest-Software
 	  lua_setglobal(L, "_GAMEMODE");
       // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
       SCPLuaReload::LoadBaseAutorun(L);

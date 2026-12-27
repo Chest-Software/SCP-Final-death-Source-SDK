@@ -15,10 +15,27 @@
 #include "scp_infected_tuning.h"
 #include "scp_infected_navigation.h"
 #include "scp_infected_nav_bake.h"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+#include "source_npcs.h"
+#include "mathlib/lvector.h"
+// ---> Chest-Software
 #include "tier0/memdbgon.h"
 
 enum { TASK_INFECTED_STRIKE = LAST_SHARED_TASK, TASK_INFECTED_TACTICS };
 enum { SCHED_INFECTED_STRIKE = LAST_SHARED_SCHEDULE, SCHED_INFECTED_TACTICS };
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+// Allow conventional Lua booleans as well as existing numeric decisions.
+namespace {
+struct SCPCondition : SourceNPC::Call {
+    using SourceNPC::Call::Call;
+    bool Evaluate(bool fallback=false) {
+        if(!Run()) return fallback;
+        if(lua_isboolean(L,-1)) return lua_toboolean(L,-1)!=0;
+        return lua_isnumber(L,-1) ? lua_tonumber(L,-1)!=0 : fallback;
+    }
+};
+}
+// ---> Chest-Software
 enum InfectedOrder { ORDER_FREE, ORDER_GUARD, ORDER_ASSAULT, ORDER_RETURN, ORDER_FOLLOW, ORDER_DEFEND };
 enum InfectedBehavior { BH_IDLE, BH_FOLLOW, BH_PURSUE, BH_SEARCH, BH_HOLD, BH_RETREAT, BH_PATROL, BH_HOME };
 // Information expires from its observation time, not from its relay time.
@@ -49,12 +66,17 @@ public:
         const Task_t *task = GetTask();
         return task && task->iTask == TASK_INFECTED_TACTICS ? true : BaseClass::IsCurTaskContinuousMove();
     }
-    float GetIdealSpeed() const override
-    {
-        CNPC_SCPInfected *self = const_cast<CNPC_SCPInfected *>( this );
-        if ( self->GetActivity() == ACT_RUN ) return self->IsDoctor() ? scp_ai_doctor_run.GetFloat() : scp_ai_run_speed.GetFloat();
-        if ( self->GetActivity() == ACT_WALK ) return self->IsDoctor() ? scp_ai_doctor_walk.GetFloat() : scp_ai_walk_speed.GetFloat();
-        return BaseClass::GetIdealSpeed();
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    float GaitSpeed(Activity activity) {
+        if(activity==ACT_RUN)
+            return m_flRunOverride>0 ? m_flRunOverride : (IsDoctor()?scp_ai_doctor_run.GetFloat():scp_ai_run_speed.GetFloat());
+        return m_flWalkOverride>0 ? m_flWalkOverride : (IsDoctor()?scp_ai_doctor_walk.GetFloat():scp_ai_walk_speed.GetFloat());
+    }
+    float GetIdealSpeed() const override {
+        auto self=const_cast<CNPC_SCPInfected*>(this);
+        Activity gait=self->GetActivity();
+        return (gait==ACT_RUN || gait==ACT_WALK) ? self->GaitSpeed(gait) : BaseClass::GetIdealSpeed();
+    // ---> Chest-Software
     }
     int MeleeAttack1Conditions( float dot, float distance ) override;
     int SelectSchedule() override;
@@ -74,18 +96,26 @@ public:
         return BaseClass::ShouldProbeCollideAgainstEntity( entity );
     }
     int SelectFailSchedule( int, int, AI_TaskFailureCode_t ) override { return SCHED_INFECTED_TACTICS; }
-    bool IsDoctor() { return FClassnameIs( this, "npc_scp049" ); }
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    bool IsDoctor() { return m_bCommanderRole; }
+    bool m_bCommanderRole = false;
+    // ---> Chest-Software
     bool MayFight()
     {
-        if ( IsDoctor() ) return false;
-        return !m_hCommander || !m_hCommander->IsAlive() ||
-            m_iOrder == ORDER_ASSAULT || m_iOrder == ORDER_DEFEND;
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        const bool assigned=m_hCommander && m_hCommander->IsAlive();
+        SCPCondition decision(this,"MayFight");
+        decision.Flag(assigned).Arg(m_iOrder);
+        return decision.Evaluate();
+        // ---> Chest-Software
     }
     void Report();
     void InputReport( inputdata_t& ) { Report(); }
     void InputRecall( inputdata_t& )
     {
-        if ( IsDoctor() ) { m_flRecallUntil = gpGlobals->curtime + 8; CommandFollowers(); }
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        if ( IsDoctor() ) { m_flRecallUntil = gpGlobals->curtime + clamp(SourceNPC::Call(this,"RecallTime").Number(8),0.f,120.f); CommandFollowers(); }
+        // ---> Chest-Software
     }
     DEFINE_CUSTOM_AI;
 private:
@@ -93,6 +123,11 @@ private:
     bool m_bStruck;
     float m_flNextAttack;
     float m_flAttackDeadline;
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    float m_flWalkOverride=0, m_flRunOverride=0;
+    float m_flReach=76;
+    float m_flHitCycle = 0.42f;
+    // ---> Chest-Software
     void Observe();
     void RememberContact( CBaseEntity *target, const Vector &where, float when, bool firsthand = false );
     void CommandFollowers();
@@ -104,7 +139,9 @@ private:
     void FaceContact();
     void Navigate( const Vector &goal, Activity activity, float tolerance );
     bool GroundPoint( const Vector &candidate, Vector &result );
-    Vector CoverPoint();
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    static int Probe(lua_State *vm);
+    // ---> Chest-Software
     EHANDLE m_hCommander, m_hContact;
     Vector m_vecContact, m_vecHome, m_vecRequestedGoal, m_vecProgress, m_vecCover;
     Vector m_vecSearchGoal, m_vecPatrolGoal;
@@ -123,17 +160,21 @@ private:
 };
 
 LINK_ENTITY_TO_CLASS( npc_scp_infected, CNPC_SCPInfected );
-LINK_ENTITY_TO_CLASS( npc_scp_infected_classd, CNPC_SCPInfected );
-LINK_ENTITY_TO_CLASS( npc_scp_infected_classd_masked, CNPC_SCPInfected );
-LINK_ENTITY_TO_CLASS( npc_scp_infected_staff, CNPC_SCPInfected );
-LINK_ENTITY_TO_CLASS( npc_scp_infected_staff_masked, CNPC_SCPInfected );
-LINK_ENTITY_TO_CLASS( npc_scp049, CNPC_SCPInfected );
 BEGIN_DATADESC( CNPC_SCPInfected )
     DEFINE_INPUTFUNC( FIELD_VOID, "Recall", InputRecall ),
     DEFINE_INPUTFUNC( FIELD_VOID, "ReportState", InputReport ),
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    DEFINE_FIELD( m_bCommanderRole, FIELD_BOOLEAN ),
+    // ---> Chest-Software
     DEFINE_FIELD( m_bStruck, FIELD_BOOLEAN ),
     DEFINE_FIELD( m_flNextAttack, FIELD_TIME ),
     DEFINE_FIELD( m_flAttackDeadline, FIELD_TIME ),
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    DEFINE_FIELD( m_flHitCycle, FIELD_FLOAT ),
+    DEFINE_FIELD( m_flWalkOverride, FIELD_FLOAT ),
+    DEFINE_FIELD( m_flRunOverride, FIELD_FLOAT ),
+    DEFINE_FIELD( m_flReach, FIELD_FLOAT ),
+    // ---> Chest-Software
     DEFINE_FIELD( m_hCommander, FIELD_EHANDLE ),
     DEFINE_FIELD( m_hContact, FIELD_EHANDLE ),
     DEFINE_FIELD( m_vecContact, FIELD_POSITION_VECTOR ),
@@ -191,17 +232,27 @@ void CNPC_SCPInfected::Precache()
 
 void CNPC_SCPInfected::Spawn()
 {
-    if ( IsDoctor() ) SetModelName( AllocPooledString( "models/scp/049/doctor.mdl" ) );
-    else if ( !FClassnameIs( this, "npc_scp_infected" ) )
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    m_iHealth=100;
     {
-        const bool masked = V_stristr( GetClassname(), "masked" ) != NULL;
-        const bool staff = V_stristr( GetClassname(), "staff" ) != NULL;
-        const char *faces[] = { "art", "erdim", "eric", "joe", "mike", "sandro", "ted", "vance" };
-        const char *employees[] = { "01", "02", "04", "07", "08", "09" };
-        char path[128];
-        if ( staff ) V_snprintf( path, sizeof( path ), "models/scp/infected/staff_%s%s.mdl", employees[random->RandomInt( 0, 5 )], masked ? "_masked" : "" );
-        else V_snprintf( path, sizeof( path ), "models/scp/infected/class_d_%s%s.mdl", faces[random->RandomInt( 0, ARRAYSIZE( faces ) - 1 )], masked ? "_masked" : "" );
-        SetModelName( AllocPooledString( path ) );
+        SourceNPC::Call definition(this,"Setup");
+        if(definition.Run(6)) {
+            auto setting=[](int index,float def,float low,float high) {
+                if(!lua_isnumber(L,index)) return def;
+                float n=(float)lua_tonumber(L,index);
+                return IsFinite(n) ? clamp(n,low,high) : def;
+            };
+            m_flWalkOverride=setting(-3,0,20,240);
+            m_flRunOverride=setting(-2,0,40,480);
+            m_flReach=setting(-1,76,24,180);
+            lua_pop(L,3);
+            const char *model=lua_tostring(L,-3);
+            if(model && V_stristr(model,"models/")==model && V_striEndsWith(model,".mdl") && !V_strstr(model,".."))
+                SetModelName(AllocPooledString(model));
+            m_bCommanderRole=lua_toboolean(L,-2)!=0;
+            if(lua_isnumber(L,-1)) m_iHealth=clamp((int)lua_tointeger(L,-1),1,1000000);
+        }
+    // ---> Chest-Software
     }
     Precache();
     SetModel( STRING( GetModelName() ) );
@@ -211,7 +262,9 @@ void CNPC_SCPInfected::Spawn()
     AddSolidFlags( FSOLID_NOT_STANDABLE );
     SetMoveType( MOVETYPE_STEP );
     m_bloodColor = BLOOD_COLOR_RED;
-    m_iHealth = IsDoctor() ? 600 : 100;
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    SetMaxHealth(m_iHealth);
+    // ---> Chest-Software
     m_flFieldOfView = 0.0f;
     m_NPCState = NPC_STATE_NONE;
     m_bStruck = false; m_flNextAttack = 0;
@@ -234,7 +287,9 @@ void CNPC_SCPInfected::Spawn()
     // This group collides with the world/player but not with itself.
     SetCollisionGroup( COLLISION_GROUP_NPC_SCRIPTED );
     CapabilitiesAdd( bits_CAP_MOVE_GROUND | bits_CAP_OPEN_DOORS );
-    if ( !IsDoctor() ) CapabilitiesAdd( bits_CAP_INNATE_MELEE_ATTACK1 );
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    if ( SCPCondition(this,"HasMelee").Evaluate(!IsDoctor()) ) CapabilitiesAdd( bits_CAP_INNATE_MELEE_ATTACK1 );
+    // ---> Chest-Software
     NPCInit();
     m_flDistTooFar = 2400.0f;
     SetDistLook( scp_ai_vision_range.GetFloat() );
@@ -252,15 +307,18 @@ void CNPC_SCPInfected::OnChangeActivity( Activity activity )
     m_flGroundSpeed = GetSequenceGroundSpeed( GetSequence() );
     // Source calls OnChangeActivity before storing the new activity. Querying
     // GetIdealSpeed here uses the previous gait and makes feet slide after transitions.
-    const float speed = IsDoctor() ? ( activity == ACT_RUN ? scp_ai_doctor_run.GetFloat() : scp_ai_doctor_walk.GetFloat() ) :
-        ( activity == ACT_RUN ? scp_ai_run_speed.GetFloat() : scp_ai_walk_speed.GetFloat() );
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    const float speed = GaitSpeed(activity);
+    // ---> Chest-Software
     SetPlaybackRate( moving && m_flGroundSpeed > 1 ? speed / m_flGroundSpeed : 1 );
 }
 
 int CNPC_SCPInfected::MeleeAttack1Conditions( float dot, float distance )
 {
     if ( !MayFight() ) return COND_NONE;
-    if ( distance > 76.0f ) return COND_TOO_FAR_TO_ATTACK;
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    if ( distance > m_flReach ) return COND_TOO_FAR_TO_ATTACK;
+    // ---> Chest-Software
     if ( dot < 0.65f ) return COND_NOT_FACING_ATTACK;
     return COND_CAN_MELEE_ATTACK1;
 }
@@ -285,8 +343,13 @@ void CNPC_SCPInfected::StartTask( const Task_t *task )
         ResetIdealActivity( ACT_MELEE_ATTACK1 );
         SetActivity( ACT_MELEE_ATTACK1 );
         SetCycle( 0.0f );
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        m_flHitCycle=clamp(SourceNPC::Call(this,"HitCycle").Number(0.42f),0.f,0.98f);
+        // ---> Chest-Software
         m_flAttackDeadline = gpGlobals->curtime + MAX( 0.6f, SequenceDuration() ) + 0.2f;
-        m_flNextAttack = gpGlobals->curtime + SequenceDuration() + scp_ai_attack_pause.GetFloat();
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        m_flNextAttack = gpGlobals->curtime + SequenceDuration() + clamp(SourceNPC::Call(this,"AttackPause").Arg(scp_ai_attack_pause.GetFloat()).Number(scp_ai_attack_pause.GetFloat()),0.f,60.f);
+        // ---> Chest-Software
         EmitSound( "Zombie.Attack" );
         return;
     }
@@ -317,7 +380,9 @@ void CNPC_SCPInfected::RunTask( const Task_t *task )
         // whole swing: moving around the NPC must not spin its body mid-hit.
         // The copied human attack clips have no damage events. Resolve once
         // during the swing, checking contact again rather than at wind-up.
-        if ( !m_bStruck && GetCycle() >= 0.42f )
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        if ( !m_bStruck && GetCycle() >= m_flHitCycle )
+        // ---> Chest-Software
         {
             m_bStruck = true;
             Strike();
@@ -337,7 +402,9 @@ bool CNPC_SCPInfected::CanStrike()
     CBaseEntity *target = m_hContact.Get();
     return gpGlobals->curtime >= m_flNextAttack && MayFight() && m_bSeesContact && IsValidEnemy( target ) &&
         fabsf( AngleDiff( UTIL_VecToYaw( target->GetAbsOrigin() - GetAbsOrigin() ), GetAbsAngles().y ) ) < 45 &&
-        ( target->GetAbsOrigin() - GetAbsOrigin() ).Length2D() <= 76 &&
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        ( target->GetAbsOrigin() - GetAbsOrigin() ).Length2D() <= m_flReach &&
+        // ---> Chest-Software
         fabsf( target->GetAbsOrigin().z - GetAbsOrigin().z ) < 60 && FVisible( target );
 }
 
@@ -362,23 +429,20 @@ void CNPC_SCPInfected::SetBehavior( int behavior )
 {
     if ( m_iBehavior == behavior ) return;
     m_iBehavior = behavior; ResetRoute();
-    if ( behavior == BH_PATROL )
-    {
-        // Patrol locally after a fight, rather than running back to the spawn.
-        m_vecHome = m_vecPatrolGoal = GetAbsOrigin();
-        m_bPatrolTarget = false; m_flNextPatrol = gpGlobals->curtime + 3;
-    }
     if ( scp_infected_debug.GetBool() ) DevMsg( "[SCP_MODE] id=%d mode=%d\n", entindex(), behavior );
 }
 
 void CNPC_SCPInfected::RememberContact( CBaseEntity *target, const Vector &where, float when, bool firsthand )
 {
     if ( !IsValidEnemy( target ) || when < m_flContactTime ) return;
-    // A subordinate's report must not displace what this observer currently sees.
-    if ( !firsthand && m_bSeesContact && gpGlobals->curtime - m_flContactTime < 0.75f ) return;
-    // Reports from different observers must not alternate targets every tick.
-    if ( target != m_hContact.Get() && m_hContact && m_hContact->IsAlive() &&
-        !firsthand && gpGlobals->curtime - m_flContactTime < 2 ) return;
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    if(!firsthand) {
+        SCPCondition accept(this,"AcceptReport");
+        accept.Flag(m_bSeesContact).Flag(target!=m_hContact.Get() && m_hContact && m_hContact->IsAlive())
+            .Arg(gpGlobals->curtime-m_flContactTime);
+        if(!accept.Evaluate(true)) return;
+    }
+    // ---> Chest-Software
     if ( target != m_hContact.Get() ) m_bSeesContact = false;
     m_hContact = target; m_vecContact = where; m_flContactTime = when;
 }
@@ -388,9 +452,14 @@ void CNPC_SCPInfected::Observe()
     SetDistLook( scp_ai_vision_range.GetFloat() );
     GetEnemies()->SetEnemyDiscardTime( ContactExpire() );
     m_bSeesContact = false;
-    if ( m_hCommander && !m_hCommander->IsAlive() )
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    if ( (m_hCommander && !m_hCommander->IsAlive()) || (!m_hCommander && m_iOrder!=ORDER_FREE) )
+    // ---> Chest-Software
     {
         m_hCommander = NULL; m_bGuard = m_bDefending = m_bLeashReturn = false;
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        m_iSlot=-1; m_flDefendUntil=0; m_bCatchup=false;
+        // ---> Chest-Software
         ChangeOrder( ORDER_FREE );
     }
     if ( m_hContact && !IsValidEnemy( m_hContact ) )
@@ -441,11 +510,21 @@ void CNPC_SCPInfected::Observe()
         // Audible evidence is less precise than a fresh sighting or command.
         // In particular, footsteps on a neighbouring floor must not bounce
         // the squad between a visual destination and a stale sound origin.
-        if ( best && gpGlobals->curtime - m_flContactTime > 0.75f )
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        if ( best )
+        // ---> Chest-Software
         {
-            RememberContact( best->m_hOwner, best->GetSoundOrigin(), gpGlobals->curtime );
-            CNPC_SCPInfected *leader = dynamic_cast<CNPC_SCPInfected *>( m_hCommander.Get() );
-            if ( leader && leader->IsAlive() ) leader->RememberContact( m_hContact, m_vecContact, m_flContactTime );
+            // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+            SCPCondition accept(this,"AcceptSound");
+            accept.Arg(gpGlobals->curtime-m_flContactTime);
+            if(accept.Evaluate(true)) {
+            // ---> Chest-Software
+                RememberContact(best->m_hOwner,best->GetSoundOrigin(),gpGlobals->curtime);
+                // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+                auto leader=dynamic_cast<CNPC_SCPInfected*>(m_hCommander.Get());
+                // ---> Chest-Software
+                if(leader && leader->IsAlive()) leader->RememberContact(m_hContact,m_vecContact,m_flContactTime);
+            }
         }
     }
     if ( gpGlobals->curtime - m_flContactTime >= ContactExpire() )
@@ -490,8 +569,50 @@ void CNPC_SCPInfected::PrescheduleThink()
     }
 }
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+namespace {
+// All reads are raw and type checked. A script returning malformed data cannot
+// raise an unprotected Lua error during the native portion of a think tick.
+struct SCPDecision : SourceNPC::Call {
+    SCPDecision(CBaseEntity *owner,const char *event):Call(owner,event) {
+        if(active) lua_createtable(L,0,24);
+    }
+    void Put(const char *k,float n) { lua_pushnumber(L,n); lua_setfield(L,-2,k); }
+    void FlagField(const char *k,bool b) { lua_pushboolean(L,b); lua_setfield(L,-2,k); }
+    void Point(const char *k,Vector v) { lua_pushvector(L,v); lua_setfield(L,-2,k); }
+    bool Result() { return Run() && lua_istable(L,-1); }
+    void Field(const char *k) { lua_pushstring(L,k); lua_rawget(L,-2); }
+    float Num(const char *k,float def,float lo,float hi) {
+        Field(k);
+        float v=lua_type(L,-1)==LUA_TNUMBER ? (float)lua_tonumber(L,-1) : def;
+        lua_pop(L,1); return IsFinite(v) ? clamp(v,lo,hi) : def;
+    }
+    bool Bool(const char *k,bool def=false) {
+        Field(k);
+        bool value=lua_isboolean(L,-1) ? lua_toboolean(L,-1)!=0 : def;
+        lua_pop(L,1); return value;
+    }
+    Vector Pos(const char *k,Vector def) {
+        Field(k);
+        if(lua_type(L,-1)==LUA_TUSERDATA && lua_objlen(L,-1)==sizeof(Vector) && lua_getmetatable(L,-1)) {
+            luaL_getmetatable(L,"Vector");
+            if(lua_rawequal(L,-1,-2)) {
+                Vector v=*static_cast<Vector*>(lua_touserdata(L,-3));
+                if(v.IsValid() && v.LengthSqr() < 1.0e10f) def=v;
+            }
+            lua_pop(L,2);
+        }
+        lua_pop(L,1); return def;
+    }
+};
+}
+// ---> Chest-Software
+
 void CNPC_SCPInfected::CommandFollowers()
 {
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    const float radius=clamp(SourceNPC::Call(this,"RecruitRadius").Number(1500),0.f,8192.f);
+    // ---> Chest-Software
     CNPC_SCPInfected *followers[12]; int count = 0;
     CAI_BaseNPC **ais = g_AI_Manager.AccessAIs();
     for ( int pass = 0; pass < 2 && count < ARRAYSIZE( followers ); ++pass )
@@ -504,72 +625,60 @@ void CNPC_SCPInfected::CommandFollowers()
         if ( pass == 1 && npc->m_hCommander ) continue;
         if ( !npc->m_hCommander )
         {
-            if ( ( npc->GetAbsOrigin() - GetAbsOrigin() ).LengthSqr() > Square( 1500.0f ) ) continue;
-            npc->m_bGuard = npc->m_bDefending = false; npc->m_iSlot = -1;
+            // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+            if ( ( npc->GetAbsOrigin() - GetAbsOrigin() ).LengthSqr() > Square( radius ) ) continue;
+            npc->m_bGuard=npc->m_bDefending=npc->m_bLeashReturn=npc->m_bCatchup=false;
+            npc->m_flDefendUntil=0; npc->m_iSlot=-1;
+            // ---> Chest-Software
         }
         npc->m_hCommander = this; followers[count++] = npc;
     }
     m_iFollowers = count;
-    // Keep existing guards and formation slots; the engine AI list can reorder.
-    bool usedSlots[12] = {}; int kept = 0;
-    const int guards = count <= 1 ? 0 : ( count >= 5 ? 2 : 1 );
-    for ( int i = 0; i < count; ++i )
-    {
-        CNPC_SCPInfected *npc = followers[i];
-        if ( npc->m_iSlot < 0 || npc->m_iSlot >= 12 || usedSlots[npc->m_iSlot] )
-            for ( int j = 0; j < 12; ++j ) if ( !usedSlots[j] ) { npc->m_iSlot = j; break; }
-        usedSlots[npc->m_iSlot] = true;
-        if ( npc->m_bGuard && kept < guards ) ++kept;
-        else npc->m_bGuard = false;
+    const float now=gpGlobals->curtime;
+    const bool informed=IsValidEnemy(m_hContact) && now-m_flContactTime<ContactExpire();
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    SCPDecision d(this,"PlanSquad");
+    if(!d.active) return;
+    d.FlagField("known",informed);
+    d.FlagField("outOfRange",m_bOutOfRange);
+    d.Put("threat",informed ? (m_vecContact-GetAbsOrigin()).Length2D() : FLT_MAX);
+    d.Put("range",scp_ai_guard_range.GetFloat());
+    for(int i=0;i<count;i++) {
+        auto npc=followers[i];
+        lua_createtable(L,0,10);
+        d.Put("slot",npc->m_iSlot); d.Put("order",npc->m_iOrder);
+        d.Put("distance",(npc->GetAbsOrigin()-GetAbsOrigin()).Length2D());
+        d.Put("distance3D",(npc->GetAbsOrigin()-GetAbsOrigin()).Length());
+        d.FlagField("guard",npc->m_bGuard); d.FlagField("defending",npc->m_bDefending);
+        d.FlagField("returning",npc->m_bLeashReturn);
+        d.Put("remaining",Max(0.f,npc->m_flDefendUntil-now));
+        d.FlagField("recall",now<m_flRecallUntil || now<npc->m_flRecallUntil);
+        lua_rawseti(L,-2,i+1);
     }
-    for ( ; kept < guards; ++kept )
-    {
-        CNPC_SCPInfected *best = NULL; float distance = FLT_MAX;
-        for ( int i = 0; i < count; ++i ) if ( !followers[i]->m_bGuard )
-        {
-            const float d = ( followers[i]->GetAbsOrigin() - GetAbsOrigin() ).LengthSqr();
-            if ( d < distance ) { distance = d; best = followers[i]; }
+    if(!d.Result()) return;
+    m_bOutOfRange=d.Bool("outOfRange",m_bOutOfRange);
+    for(int i=0;i<count;i++) {
+        auto npc=followers[i];
+        lua_rawgeti(L,-1,i+1);
+        if(lua_istable(L,-1)) {
+    // ---> Chest-Software
+            if(informed) npc->RememberContact(m_hContact,m_vecContact,m_flContactTime);
+            // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+            npc->m_iSlot=(int)d.Num("slot",i,0,11);
+            npc->m_bGuard=d.Bool("guard");
+            npc->m_bDefending=d.Bool("defending");
+            npc->m_bLeashReturn=d.Bool("returning");
+            npc->m_flDefendUntil=now+d.Num("remaining",0,0,60);
+            npc->ChangeOrder((int)d.Num("order",ORDER_FOLLOW,ORDER_FREE,ORDER_DEFEND));
+            // ---> Chest-Software
         }
-        if ( best ) best->m_bGuard = true;
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        lua_pop(L,1);
+        // ---> Chest-Software
     }
-    const float now = gpGlobals->curtime;
-    const bool informed = IsValidEnemy( m_hContact ) && now - m_flContactTime < ContactExpire();
-    const float threatDistance = informed ? ( m_vecContact - GetAbsOrigin() ).Length2D() : FLT_MAX;
-    if ( !informed ) m_bOutOfRange = false;
-    else if ( threatDistance > 2400 ) m_bOutOfRange = true;
-    else if ( threatDistance < 1800 ) m_bOutOfRange = false;
-    for ( int i = 0; i < count; ++i )
-    {
-        CNPC_SCPInfected *npc = followers[i];
-        if ( informed ) npc->RememberContact( m_hContact, m_vecContact, m_flContactTime );
-        const float distance = ( npc->GetAbsOrigin() - GetAbsOrigin() ).Length2D();
-        if ( distance > 2400 ) npc->m_bLeashReturn = true;
-        else if ( distance < 600 ) npc->m_bLeashReturn = false;
-        const bool manualRecall = now < m_flRecallUntil || now < npc->m_flRecallUntil;
-        const bool forced = manualRecall || m_bOutOfRange || npc->m_bLeashReturn;
-        if ( !informed ) npc->m_bDefending = false;
-        else if ( npc->m_bGuard || manualRecall )
-        {
-            if ( threatDistance < scp_ai_guard_range.GetFloat() ) { npc->m_bDefending = true; npc->m_flDefendUntil = now + 3; }
-            else if ( now >= npc->m_flDefendUntil && threatDistance > scp_ai_guard_range.GetFloat() + 240 ) npc->m_bDefending = false;
-        }
-        else npc->m_bDefending = false;
-        int order;
-        if ( forced )
-        {
-            // Regroup first, then protect a threatened doctor. Do not oscillate
-            // back to Return as soon as a defender steps away from the formation.
-            const bool protect = manualRecall && !m_bOutOfRange && !npc->m_bLeashReturn && informed &&
-                threatDistance < scp_ai_guard_range.GetFloat() + 240 && npc->m_bDefending && ( distance < 220 || npc->m_iOrder == ORDER_DEFEND );
-            order = protect ? ORDER_DEFEND : ORDER_RETURN;
-        }
-        else if ( !informed ) order = ORDER_FOLLOW;
-        else if ( npc->m_bGuard ) order = npc->m_bDefending ? ORDER_DEFEND : ORDER_GUARD;
-        else order = ORDER_ASSAULT;
-        npc->ChangeOrder( order );
-    }
-    // Armed commander holds his position. Retreat belongs only to the solo state.
-    if ( count > 0 ) m_bCoverActive = false;
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    if(count) m_bCoverActive=false;
+    // ---> Chest-Software
 }
 
 bool CNPC_SCPInfected::GroundPoint( const Vector &candidate, Vector &result )
@@ -585,26 +694,34 @@ bool CNPC_SCPInfected::GroundPoint( const Vector &candidate, Vector &result )
     return !hull.startsolid && !hull.allsolid;
 }
 
-Vector CNPC_SCPInfected::CoverPoint()
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+// Lua supplies the candidate, Source tests hull clearance and physical sight lines.
+// No pointers are captured: even a retained function revalidates its entity.
+int CNPC_SCPInfected::Probe(lua_State *vm)
+// ---> Chest-Software
 {
-    Vector away = GetAbsOrigin() - m_vecContact; away.z = 0;
-    if ( VectorNormalize( away ) < 0.01f ) away = Vector( 1, 0, 0 );
-    const Vector side( -away.y, away.x, 0 );
-    Vector best = GetAbsOrigin(); float bestScore = -FLT_MAX;
-    // Fixed candidate budget. No live player position is used through walls.
-    const float forward[] = { 320, 224, 224, 64, 64, 0, 0 };
-    const float lateral[] = { 0, 256, -256, 320, -320, 256, -256 };
-    for ( int i = 0; i < ARRAYSIZE( forward ); ++i )
-    {
-        Vector point;
-        if ( !GroundPoint( GetAbsOrigin() + away * forward[i] + side * lateral[i], point ) ) continue;
-        trace_t sight;
-        UTIL_TraceLine( m_vecContact + Vector( 0, 0, 60 ), point + Vector( 0, 0, 60 ),
-            MASK_BLOCKLOS, this, COLLISION_GROUP_NPC_SCRIPTED, &sight );
-        const float score = ( point - m_vecContact ).Length2D() + ( sight.fraction < 0.95f ? 800.0f : 0 );
-        if ( score > bestScore ) { bestScore = score; best = point; }
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    auto npc=dynamic_cast<CNPC_SCPInfected*>(luaL_checkentity(vm,1));
+    if(!npc || !npc->IsAlive()) return 0;
+    const Vector v=luaL_checkvector(vm,2);
+    int mode=luaL_optint(vm,3,0);
+    // ---> Chest-Software
+    Vector point;
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    if(!v.IsValid() || v.LengthSqr()>=1.0e10f || !npc->GroundPoint(v,point)) return 0;
+    trace_t tr;
+    if(mode==1) {
+        UTIL_TraceHull(npc->GetAbsOrigin()+Vector(0,0,1),point,npc->GetHullMins(),npc->GetHullMaxs(),
+            MASK_NPCSOLID,npc,COLLISION_GROUP_NPC_SCRIPTED,&tr);
+        if(tr.startsolid || tr.fraction<0.98f) return 0;
     }
-    return best;
+    lua_pushvector(vm,point);
+    if(mode!=2) return 1;
+    UTIL_TraceLine(npc->m_vecContact+Vector(0,0,60),point+Vector(0,0,60),
+        MASK_BLOCKLOS,npc,COLLISION_GROUP_NPC_SCRIPTED,&tr);
+    lua_pushboolean(vm,tr.fraction<0.95f);
+    return 2;
+    // ---> Chest-Software
 }
 
 void CNPC_SCPInfected::FaceContact()
@@ -615,17 +732,11 @@ void CNPC_SCPInfected::FaceContact()
     // do not rotate when the doctor turns to watch the player.
     float yaw = UTIL_VecToYaw( m_vecContact - GetAbsOrigin() );
     const float lost = gpGlobals->curtime - m_flContactTime;
-    if ( !m_bSeesContact && lost > 0.45f )
-    {
-        // Reaching an empty last-known point starts an actual look-around,
-        // including behind the NPC, instead of staring at it for four seconds.
-        const float width = ( m_vecContact - GetAbsOrigin() ).Length2D() < 192 ? 140 : 75;
-        // Hold each look direction long enough for the motor to reach it.
-        // A rapidly oscillating desired yaw used to reverse before the head
-        // ever reached the back of the search arc.
-        const int sweep = int( ( lost - 0.45f ) / 3.0f ) % 3;
-        yaw += sweep == 0 ? width : ( sweep == 1 ? -width : 0 );
-    }
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    if(!m_bSeesContact)
+        yaw+=clamp(SourceNPC::Call(this,"LookAround").Arg(lost)
+            .Arg((m_vecContact-GetAbsOrigin()).Length2D()).Number(0),-180.f,180.f);
+    // ---> Chest-Software
     GetMotor()->SetIdealYawAndUpdate( yaw );
 }
 
@@ -633,77 +744,45 @@ void CNPC_SCPInfected::ThinkMovement()
 {
     const float now = gpGlobals->curtime, age = now - m_flContactTime;
     const bool informed = IsValidEnemy( m_hContact ) && age < ContactExpire();
-    Vector goal = GetAbsOrigin(); Activity activity = ACT_WALK; float tolerance = 40;
-    CNPC_SCPInfected *leader = dynamic_cast<CNPC_SCPInfected *>( m_hCommander.Get() );
-    if ( IsDoctor() )
-    {
-        if ( informed && m_iFollowers > 0 ) SetBehavior( BH_HOLD );
-        else if ( informed )
-        {
-            SetBehavior( BH_RETREAT );
-            const bool arrived = !m_bCoverActive || SCPNavReached( GetAbsOrigin(), m_vecCover, 56 );
-            if ( ( !m_bCoverActive || ( arrived && ( m_vecContact - GetAbsOrigin() ).Length2D() < 520 ) ) && now >= m_flNextCover )
-            {
-                m_vecCover = CoverPoint(); m_bCoverActive = true; m_flNextCover = now + 3;
-            }
-            goal = m_bCoverActive ? m_vecCover : GetAbsOrigin(); activity = ACT_RUN;
-        }
-        else
-        {
-            SetBehavior( BH_PATROL ); m_bCoverActive = false;
-            if ( m_bPatrolTarget && ( SCPNavReached( GetAbsOrigin(), m_vecPatrolGoal, 48 ) || now >= m_flNextPatrol ) )
-            {
-                m_bPatrolTarget = false; m_vecPatrolGoal = GetAbsOrigin(); m_flNextPatrol = now + 3;
-                ResetRoute();
-            }
-            if ( !m_bPatrolTarget && now >= m_flNextPatrol )
-            {
-                m_flNextPatrol = now + 5;
-                for ( int i = 0; i < 4; ++i )
-                {
-                    const float angle = DEG2RAD( ( ++m_iPatrol % 4 ) * 90.0f ); Vector point;
-                    if ( !GroundPoint( m_vecHome + Vector( cosf( angle ), sinf( angle ), 0 ) * 128, point ) ||
-                        ( point - GetAbsOrigin() ).Length2D() < 64 ) continue;
-                    trace_t trace;
-                    UTIL_TraceHull( GetAbsOrigin() + Vector( 0, 0, 1 ), point, GetHullMins(), GetHullMaxs(),
-                        MASK_NPCSOLID, this, COLLISION_GROUP_NPC_SCRIPTED, &trace );
-                    if ( trace.startsolid || trace.fraction < 0.98f ) continue;
-                    m_vecPatrolGoal = point; m_bPatrolTarget = true; m_flNextPatrol = now + 8; break;
-                }
-            }
-            goal = m_vecPatrolGoal;
-        }
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    auto leader=dynamic_cast<CNPC_SCPInfected*>(m_hCommander.Get());
+    const bool following=leader && leader->IsAlive() && !MayFight();
+    SCPDecision d(this,"PlanMovement");
+    if(!d.active) return;
+    d.FlagField("known",informed); d.Put("age",age); d.Put("chase",ContactChase());
+    d.FlagField("following",following); d.Put("followers",m_iFollowers);
+    d.Put("slot",Max(0,m_iSlot)); d.Put("previous",m_iBehavior); d.Put("index",entindex());
+    d.Point("origin",GetAbsOrigin()); d.Point("home",m_vecHome);
+    if(informed) d.Point("contact",m_vecContact);
+    if(following) d.Point("leader",leader->GetAbsOrigin());
+    d.FlagField("catchup",m_bCatchup);
+    if(m_bCoverActive) d.Point("cover",m_vecCover);
+    d.Put("coverDelay",Max(0.f,m_flNextCover-now));
+    d.Put("patrolIndex",m_iPatrol);
+    if(m_bPatrolTarget) d.Point("patrol",m_vecPatrolGoal);
+    d.Put("patrolDelay",Max(0.f,m_flNextPatrol-now));
+    if(m_flSearchStamp==m_flContactTime && m_iSearchStep>=0) {
+        d.Put("searchStep",m_iSearchStep); d.Point("search",m_vecSearchGoal);
     }
-    else if ( leader && leader->IsAlive() && !MayFight() )
-    {
-        SetBehavior( BH_FOLLOW );
-        const float angle = DEG2RAD( ( Max( 0, m_iSlot ) % 6 ) * 60.0f + 90 );
-        const float radius = 96.0f + ( Max( 0, m_iSlot ) / 6 ) * 64;
-        goal = leader->GetAbsOrigin() + Vector( cosf( angle ), sinf( angle ), 0 ) * radius;
-        const float distance = ( goal - GetAbsOrigin() ).Length2D();
-        if ( distance > 360 ) m_bCatchup = true; else if ( distance < 200 ) m_bCatchup = false;
-        activity = m_bCatchup ? ACT_RUN : ACT_WALK; tolerance = 40;
-    }
-    else if ( informed )
-    {
-        SetBehavior( age <= ContactChase() ? BH_PURSUE : BH_SEARCH );
-        // A target position plus a stopping radius, not a rotating offset around it.
-        // The previous offset caused even a lone infected to orbit a stationary player.
-        goal = m_vecContact; activity = ACT_RUN; tolerance = 56;
-        if ( age > ContactChase() )
-        {
-            const int probe = Min( 2, int( ( age - ContactChase() ) / 2 ) );
-            if ( probe != m_iSearchStep || m_flSearchStamp != m_flContactTime )
-            {
-                m_iSearchStep = probe; m_flSearchStamp = m_flContactTime;
-                const float angle = DEG2RAD( ( entindex() % 4 ) * 90.0f + probe * 120 ); Vector point;
-                m_vecSearchGoal = GroundPoint( m_vecContact + Vector( cosf( angle ), sinf( angle ), 0 ) * 128, point ) ? point : m_vecContact;
-            }
-            goal = m_vecSearchGoal; activity = ACT_WALK; tolerance = 40;
-        }
-    }
-    else { SetBehavior( BH_HOME ); goal = m_vecHome; }
-    Navigate( goal, activity, tolerance );
+    lua_pushcfunction(L,Probe); lua_setfield(L,-2,"probe");
+    if(!d.Result()) { ResetRoute(); return; }
+    const int plan=(int)d.Num("plan",BH_HOME,BH_IDLE,BH_HOME);
+    if(d.Bool("reset") && plan==m_iBehavior) ResetRoute();
+    SetBehavior(plan);
+    m_vecHome=d.Pos("home",m_vecHome);
+    m_bCatchup=d.Bool("catchup");
+    m_flNextCover=now+d.Num("coverDelay",0,0,120);
+    m_flNextPatrol=now+d.Num("patrolDelay",0,0,120);
+    m_iPatrol=(int)d.Num("patrolIndex",0,0,1000000);
+    m_vecPatrolGoal=d.Pos("patrol",vec3_origin);
+    m_bPatrolTarget=d.Bool("hasPatrol");
+    m_vecCover=d.Pos("cover",vec3_origin);
+    m_bCoverActive=d.Bool("hasCover");
+    m_iSearchStep=(int)d.Num("searchStep",-1,-1,100);
+    m_flSearchStamp=m_flContactTime;
+    m_vecSearchGoal=d.Pos("search",m_vecContact);
+    Navigate(d.Pos("goal",GetAbsOrigin()),d.Bool("run") ? ACT_RUN : ACT_WALK,d.Num("tolerance",40,1,512));
+    // ---> Chest-Software
 }
 
 void CNPC_SCPInfected::Navigate( const Vector &goal, Activity activity, float tolerance )
@@ -861,7 +940,9 @@ void CNPC_SCPInfected::Strike()
     CBaseEntity *enemy = m_hContact.Get();
     if ( !MayFight() || !IsValidEnemy( enemy ) || !m_bSeesContact || !FVisible( enemy ) ) return;
     Vector delta = enemy->WorldSpaceCenter() - WorldSpaceCenter();
-    if ( delta.Length() > 80.0f ) { EmitSound( "Zombie.AttackMiss" ); return; }
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    if ( delta.Length() > m_flReach+4.f ) { EmitSound( "Zombie.AttackMiss" ); return; }
+    // ---> Chest-Software
     Vector direction = delta;
     VectorNormalize( direction );
     Vector forward;
@@ -869,10 +950,16 @@ void CNPC_SCPInfected::Strike()
     if ( DotProduct( direction, forward ) < 0.5f ) { EmitSound( "Zombie.AttackMiss" ); return; }
     trace_t hit;
     CInfectedMeleeFilter filter( this );
-    UTIL_TraceHull( WorldSpaceCenter(), WorldSpaceCenter() + direction * 80.0f,
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    UTIL_TraceHull( WorldSpaceCenter(), WorldSpaceCenter() + direction * (m_flReach+4.f),
+    // ---> Chest-Software
         Vector( -8, -8, -8 ), Vector( 8, 8, 8 ), MASK_SHOT_HULL, &filter, &hit );
     if ( hit.startsolid || hit.allsolid || hit.m_pEnt != enemy ) { EmitSound( "Zombie.AttackMiss" ); return; }
-    CTakeDamageInfo damage( this, this, scp_ai_damage.GetFloat(), DMG_SLASH );
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    const float amount=SourceNPC::Call(this,"MeleeDamage").Arg(scp_ai_damage.GetFloat()).Number(scp_ai_damage.GetFloat());
+    if(amount<=0) return;
+    CTakeDamageInfo damage( this, this, amount, DMG_SLASH );
+    // ---> Chest-Software
     CalculateMeleeDamageForce( &damage, direction, hit.endpos );
     enemy->TakeDamage( damage );
     EmitSound( "Zombie.AttackHit" );

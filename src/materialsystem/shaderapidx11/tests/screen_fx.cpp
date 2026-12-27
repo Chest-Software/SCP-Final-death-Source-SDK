@@ -165,6 +165,82 @@ int main(int argc, char** argv)
     upscale=true;
     f.modes[0]=2;
     CHECK(abs(run(4,2,0,surface,-1)-188)<=3);
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    // Exercise the same HDR MRT, MSAA resolve and viewport as the game.
+    // Readback is confined to this test, never part of auto exposure.
+    {
+    // ---> Chest-Software
+        fx.ReleaseFX();
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        D3D11_TEXTURE2D_DESC desc{};
+        desc.Width=desc.Height=desc.ArraySize=desc.MipLevels=desc.SampleDesc.Count=1;
+        desc.Format=DXGI_FORMAT_R8G8B8A8_UNORM;
+        desc.Usage=D3D11_USAGE_STAGING;
+        desc.CPUAccessFlags=D3D11_CPU_ACCESS_READ;
+        ComPtr<ID3D11Texture2D> readback;
+        CHECK(SUCCEEDED(device.GetDevice()->CreateTexture2D(&desc,nullptr,&readback)));
+        auto sample=[&](float code,float light,int samples,bool reset,float gain=1.f) {
+        // ---> Chest-Software
+            fx.BeginFrame();
+            // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+            if(reset) fx.InvalidateHistory();
+            device.BloomSource();
+            device.GlossSource();
+            // ---> Chest-Software
+            device.BeginScene(samples);
+            // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+            CHECK(SUCCEEDED(device.SetRenderTarget(color,depth,true)));
+            ComPtr<ID3D11RenderTargetView> hdr;
+            ID3D11RenderTargetView *bound[3]{};
+            ctx->OMGetRenderTargets(3,bound,nullptr);
+            CHECK(bound[0] && bound[1]);
+            CHECK(bound[2] || samples>1);
+            if(bound[2]) {
+                float mask[]={.52f,0,0,1};
+                ctx->ClearRenderTargetView(bound[2],mask);
+                bound[2]->Release();
+            }
+            bound[0]->Release();
+            hdr.Attach(bound[1]);
+            float grey[]={code,code,code,.25f},radiance[]={light,light,light,.25f};
+            ctx->ClearRenderTargetView(device.GetBackBufferView(),grey);
+            ctx->ClearRenderTargetView(hdr.Get(),radiance);
+            fx.Grade({1279,719,gain,0,0,{}});
+            ComPtr<ID3D11Texture2D> back;
+            // ---> Chest-Software
+            CHECK(SUCCEEDED(device.GetColorResource(color,&back)));
+            // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+            D3D11_BOX box{512,200,0,513,201,1};
+            ctx->CopySubresourceRegion(readback.Get(),0,0,0,0,back.Get(),0,&box);
+            // ---> Chest-Software
+            D3D11_MAPPED_SUBRESOURCE m{};
+            // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+            CHECK(SUCCEEDED(ctx->Map(readback.Get(),0,D3D11_MAP_READ,0,&m)));
+            auto *px=static_cast<BYTE*>(m.pData);
+            int red=px[0];
+            CHECK(px[3]==64 && abs(red-px[1])<=1 && abs(red-px[2])<=1);
+            ctx->Unmap(readback.Get(),0);
+            // ---> Chest-Software
+            return red;
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        };
+        CHECK(sample(0,0,1,true)==0);
+        CHECK(sample(.25f,0,1,true,0)==64);
+        int dark=sample(.12f,0,1,true);
+        int firstBright=sample(1,1,1,false);
+        int white=sample(1,1,1,true);
+        int firstDark=sample(.12f,0,1,false);
+        int mid=sample(1,3,1,true),high=sample(1,9,1,true);
+        std::printf("Meter: dark %d -> %d, white %d -> %d, HDR 3/9 %d/%d\n",
+                    firstDark,dark,firstBright,white,mid,high);
+        CHECK(dark>38 && firstDark<dark && firstBright>white);
+        CHECK(white<mid && mid<high && high<255);
+        CHECK(abs(sample(1,3,4,true)-mid)<=1);
+        if(device.SupportsSamples(8)) CHECK(abs(sample(1,3,8,true)-mid)<=1);
+        CHECK(abs(sample(1,9,1,true,-1)-white)<=1);
+        // ---> Chest-Software
+        fx.ReleaseFX();
+    }
     // Keep driver timing, latency and bandwidth benchmarks opt-in for CTest.
     if (argc == 2 && !std::strcmp(argv[1], "--check")) {
         fx.ReleaseFX();

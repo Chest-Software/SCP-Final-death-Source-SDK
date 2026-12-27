@@ -8,25 +8,51 @@
 
 #include <cbase.h>
 #include <vgui_int.h>
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+#include <vgui/ISurface.h>
+// ---> Chest-Software
 #include <luamanager.h>
 #include <vgui_controls/lPanel.h>
 
 #include <scripted_controls/lPanel.h>
 
 // memdbgon must be the last include file in a .cpp file!!!
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+#include "scp_gamemode_config.h"
+#include "hud.h"
+#include "hudelement.h"
+#include "tier0/threadtools.h"
+// ---> Chest-Software
 #include <tier0/memdbgon.h>
 
 using namespace vgui;
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+#include "source_windows.inl"
+
+// The caller may already have values on the stack, e.g. during a nested layout.
+static bool SuppressNativeEvent(lua_State *vm,int top)
+{
+    if(lua_gettop(vm)<=top) return false;
+    const bool suppress=lua_isboolean(vm,-1) && !lua_toboolean(vm,-1);
+    lua_settop(vm,top);
+    return suppress;
+}
+// ---> Chest-Software
 
 //-----------------------------------------------------------------------------
 // Purpose: Constructor
 //-----------------------------------------------------------------------------
-LPanel::LPanel(Panel *parent, const char *panelName, lua_State *L) : Panel(parent, panelName)
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+LPanel::LPanel(Panel *parent, const char *panelName, lua_State *L) : BaseClass(parent, panelName)
+// ---> Chest-Software
 {
 #if defined( LUA_SDK )
 	m_lua_State = L;
 	m_nTableReference = LUA_NOREF;
 	m_nRefCount = 0;
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    SourceUI::live.AddToTail(this);
+    // ---> Chest-Software
 #endif // LUA_SDK
 }
 
@@ -36,7 +62,10 @@ LPanel::LPanel(Panel *parent, const char *panelName, lua_State *L) : Panel(paren
 LPanel::~LPanel()
 {
 #if defined( LUA_SDK )
-	lua_unref( m_lua_State, m_nTableReference );
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	SourceUI::live.FindAndRemove(this);
+	// ---> Chest-Software
+    lua_unref( m_lua_State, m_nTableReference );
 #endif // LUA_SDK
 }
 
@@ -87,9 +116,16 @@ void LPanel::PaintBackground()
 //-----------------------------------------------------------------------------
 void LPanel::Paint()
 {
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    if(HasDocument()) BaseClass::Paint();
+    // ---> Chest-Software
 #ifdef LUA_SDK
 	BEGIN_LUA_CALL_PANEL_METHOD( "Paint" );
-	END_LUA_CALL_PANEL_METHOD( 0, 0 );
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        lua_pushinteger(m_lua_State,GetWide());
+        lua_pushinteger(m_lua_State,GetTall());
+        // ---> Chest-Software
+	END_LUA_CALL_PANEL_METHOD( 2, 0 );
 #endif
 }
 
@@ -110,10 +146,15 @@ void LPanel::PostChildPaint()
 void LPanel::PaintBuildOverlay()
 {
 #ifdef LUA_SDK
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    const int savedTop=lua_gettop(m_lua_State);
+    // ---> Chest-Software
 	BEGIN_LUA_CALL_PANEL_METHOD( "PaintBuildOverlay" );
 	END_LUA_CALL_PANEL_METHOD( 0, 1 );
 
-	RETURN_LUA_PANEL_NONE();
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	if (SuppressNativeEvent(m_lua_State,savedTop)) return;
+	// ---> Chest-Software
 #endif
 
 	BaseClass::PaintBuildOverlay();
@@ -125,11 +166,16 @@ void LPanel::PaintBuildOverlay()
 void LPanel::OnChildAdded(VPANEL child)
 {
 #ifdef LUA_SDK
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    const int savedTop=lua_gettop(m_lua_State);
+    // ---> Chest-Software
 	BEGIN_LUA_CALL_PANEL_METHOD( "OnChildAdded" );
 		lua_pushpanel( m_lua_State, child );
 	END_LUA_CALL_PANEL_METHOD( 0, 1 );
 
-	RETURN_LUA_PANEL_NONE();
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	if (SuppressNativeEvent(m_lua_State,savedTop)) return;
+	// ---> Chest-Software
 #endif
 
 	BaseClass::OnChildAdded(child);
@@ -141,12 +187,17 @@ void LPanel::OnChildAdded(VPANEL child)
 void LPanel::OnSizeChanged(int newWide, int newTall)
 {
 #ifdef LUA_SDK
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    const int savedTop=lua_gettop(m_lua_State);
+    // ---> Chest-Software
 	BEGIN_LUA_CALL_PANEL_METHOD( "OnSizeChanged" );
 		lua_pushinteger( m_lua_State, newWide );
 		lua_pushinteger( m_lua_State, newTall );
 	END_LUA_CALL_PANEL_METHOD( 2, 1 );
 
-	RETURN_LUA_PANEL_NONE();
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	if (SuppressNativeEvent(m_lua_State,savedTop)) return;
+	// ---> Chest-Software
 #endif
 
 	BaseClass::OnSizeChanged(newWide, newTall);
@@ -166,6 +217,9 @@ void LPanel::OnThink()
 // input messages handlers (designed for override)
 void LPanel::OnCursorMoved(int x, int y)
 {
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    if(HasDocument()) BaseClass::OnCursorMoved(x,y);
+    // ---> Chest-Software
 #ifdef LUA_SDK
 	BEGIN_LUA_CALL_PANEL_METHOD( "OnCursorMoved" );
 		lua_pushinteger( m_lua_State, x );
@@ -184,6 +238,9 @@ void LPanel::OnCursorEntered()
 
 void LPanel::OnCursorExited()
 {
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    if(HasDocument()) BaseClass::OnCursorExited();
+    // ---> Chest-Software
 #ifdef LUA_SDK
 	BEGIN_LUA_CALL_PANEL_METHOD( "OnCursorExited" );
 	END_LUA_CALL_PANEL_METHOD( 0, 0 );
@@ -192,6 +249,9 @@ void LPanel::OnCursorExited()
 
 void LPanel::OnMousePressed(MouseCode code)
 {
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    if(HasDocument()) BaseClass::OnMousePressed(code);
+    // ---> Chest-Software
 #ifdef LUA_SDK
 	BEGIN_LUA_CALL_PANEL_METHOD( "OnMousePressed" );
 		lua_pushinteger( m_lua_State, code );
@@ -201,6 +261,9 @@ void LPanel::OnMousePressed(MouseCode code)
 
 void LPanel::OnMouseDoublePressed(MouseCode code)
 {
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    if(HasDocument()) BaseClass::OnMousePressed(code);
+    // ---> Chest-Software
 #ifdef LUA_SDK
 	BEGIN_LUA_CALL_PANEL_METHOD( "OnMouseDoublePressed" );
 		lua_pushinteger( m_lua_State, code );
@@ -219,6 +282,9 @@ void LPanel::OnMouseTriplePressed(MouseCode code)
 
 void LPanel::OnMouseReleased(MouseCode code)
 {
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    if(HasDocument()) BaseClass::OnMouseReleased(code);
+    // ---> Chest-Software
 #ifdef LUA_SDK
 	BEGIN_LUA_CALL_PANEL_METHOD( "OnMouseReleased" );
 		lua_pushinteger( m_lua_State, code );
@@ -229,11 +295,16 @@ void LPanel::OnMouseReleased(MouseCode code)
 void LPanel::OnMouseWheeled(int delta)
 {
 #ifdef LUA_SDK
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    const int savedTop=lua_gettop(m_lua_State);
+    // ---> Chest-Software
 	BEGIN_LUA_CALL_PANEL_METHOD( "OnMouseWheeled" );
 		lua_pushinteger( m_lua_State, delta );
 	END_LUA_CALL_PANEL_METHOD( 1, 1 );
 
-	RETURN_LUA_PANEL_NONE();
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	if (SuppressNativeEvent(m_lua_State,savedTop)) return;
+	// ---> Chest-Software
 #endif
 
 	BaseClass::OnMouseWheeled(delta);
@@ -243,11 +314,16 @@ void LPanel::OnMouseWheeled(int delta)
 void LPanel::OnKeyCodePressed(KeyCode code)
 {
 #ifdef LUA_SDK
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    const int savedTop=lua_gettop(m_lua_State);
+    // ---> Chest-Software
 	BEGIN_LUA_CALL_PANEL_METHOD( "OnKeyCodePressed" );
 		lua_pushinteger( m_lua_State, code );
 	END_LUA_CALL_PANEL_METHOD( 1, 1 );
 
-	RETURN_LUA_PANEL_NONE();
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	if (SuppressNativeEvent(m_lua_State,savedTop)) return;
+	// ---> Chest-Software
 #endif
 
 	BaseClass::OnKeyCodePressed(code);
@@ -256,11 +332,16 @@ void LPanel::OnKeyCodePressed(KeyCode code)
 void LPanel::OnKeyCodeTyped(KeyCode code)
 {
 #ifdef LUA_SDK
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    const int savedTop=lua_gettop(m_lua_State);
+    // ---> Chest-Software
 	BEGIN_LUA_CALL_PANEL_METHOD( "OnKeyCodeTyped" );
 		lua_pushinteger( m_lua_State, code );
 	END_LUA_CALL_PANEL_METHOD( 1, 1 );
 
-	RETURN_LUA_PANEL_NONE();
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	if (SuppressNativeEvent(m_lua_State,savedTop)) return;
+	// ---> Chest-Software
 #endif
 
 	BaseClass::OnKeyCodeTyped(code);
@@ -269,11 +350,16 @@ void LPanel::OnKeyCodeTyped(KeyCode code)
 void LPanel::OnKeyCodeReleased(KeyCode code)
 {
 #ifdef LUA_SDK
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    const int savedTop=lua_gettop(m_lua_State);
+    // ---> Chest-Software
 	BEGIN_LUA_CALL_PANEL_METHOD( "OnKeyCodeReleased" );
 		lua_pushinteger( m_lua_State, code );
 	END_LUA_CALL_PANEL_METHOD( 1, 1 );
 
-	RETURN_LUA_PANEL_NONE();
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	if (SuppressNativeEvent(m_lua_State,savedTop)) return;
+	// ---> Chest-Software
 #endif
 
 	BaseClass::OnKeyCodeReleased(code);
@@ -282,10 +368,15 @@ void LPanel::OnKeyCodeReleased(KeyCode code)
 void LPanel::OnKeyFocusTicked()
 {
 #ifdef LUA_SDK
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    const int savedTop=lua_gettop(m_lua_State);
+    // ---> Chest-Software
 	BEGIN_LUA_CALL_PANEL_METHOD( "OnKeyFocusTicked" );
 	END_LUA_CALL_PANEL_METHOD( 0, 1 );
 
-	RETURN_LUA_PANEL_NONE();
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	if (SuppressNativeEvent(m_lua_State,savedTop)) return;
+	// ---> Chest-Software
 #endif
 
 	BaseClass::OnKeyFocusTicked();
@@ -294,10 +385,15 @@ void LPanel::OnKeyFocusTicked()
 void LPanel::OnMouseFocusTicked()
 {
 #ifdef LUA_SDK
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    const int savedTop=lua_gettop(m_lua_State);
+    // ---> Chest-Software
 	BEGIN_LUA_CALL_PANEL_METHOD( "OnMouseFocusTicked" );
 	END_LUA_CALL_PANEL_METHOD( 0, 1 );
 
-	RETURN_LUA_PANEL_NONE();
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	if (SuppressNativeEvent(m_lua_State,savedTop)) return;
+	// ---> Chest-Software
 #endif
 
 	BaseClass::OnMouseFocusTicked();
@@ -309,12 +405,17 @@ void LPanel::OnMouseFocusTicked()
 void LPanel::OnRequestFocus(VPANEL subFocus, VPANEL defaultPanel)
 {
 #ifdef LUA_SDK
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    const int savedTop=lua_gettop(m_lua_State);
+    // ---> Chest-Software
 	BEGIN_LUA_CALL_PANEL_METHOD( "OnRequestFocus" );
 		lua_pushpanel( m_lua_State, subFocus );
 		lua_pushpanel( m_lua_State, defaultPanel );
 	END_LUA_CALL_PANEL_METHOD( 2, 1 );
 
-	RETURN_LUA_PANEL_NONE();
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	if (SuppressNativeEvent(m_lua_State,savedTop)) return;
+	// ---> Chest-Software
 #endif
 
 	BaseClass::OnRequestFocus(subFocus, defaultPanel);
@@ -326,10 +427,15 @@ void LPanel::OnRequestFocus(VPANEL subFocus, VPANEL defaultPanel)
 void LPanel::OnMouseCaptureLost()
 {
 #ifdef LUA_SDK
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    const int savedTop=lua_gettop(m_lua_State);
+    // ---> Chest-Software
 	BEGIN_LUA_CALL_PANEL_METHOD( "OnMouseCaptureLost" );
 	END_LUA_CALL_PANEL_METHOD( 0, 1 );
 
-	RETURN_LUA_PANEL_NONE();
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	if (SuppressNativeEvent(m_lua_State,savedTop)) return;
+	// ---> Chest-Software
 #endif
 
 	BaseClass::OnMouseCaptureLost();
@@ -349,11 +455,16 @@ void LPanel::PerformLayout()
 void LPanel::OnCommand(const char *command)
 {
 #ifdef LUA_SDK
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    const int savedTop=lua_gettop(m_lua_State);
+    // ---> Chest-Software
 	BEGIN_LUA_CALL_PANEL_METHOD( "OnCommand" );
 		lua_pushstring( m_lua_State, command );
 	END_LUA_CALL_PANEL_METHOD( 1, 1 );
 
-	RETURN_LUA_PANEL_NONE();
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	if (SuppressNativeEvent(m_lua_State,savedTop)) return;
+	// ---> Chest-Software
 #endif
 	BaseClass::OnCommand( command );
 }
@@ -364,10 +475,15 @@ void LPanel::OnCommand(const char *command)
 void LPanel::OnSetFocus()
 {
 #ifdef LUA_SDK
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    const int savedTop=lua_gettop(m_lua_State);
+    // ---> Chest-Software
 	BEGIN_LUA_CALL_PANEL_METHOD( "OnSetFocus" );
 	END_LUA_CALL_PANEL_METHOD( 0, 1 );
 
-	RETURN_LUA_PANEL_NONE();
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	if (SuppressNativeEvent(m_lua_State,savedTop)) return;
+	// ---> Chest-Software
 #endif
 
 	BaseClass::OnSetFocus();
@@ -379,10 +495,15 @@ void LPanel::OnSetFocus()
 void LPanel::OnKillFocus()
 {
 #ifdef LUA_SDK
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    const int savedTop=lua_gettop(m_lua_State);
+    // ---> Chest-Software
 	BEGIN_LUA_CALL_PANEL_METHOD( "OnKillFocus" );
 	END_LUA_CALL_PANEL_METHOD( 0, 1 );
 
-	RETURN_LUA_PANEL_NONE();
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	if (SuppressNativeEvent(m_lua_State,savedTop)) return;
+	// ---> Chest-Software
 #endif
 
 	BaseClass::OnKillFocus();
@@ -444,11 +565,16 @@ void LPanel::OnTick()
 void LPanel::OnMessage(const KeyValues *params, VPANEL ifromPanel)
 {
 #ifdef LUA_SDK
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    const int savedTop=lua_gettop(m_lua_State);
+    // ---> Chest-Software
 	BEGIN_LUA_CALL_PANEL_METHOD( "OnMessage" );
 		lua_pushpanel( m_lua_State, ifromPanel );
 	END_LUA_CALL_PANEL_METHOD( 1, 1 );
 
-	RETURN_LUA_PANEL_NONE();
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	if (SuppressNativeEvent(m_lua_State,savedTop)) return;
+	// ---> Chest-Software
 #endif
 
 	BaseClass::OnMessage( params, ifromPanel );
@@ -484,6 +610,9 @@ static const luaL_Reg Panel_funcs[] = {
 ** Open Panel object
 */
 LUALIB_API int luaopen_vgui_Panel(lua_State *L) {
+  // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+  SourceUI::Bind(L);
+  // ---> Chest-Software
   luaL_register(L, "vgui", Panel_funcs);
   lua_pop(L, 1);
   return 1;

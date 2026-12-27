@@ -35,7 +35,10 @@ void ReloadModes() {
     }
     g_pFullFileSystem->FindClose(find);
     s_Modes.Sort([](KeyValues *const *a,KeyValues *const *b) {
-        int order=(*a)->GetInt("order",100)-(*b)->GetInt("order",100);
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        int x=(*a)->GetInt("order",100),y=(*b)->GetInt("order",100);
+        int order=x<y ? -1 : x>y ? 1 : 0;
+        // ---> Chest-Software
         return order ? order : V_strcmp((*a)->GetString("id"),(*b)->GetString("id"));
     });
     if(!s_PreferenceLoaded) {
@@ -171,6 +174,41 @@ void GamepadUISessionUpdate()
 
 
 namespace {
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+class MenuAdapter final : public SourceUI::IMenu {
+// ---> Chest-Software
+public:
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    int Modes() override { EnsureModes(); return s_Modes.Count(); }
+    const char *Mode(int i,const char *field) override {
+        if(!s_Modes.IsValidIndex(i)) return "";
+        return !V_strcmp(field,"id") ? s_Modes[i]->GetString("id") : SCPGamemodeText(s_Modes[i],field,Russian());
+    }
+    const char *Selected() override { return GamepadUIGetModeId(); }
+    bool Russian() override { return !V_stricmp(GamepadUIGetLanguageCode(),"RU"); }
+    bool Select(const char *id) override {
+    // ---> Chest-Software
+        EnsureModes();
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        if(GamepadUI::GetInstance().IsInLevel() || !FindMode(id)) return false;
+        scp_ui_gamemode.SetValue(id);
+        // ---> Chest-Software
+        ++s_ModeRevision;
+        KeyValues *preference=new KeyValues("GamemodePreference");
+        preference->SetString("selected_mode",scp_ui_gamemode.GetString());
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        if(!preference->SaveToFile(g_pFullFileSystem,"cfg/scp_gamemode_preference.txt","MOD"))
+            Warning("Could not save the selected mode.\n");
+        // ---> Chest-Software
+        preference->deleteThis();
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        return true;
+    }
+};
+MenuAdapter s_Menu;
+using SourceUI::IMenu;
+EXPOSE_SINGLE_INTERFACE_GLOBALVAR(MenuAdapter,IMenu,"SourceMenu001",s_Menu);
+        // ---> Chest-Software
 class ModeButton : public GamepadUIActionButton {
     DECLARE_CLASS_SIMPLE(ModeButton,GamepadUIActionButton);
 public:
@@ -193,13 +231,17 @@ class GamepadUIModePanel : public GamepadUIFrame {
     DECLARE_CLASS_SIMPLE(GamepadUIModePanel,GamepadUIFrame);
 public:
     GamepadUIModePanel() : BaseClass(GamepadUI::GetInstance().GetBasePanel(),"ModeSelection") {
-        ReloadModes(); SetScheme(vgui::scheme()->LoadSchemeFromFile(GAMEPADUI_RESOURCE_FOLDER "schememode.res","SchemeMode"));
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        EnsureModes(); SetScheme(vgui::scheme()->LoadSchemeFromFile(GAMEPADUI_RESOURCE_FOLDER "schememode.res","SchemeMode"));
+        // ---> Chest-Software
         SetFooterButtons(FooterButtons::Back);
         m_Viewport=new vgui::Panel(this,"ModesViewport"); m_Viewport->SetPaintBackgroundEnabled(false); m_Viewport->SetPaintBorderEnabled(false);
         FOR_EACH_VEC(s_Modes,i) {
             ModeButton *button=new ModeButton(this,s_Modes[i]); button->SetParent(m_Viewport);
             m_Buttons.AddToTail(button);
-            if(i) { button->SetNavUp(m_Buttons[i-1]); m_Buttons[i-1]->SetNavDown(button); }
+            // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+            if(i) m_Buttons[i-1]->NavigateVertical(button);
+            // ---> Chest-Software
         }
         Activate(); LayoutModes(); UpdateGradients();
         FOR_EACH_VEC(s_Modes,i) if(!V_strcmp(s_Modes[i]->GetString("id"),GamepadUIGetModeId())) { m_Buttons[i]->NavigateTo(); break; }
@@ -224,14 +266,9 @@ public:
             }
             LayoutModes();
         } else if(!V_strncmp(command,"select_mode ",12)) {
-            if(!GamepadUI::GetInstance().IsInLevel() && FindMode(command+12)) {
-                scp_ui_gamemode.SetValue(command+12); ++s_ModeRevision;
-                KeyValues *preference=new KeyValues("GamemodePreference");
-                preference->SetString("selected_mode",scp_ui_gamemode.GetString());
-                preference->SaveToFile(g_pFullFileSystem,"cfg/scp_gamemode_preference.txt","MOD");
-                preference->deleteThis();
-                Close();
-            }
+            // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+            if(s_Menu.Select(command+12)) Close();
+            // ---> Chest-Software
         } else if(!V_strcmp(command,"action_back")) Close(); else BaseClass::OnCommand(command);
     }
 private:
@@ -247,6 +284,10 @@ private:
 vgui::DHANDLE<GamepadUIModePanel> s_ModePanel;
 }
 void GamepadUIOpenModeDialog() {
-    if(s_ModePanel.Get()) s_ModePanel->Activate(); else s_ModePanel=new GamepadUIModePanel();
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    if(s_ModePanel.Get()) { s_ModePanel->Activate(); return; }
+    ReloadModes();
+    if(!SourceUI::Open("modes")) s_ModePanel=new GamepadUIModePanel();
+    // ---> Chest-Software
 }
 CON_COMMAND(gamepadui_openmodedialog,"Open the Lua game mode selector.") { GamepadUIOpenModeDialog(); }

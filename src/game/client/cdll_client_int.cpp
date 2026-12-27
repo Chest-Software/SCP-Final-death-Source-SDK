@@ -1075,6 +1075,9 @@ int CHLClient::Init( CreateInterfaceFn appSystemFactory, CreateInterfaceFn physi
 	luasrc_init_gameui();
 
 	luasrc_dofolder(LGameUI, LUA_PATH_GAMEUI);
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    luasrc_dofolder(LGameUI, "lua/menu");
+    // ---> Chest-Software
 #endif
 
 	// Add the client systems.	
@@ -1785,6 +1788,9 @@ void CHLClient::LevelInitPreEntity( char const* pMapName )
 	luasrc_dofolder(L, LUA_PATH_MODULES);
 	luasrc_dofolder(L, LUA_PATH_GAME_SHARED);
 	luasrc_dofolder(L, LUA_PATH_GAME_CLIENT);
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    luasrc_dofolder(L, "lua/vgui");
+    // ---> Chest-Software
 
 	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 	// Install paths before resolving modules used by weapons in a listen server.
@@ -1800,7 +1806,10 @@ void CHLClient::LevelInitPreEntity( char const* pMapName )
     //Andrew; loadup base gamemode.
 	luasrc_LoadGamemode(LUA_BASE_GAMEMODE);
 
-	luasrc_LoadGamemode(gamemode.GetString());
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	if (V_stricmp(gamemode.GetString(),LUA_BASE_GAMEMODE))
+	// ---> Chest-Software
+        luasrc_LoadGamemode(gamemode.GetString());
 	luasrc_SetGamemode(gamemode.GetString());
 
 	BEGIN_LUA_CALL_HOOK("LevelInitPreEntity");

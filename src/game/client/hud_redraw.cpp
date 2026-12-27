@@ -24,6 +24,11 @@
 #include "tier0/memdbgon.h"
 
 using namespace vgui;
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+#ifdef LUA_SDK
+namespace SourceUI { bool Hud(const char *,bool); }
+#endif
+// ---> Chest-Software
 
 //For progress bar orientations
 const int CHud::HUDPB_HORIZONTAL = 0;
@@ -63,7 +68,12 @@ void CHud::Think(void)
 		visible = visible && !bPlayingReplay;
 #endif
 
-		m_HudList[i]->SetActive( visible );
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+#ifdef LUA_SDK
+        if (SourceUI::Hud(m_HudList[i]->GetName(),visible)) visible=false;
+#endif
+// ---> Chest-Software
+        m_HudList[i]->SetActive( visible );
 
 		// If it's a vgui panel, hide/show as appropriate
 		vgui::Panel *pPanel = dynamic_cast<vgui::Panel*>(m_HudList[i]);

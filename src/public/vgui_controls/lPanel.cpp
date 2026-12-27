@@ -57,6 +57,11 @@ LUA_API void (lua_pushpanel) (lua_State *L, Panel *pPanel) {
 LUA_API void (lua_pushpanel) (lua_State *L, VPANEL panel) {
   PHandle *phPanel = (PHandle *)lua_newuserdata(L, sizeof(PHandle));
   phPanel->Set(ivgui()->PanelToHandle(panel));
+  // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+  // A VPANEL argument owns exactly the same Lua reference as a Panel*.
+  if (LPanel *scripted=dynamic_cast<LPanel*>(phPanel->Get()))
+      ++scripted->m_nRefCount;
+  // ---> Chest-Software
   luaL_getmetatable(L, "Panel");
   lua_setmetatable(L, -2);
 }

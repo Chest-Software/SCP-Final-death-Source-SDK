@@ -1,0 +1,183 @@
+.card__details{width:100%;vertical-align:bottom;flow-children:down;padding:10dp;background-color:gradient(linear, 100% 0%, 0% 0%, from(rgba(24, 24, 24, 0.9)), to(#181818))}
+.card__details__no-bg{background-color:gradient(radial, 50% 50%, 0% 0%, 70% 70%, from(#222222), to(#181818))}
+.card__details__header{font-weight:bold;color:#fbfbfb;font-size:20dp}
+.card__details__header__dark{color:#181818}
+.card__details__subheader{color:#d4d4d4;font-size:14dp}
+.generic-popup__title{horizontal-align:left;font-weight:bold;color:#fbfbfb;color:#fbfbfb;font-size:40dp}
+.generic-popup__message-panel{flow-children:right}
+.generic-popup__message-label{horizontal-align:left;text-align:left;font-weight:normal;color:#fbfbfb;vertical-align:center;font-size:18dp}
+.generic-popup__button-row{flow-children:right;horizontal-align:right}
+.settings-nav__item{background-color:gradient(radial, 50% 50%, 0% 0%, 70% 70%, from(#222222), to(#181818));flow-children:down;padding:3.33dp 16.67dp}
+.settings-nav__item:parentdisabled{opacity:0.1}
+.settings-nav__item:hover:not(:parentdisabled):not(:selected),.settings-nav__item:focus{background-color:gradient(radial, 50% 50%, 0% 0%, 70% 70%, from(#ec6726), to(#b73817))}
+.settings-nav__item:selected{background-color:#ec6726}
+.settings-nav__item:selected > .settings-nav__subitem:hover{background-color:#40120a}
+.settings-nav__item:selected .settings-nav__item-label{color:#181818}
+.settings-nav__item:selected .settings-nav__subitem-label{color:#181818}
+.settings-nav__item-label{font-weight:bold;font-size:26dp}
+.addons__entry{width:100%;height:fit-children;flow-children:right;padding:10dp;padding-right:13.33dp}
+.addons__entry:hover,.addons__entry:focus{background-color:#40120a}
+.addons__entry:selected{background-color:#922e1a}
+.addons__entry__left{width:fill-parent-flow(1);flow-children:right}
+.addons__entry__cover{width:85.33dp;height:85.33dp}
+.addons__entry__details{flow-children:down;vertical-align:middle}
+.addons__entry__details__title{font-weight:bold;color:#fbfbfb;font-size:22dp}
+.addons__entry__details__desc{font-size:16dp;color:#d4d4d4;max-height:40dp}
+.addons__entry__details__source{font-size:14dp;color:#a2a2a2;font-weight:light}
+.addons__entry__checkbox{height:32dp}
+.MainMenuRootPanel{width:100%;height:100%}
+.mainmenu{width:100%;height:100%}
+.mainmenu__background{width:100%;height:100%}
+.mainmenu__featured-overlay{width:100%;height:100%;horizontal-align:right;opacity:0.25}
+.mainmenu__movie{width:100%;height:width-percentage(56.25%);vertical-align:center}
+.mainmenu__pause-blur{width:100%;height:100%}
+.mainmenu__pause-content-blur{width:100%;height:100%;background-color:rgba(0, 0, 0, 0.005)}
+.mainmenu__square-logo{height:95%;width:height-percentage(1);opacity:0;horizontal-align:left;vertical-align:center}
+.mainmenu__square-logo__anim{opacity:0.02}
+.mainmenu__menu{width:100%;height:100%;max-width:1280dp;max-height:720dp}
+.mainmenu__menu__anim{opacity:0}
+.mainmenu__menu-space{width:448dp;height:100%}
+.mainmenu__page-bg{width:100%;height:100%}
+.mainmenu__gradient-bar{width:448dp;height:100%;background-color:linear-gradient(to right, #181818, rgba(0, 0, 0, 0));opacity:1}
+.mainmenu__grid1{vertical-align:top;horizontal-align:left;opacity:0.25;visibility:collapse}
+.mainmenu__grid2{vertical-align:bottom;horizontal-align:left;opacity:0.25;visibility:collapse}
+.mainmenu__logo-space{width:360dp;height:160dp;horizontal-align:center;background-color:rgba(255, 255, 255, 0)}
+.mainmenu__logo{width:360dp;height:86.67dp;horizontal-align:center;vertical-align:bottom}
+.mainmenu__nav{width:448dp;vertical-align:center;flow-children:down;opacity:1}
+.mainmenu__nav__anim{opacity:0}
+.mainmenu__nav__inner{width:100%;flow-children:down}
+.mainmenu__nav__controls{width:100%;flow-children:down;vertical-align:center}
+.mainmenu__nav__controls__wrapper{width:100%;min-height:336dp}
+.mainmenu__nav__btn{flow-children:right;width:100%;min-height:46.67dp;padding-left:50dp}
+.SmallScaleMode .mainmenu__nav__btn{min-height:50dp}
+.mainmenu__nav__btn > SteamInputAction{horizontal-align:right}
+.mainmenu__nav__btn > SteamInputAction.ControllerConnected{visibility:collapse}
+.mainmenu__nav__btn__text{font-weight:bold;color:#fbfbfb;vertical-align:center;font-size:20dp}
+.SmallScaleMode .mainmenu__nav__btn__text{font-size:22dp}
+.mainmenu__nav__btn__small-text{vertical-align:center;font-size:15dp;color:#bbbbbb;font-weight:light}
+.SmallScaleMode .mainmenu__nav__btn__small-text{font-size:18dp}
+.InputKeyboard .mainmenu__nav__btn:focus > SteamInputAction{visibility:visible}
+.InputKeyboard .mainmenu__nav__btn:hover,.InputKeyboard .mainmenu__nav__btn:focus{background-color:linear-gradient(to right, #b73817, rgba(0, 0, 0, 0))}
+.InputKeyboard .mainmenu__nav__btn:hover .mainmenu__nav__btn__text,.InputKeyboard .mainmenu__nav__btn:hover .mainmenu__nav__btn__small-text,.InputKeyboard .mainmenu__nav__btn:focus .mainmenu__nav__btn__text,.InputKeyboard .mainmenu__nav__btn:focus .mainmenu__nav__btn__small-text{color:#fbfbfb}
+.InputKeyboard .mainmenu__nav__btn__no-gradient:hover,.InputKeyboard .mainmenu__nav__btn__no-gradient:focus{background-color:#b73817}
+.mainmenu__nav__btn:disabled{opacity:0.5}
+.mainmenu__nav__btn:disabled .mainmenu__nav__btn__text,.mainmenu__nav__btn:disabled .mainmenu__nav__btn__small-text{color:#888888}
+.mainmenu__featured__wrapper{width:298.67dp;horizontal-align:center;vertical-align:bottom;flow-children:right;background-color:#181818;visibility:collapse}
+.InputKeyboard .mainmenu__featured__wrapper:focus,.InputKeyboard .mainmenu__featured__wrapper:hover{background-color:gradient(radial, 50% 50%, 0% 0%, 70% 70%, from(#ec6726), to(#b73817))}
+.InputKeyboard .mainmenu__featured__wrapper:focus .mainmenu__featured__image,.InputKeyboard .mainmenu__featured__wrapper:hover .mainmenu__featured__image{opacity:0.9}
+.InputKeyboard .mainmenu__featured__wrapper:focus .mainmenu__featured__avatar,.InputKeyboard .mainmenu__featured__wrapper:hover .mainmenu__featured__avatar{visibility:collapse}
+.mainmenu__featured__wrapper SteamInputAction{vertical-align:top;horizontal-align:right}
+.mainmenu__featured__wrapper SteamInputAction.ControllerConnected{visibility:collapse}
+.InputKeyboard .mainmenu__featured__wrapper:focus SteamInputAction{visibility:visible}
+.mainmenu__featured__grid1{width:100%;height:100%}
+.mainmenu__featured__image{width:85.33dp;height:85.33dp}
+.mainmenu__featured__right{width:fill-parent-flow(1);height:100%}
+.mainmenu__featured__avatar{horizontal-align:right;height:100%;width:height-percentage(100%)}
+.mainmenu__featured__avatar > AvatarImage{width:100%;height:100%;opacity:0.1}
+.mainmenu__featured__avatar > Panel{width:100%;height:100%;background-color:linear-gradient(to right, #181818, rgba(24, 24, 24, 0.5))}
+.mainmenu__featured__content{horizontal-align:center;vertical-align:center;flow-children:down}
+.mainmenu__featured__content__header{font-weight:bold;color:#fbfbfb;font-size:18dp;horizontal-align:center}
+.mainmenu__featured__content__subheader{font-size:14dp;font-weight:light;color:#d4d4d4;horizontal-align:center}
+.mainmenu__display-box{width:320dp;flow-children:down;vertical-align:center}
+.mainmenu__display-box__img{width:320dp;height:180dp}
+.mainmenu__display-box__details{width:100%;height:41.33dp;background-color:gradient(radial, 50% 50%, 0% 0%, 70% 70%, from(#1b1b1b), to(#181818));flow-children:down}
+.mainmenu__display-box__logo{width:42.67dp;height:42.67dp}
+.mainmenu__display-box__head{font-weight:bold;color:#fbfbfb;font-size:20dp}
+.mainmenu__display-box__tagline{color:#bbbbbb;font-size:16dp;vertical-align:center}
+.mainmenu__normal-page-container{width:100%;height:100%;max-height:1440dp;flow-children:down;padding:20dp}
+.mainmenu__page-head{font-weight:bold;color:#fbfbfb;font-size:38dp}
+.mainmenu__page-tagline{font-size:24dp;color:#bbbbbb;font-weight:light}
+.mainmenu__page-insert{width:100%;height:fill-parent-flow(1)}
+.mainmenu__page{width:100%;height:100%;flow-children:down;opacity:0}
+.mainmenu__page__anim{opacity:1}
+.mainmenu__page__back-anim{opacity:0}
+.mainmenu__page-actions{height:26.67dp;width:100%;flow-children:right}
+.InputKeyboard .mainmenu__page-actions__button{visibility:collapse}
+.mainmenu__page-controls{opacity:0}
+.mainmenu__page-controls__anim{opacity:1}
+.mainmenu__featured-bg{background-color:gradient(radial, 50% 50%, 0% 0%, 70% 70%, from(#222222), to(#181818));padding:6.67dp 10dp;horizontal-align:right;flow-children:right}
+.mainmenu__featured-bg:hover{background-color:gradient(radial, 50% 50%, 0% 0%, 70% 70%, from(#ec6726), to(#b73817))}
+.mainmenu__featured-bg:hover .mainmenu__featured-bg__text,.mainmenu__featured-bg:hover .mainmenu__featured-bg__authorname,.mainmenu__featured-bg:hover .mainmenu__featured-bg__addonname{color:#181818}
+.mainmenu__featured-bg__text{color:#bbbbbb;font-size:16dp;text-align:right;vertical-align:center}
+.mainmenu__featured-bg__avatar{width:32dp;height:32dp;background-color:#181818;vertical-align:center}
+.mainmenu__featured-bg__progressbar{width:100%;height:3.33dp;horizontal-align:right;background-color:#ec6726}
+.mainmenu__featured-bg__progressbar .ProgressBarLeft{background-color:#ec6726}
+.mainmenu__featured-bg__progressbar .ProgressBarRight{background-color:gradient(radial, 50% 50%, 0% 0%, 70% 70%, from(#222222), to(#181818))}
+.mainmenu__switcher-blur{width:100%;height:100%}
+.mainmenu__page-blur{width:100%;height:100%}
+.mainmenu__addon{width:341.33dp;height:597.33dp;horizontal-align:right}
+.mainmenu__addon__bg{background-color:#181818}
+.mainmenu__addon__overflow{flow-children:right}
+.mainmenu__addon__cover{width:256dp;height:256dp;background-color:black}
+.mainmenu__addon__avatar{background-color:#181818;width:85.33dp;height:85.33dp}
+.mainmenu__addon__avatar:hover{background-color:gradient(radial, 50% 50%, 0% 0%, 70% 70%, from(#ec6726), to(#b73817))}
+.mainmenu__addon__avatar:hover > Image{opacity:0.85}
+.mainmenu__addon__title{max-width:306.67dp;font-size:32dp;font-weight:bold;max-height:56dp}
+.mainmenu__addon__desc{max-width:306.67dp;font-size:18dp;font-weight:light;color:#bbbbbb;max-height:16dp}
+.mainmenu__addon__bottom{width:100%;vertical-align:bottom;flow-children:down;height:42.67dp}
+.mainmenu__addon__voters{flow-children:right;horizontal-align:center;vertical-align:bottom}
+.play-menu__main{width:100%;height:100%;flow-children:down}
+.play-menu__card{width:318dp}
+.full{width:100%;height:100%}
+.vertical-align-center{vertical-align:middle}
+.flow-right{flow-children:right}
+.flow-down{flow-children:down}
+/* Host constraints for intrinsic sizes, missing platform panels and non-video backgrounds. */
+PopupManager, ContextMenuManager, TooltipManager, VersionInfo, SteamInputAction,
+#MenuModeForegroundLayer, #MenuModeBackgroundLayer, #LoadingIndicator,
+#MainMenuFeaturedOverlay, #GridTexture1, #GridTexture2 { visibility: collapse; }
+.MainMenuRootPanel { background-color: #181818; }
+#MainMenuBackground { background-image: url("corridor.jpg"); }
+#MenuRootControls { height: 74%; }
+#MenuNav { height: fill-parent(1); padding-top: 40dp; }
+.mainmenu__nav__btn { height: 64dp; }
+.mainmenu__nav__btn > Panel { width: 100%; height: 52dp; flow-children: down; }
+.mainmenu__nav__btn Label { white-space: nowrap; }
+.mainmenu__nav__btn:focus { background-color: #b73817; }
+.PauseMenuMode { background-color: #12121270; }
+.PauseMenuMode #MainMenuBackground, .ControllerOnly { visibility: collapse; }
+#PageWrap { background-color: #141414ef; padding: 44dp 60dp; }
+#PageHeadline { height: 56dp; opacity: 1; }
+#PageTagline { height: 60dp; opacity: 1; }
+#PageInsert { height: fill-parent(1); }
+/* LoadLayout retains an inner root; make it follow the active page's visibility. */
+#PageInsert .mainmenu__page { opacity: 1; }
+#PageActions { height: 46dp; opacity: 1; }
+#PageActions Button { width: 162dp; height: 46dp; visibility: visible; }
+#PageActions Label, .PopupButton Label, #GameSaves Label {
+    width: 100%; height: 100%; text-align: center; font-size: 19dp; font-weight: bold;
+}
+#PageActions Button, .PopupButton, #GameSaves Button, #SettingsNavInner RadioButton,
+.play-menu__card, .addons__entry { background-color: #303030; transition: all 100ms; }
+#PageActions Button:hover, #PageActions Button:focus, .PopupButton:hover, .PopupButton:focus,
+#GameSaves Button:hover, #GameSaves Button:focus, #SettingsNavInner RadioButton:hover,
+#SettingsNavInner RadioButton:focus, .play-menu__card:hover, .play-menu__card:focus,
+.addons__entry:hover, .addons__entry:focus { background-color: #b73817; }
+.play-menu__main > Panel { height: 100%; width: 100%; gap: 18dp; }
+.play-menu__card { height: 90%; vertical-align: center; }
+.play-menu__card:disabled { opacity: 0.42; }
+.play-menu__card .card__details { height: 64dp; padding: 16dp; background-color: #15151580; }
+.play-menu__card Image { background-image: url("corridor.jpg"); }
+.play-menu__card:disabled Image { visibility: collapse; }
+.play-menu__card { background-image: linear-gradient(150deg, #00000000, #0000009f); }
+#SettingsNavInner, #GameSaves .mainmenu__page { flow-children: down; gap: 12dp; }
+#SettingsNavInner RadioButton { width: 540dp; height: 76dp; padding: 14dp 22dp; }
+#SettingsNavInner Label { height: 100%; }
+#GameSaves Button { width: 430dp; height: 64dp; }
+#CampaignSaves { height: 70dp; }
+#AddonContainer { width: 100%; height: 95%; overflow-y: auto; flow-children: down; gap: 8dp; }
+#AddonContainer Button { height: 104dp; padding: 10dp 20dp; }
+.addons__entry__left, .addons__entry__details { width: 100%; height: 100%; }
+.addons__entry__details__title { height: 30dp; }
+.addons__entry__details__source { height: 20dp; color: #ff9159; }
+.addons__entry__details__desc { height: 34dp; }
+#SourceModal { background-color: #0b0b0bb0; }
+.generic-popup {
+    horizontal-align: center; vertical-align: center; width: 720dp; height: 245dp;
+    background-color: #232323; flow-children: down; padding: 28dp;
+}
+#TitleLabel { height: 60dp; }
+.generic-popup__message-panel { width: 100%; height: 72dp; }
+#MessageLabel { width: 100%; }
+#ButtonContainer { width: 100%; height: 50dp; gap: 10dp; }
+.PopupButton { width: fill-parent(1); height: 100%; }

@@ -108,6 +108,9 @@ extern ConVar sk_healthkit;
 #include "gamestats.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+#include "source_npcs.h"
+// ---> Chest-Software
 #include "tier0/memdbgon.h"
 
 #ifdef __clang__
@@ -582,6 +585,9 @@ void CAI_BaseNPC::Event_Killed( const CTakeDamageInfo &info )
 		return;
 	}
 
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	SourceNPC::Call(this,"OnKilled").Damage(info).Run(0);
+	// ---> Chest-Software
 	Wake( false );
 	
 	//Adrian: Select a death pose to extrapolate the ragdoll's velocity.
@@ -706,8 +712,16 @@ bool CAI_BaseNPC::PassesDamageFilter( const CTakeDamageInfo &info )
 // Input  :
 // Output :
 //-----------------------------------------------------------------------------
-int CAI_BaseNPC::OnTakeDamage_Alive( const CTakeDamageInfo &info )
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+int CAI_BaseNPC::OnTakeDamage_Alive( const CTakeDamageInfo &incoming )
+// ---> Chest-Software
 {
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    CTakeDamageInfo info(incoming);
+    float amount=SourceNPC::Call(this,"OnTakeDamage").Damage(info).Number(info.GetDamage());
+    if (amount<=0 || IsMarkedForDeletion()) return 0;
+    info.SetDamage(amount);
+    // ---> Chest-Software
 	Forget( bits_MEMORY_INCOVER );
 
 	if ( !BaseClass::OnTakeDamage_Alive( info ) )
@@ -3770,7 +3784,11 @@ void CAI_BaseNPC::CallNPCThink( void )
 	// reduce cache queries by locking model in memory
 	MDLCACHE_CRITICAL_SECTION();
 
-	this->NPCThink(); 
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	SourceNPC::Call(this,"Think").Arg(gpGlobals->curtime).Run(0);
+    if(IsMarkedForDeletion()) return;
+	// ---> Chest-Software
+    this->NPCThink();
 
 	m_flLastRealThinkTime = gpGlobals->curtime;
 
@@ -6926,6 +6944,9 @@ void CAI_BaseNPC::NPCInit ( void )
 	SetDeathPoseFrame( 0 );
 
 	m_EnemiesSerialNumber = -1;
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	SourceNPC::Call(this,"Initialize").Run(0);
+	// ---> Chest-Software
 }
 
 //-----------------------------------------------------------------------------
@@ -11421,6 +11442,9 @@ CAI_BaseNPC::~CAI_BaseNPC(void)
 //-----------------------------------------------------------------------------
 void CAI_BaseNPC::UpdateOnRemove(void)
 {
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	SourceNPC::Call(this,"OnRemove").Run(0);
+	// ---> Chest-Software
 	if ( !m_bDidDeathCleanup )
 	{
 		if ( m_NPCState == NPC_STATE_DEAD )

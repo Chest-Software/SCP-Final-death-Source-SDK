@@ -1,0 +1,14 @@
+{
+  "name": "sourceui-panorama",
+  "private": true,
+  "scripts": {
+    "build": "node compile.cjs",
+    "test": "node test.cjs"
+  },
+  "dependencies": {
+    "@xmldom/xmldom": "0.9.12",
+    "postcss": "8.5.35",
+    "sass": "1.89.2",
+    "typescript": "5.8.3"
+  }
+}

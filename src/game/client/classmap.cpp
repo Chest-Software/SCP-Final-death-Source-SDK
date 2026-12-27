@@ -96,17 +96,11 @@ void CClassMap::Add( const char *mapname, const char *classname, int size, DISPA
 {
 
 #if defined ( LUA_SDK )
-	for (int i = m_ClassDict.First(); i != m_ClassDict.InvalidIndex(); i = m_ClassDict.Next(i))
-	{
-		classentry_t* lookup = &m_ClassDict[i];
-		if (!lookup)
-			continue;
-
-		if (!Q_stricmp(lookup->GetMapName(), mapname))
-		{
-			m_ClassDict.RemoveAt(i);
-		}
-	}
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    const auto existing=m_ClassDict.Find(mapname);
+    if (existing!=m_ClassDict.InvalidIndex())
+        m_ClassDict.RemoveAt(existing);
+    // ---> Chest-Software
 #else
 	const char *map = Lookup( classname );
 	if ( map && !Q_strcasecmp( mapname, map ) )
@@ -136,20 +130,19 @@ void CClassMap::Add( const char *mapname, const char *classname, int size, DISPA
 #ifdef LUA_SDK
 void CClassMap::RemoveAllScripted(void)
 {
-	int c = m_ClassDict.Count();
-	int i;
-
-	for (i = 0; i < c; i++)
-	{
-		classentry_t* lookup = &m_ClassDict[i];
-		if (!lookup)
-			continue;
-
-		if (lookup->scripted)
-		{
-			m_ClassDict.RemoveAt(i);
-		}
-	}
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	// CUtlDict indices are sparse after removal. Advancing from a freed
+    // node can corrupt the tree on a second level shutdown.
+    for (auto i=m_ClassDict.First(); i!=m_ClassDict.InvalidIndex(); )
+    {
+        const auto next=m_ClassDict.Next(i);
+        if (m_ClassDict[i].scripted)
+	// ---> Chest-Software
+            m_ClassDict.RemoveAt(i);
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        i=next;
+    }
+        // ---> Chest-Software
 }
 #endif
 
@@ -157,10 +150,9 @@ void CClassMap::RemoveAllScripted(void)
 #if defined ( LUA_SDK )
 const char* CClassMap::Lookup(const char* classname)
 {
-	int c = m_ClassDict.Count();
-	int i;
-
-	for (i = 0; i < c; i++)
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	for (auto i=m_ClassDict.First(); i!=m_ClassDict.InvalidIndex(); i=m_ClassDict.Next(i))
+	// ---> Chest-Software
 	{
 		classentry_t* lookup = &m_ClassDict[i];
 		if (!lookup)
@@ -176,19 +168,10 @@ const char* CClassMap::Lookup(const char* classname)
 }
 DISPATCHFUNCTION CClassMap::FindFactory(const char* classname)
 {
-	for (int i = m_ClassDict.First(); i != m_ClassDict.InvalidIndex(); i = m_ClassDict.Next(i))
-	{
-		classentry_t* lookup = &m_ClassDict[i];
-		if (!lookup)
-			continue;
-
-		if (Q_stricmp(lookup->GetMapName(), classname))
-			continue;
-
-		return lookup->factory;
-	}
-
-	return NULL;
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    const auto i=m_ClassDict.Find(classname);
+    return i==m_ClassDict.InvalidIndex() ? nullptr : m_ClassDict[i].factory;
+    // ---> Chest-Software
 }
 #else
 const char *CClassMap::Lookup( const char *classname )
@@ -207,10 +190,9 @@ const char *CClassMap::Lookup( const char *classname )
 
 C_BaseEntity *CClassMap::CreateEntity( const char *mapname )
 {
-	int c = m_ClassDict.Count();
-	int i;
-
-	for ( i = 0; i < c; i++ )
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	for (auto i=m_ClassDict.First(); i!=m_ClassDict.InvalidIndex(); i=m_ClassDict.Next(i))
+	// ---> Chest-Software
 	{
 		classentry_t *lookup = &m_ClassDict[ i ];
 		if ( !lookup )
@@ -235,10 +217,9 @@ C_BaseEntity *CClassMap::CreateEntity( const char *mapname )
 
 int CClassMap::GetClassSize( const char *classname )
 {
-	int c = m_ClassDict.Count();
-	int i;
-
-	for ( i = 0; i < c; i++ )
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	for (auto i=m_ClassDict.First(); i!=m_ClassDict.InvalidIndex(); i=m_ClassDict.Next(i))
+	// ---> Chest-Software
 	{
 		classentry_t *lookup = &m_ClassDict[ i ];
 		if ( !lookup )

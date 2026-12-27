@@ -1,17 +1,28 @@
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+#include "sourceui/skin.h"
+// ---> Chest-Software
 #ifndef GAMEPADUI_FRAME_H
 #define GAMEPADUI_FRAME_H
 #ifdef _WIN32
 #pragma once
 #endif
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+#include "sourceui/window.h"
+// ---> Chest-Software
 #include "gamepadui_panel.h"
 #include "gamepadui_button.h"
 #include "gamepadui_string.h"
 
 #include "vgui_controls/Frame.h"
 
-class GamepadUIFrame : public vgui::Frame, public SchemeValueMap
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+class GamepadUIFrame : public SourceUI::Control<vgui::Frame>, public SchemeValueMap
+// ---> Chest-Software
 {
-    DECLARE_CLASS_SIMPLE( GamepadUIFrame, vgui::Frame );
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    SourceUI::Skin frameSkin;
+    DECLARE_SOURCEUI_CONTROL( GamepadUIFrame, SourceUI::Control<vgui::Frame> );
+    // ---> Chest-Software
 public:
     GamepadUIFrame( vgui::Panel *pParent, const char *pszPanelName, bool bShowTaskbarIcon = true, bool bPopup = true );
     void ApplySchemeSettings( vgui::IScheme* pScheme ) OVERRIDE;

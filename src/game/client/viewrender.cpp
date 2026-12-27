@@ -82,6 +82,9 @@
 
 // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #include "scp_screen_fx.h"
+#include "scp_local_lights.h"
+#include "bspfile.h"
+#include <algorithm>
 #include "tier1/callqueue.h"
 #include "iefx.h"
 #include "dlight.h"
@@ -196,6 +199,7 @@ static bool SCPDepthOfFieldEnabled()
         !building_cubemaps.GetBool() && g_pMaterialSystemHardwareConfig->SupportsPixelShaders_2_b();
 }
 
+#include "scp_local_lights.inl"
 #include "scp_screen_fx.inl"
 
 static void SCPDrawDepthOfField( const CViewSetup &view )
@@ -1024,6 +1028,7 @@ CViewRender::CViewRender()
 void CViewRender::LevelShutdown( void )
 {
     // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    ScpLocal::Shutdown();
     ReleaseScreenFX();
     // ---> Chest-Software
 	g_pScreenSpaceEffects->ShutdownScreenSpaceEffects();
@@ -2108,6 +2113,9 @@ void CViewRender::RenderView( const CViewSetup &viewRender, int nClearFlags, int
 	m_UnderWaterOverlayMaterial.Shutdown();					// underwater view will set
 
 	m_CurrentView = viewRender;
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    ScpLocal::Begin(viewRender);
+    // ---> Chest-Software
 
 	C_BaseAnimating::AutoAllowBoneAccess boneaccess( true, true );
 	VPROF( "CViewRender::RenderView" );
@@ -2318,7 +2326,7 @@ void CViewRender::RenderView( const CViewSetup &viewRender, int nClearFlags, int
         // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
         // Also grade LDR maps that skip Source's built-in HDR pass.
         if(!building_cubemaps.GetBool() && !UseVR() && !viewRender.x && !viewRender.y &&
-           (whatToDraw & RENDERVIEW_DRAWHUD) && (r_aces.GetFloat() || r_blue_noise.GetFloat() ||
+           (whatToDraw & RENDERVIEW_DRAWHUD) && (ScpLocal::active || r_aces.GetFloat() || r_blue_noise.GetFloat() ||
            (*r_grade_lut.GetString() && r_grade_amount.GetFloat()))) {
             CMatRenderContextPtr gradeContext(materials);
             GradeScene(gradeContext,viewRender.width,viewRender.height);

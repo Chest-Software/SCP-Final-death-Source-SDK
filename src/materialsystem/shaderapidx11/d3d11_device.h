@@ -17,6 +17,11 @@ void FlushPendingDraws();
 class Device final
 {
 public:
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    // Stable for the lifetime of the device. Queued draws are flushed
+    // before each per-view upload, including overlay render views.
+    Microsoft::WRL::ComPtr<ID3D11Buffer> lightGrid;
+    // ---> Chest-Software
     Device() = default;
     ~Device() { if (m_swapChain) m_swapChain->SetFullscreenState(FALSE, nullptr); }
     HRESULT SetFullscreen(bool enabled, UINT width, UINT height);
@@ -40,7 +45,9 @@ public:
     void Pace(bool on);
     void ReportHDR() const;
     UINT SceneTargets() const {
-        return (m_color?1u:0u)+(m_msColor?1u:0u)+(m_hdr.target?1u:0u)+(m_textures?m_textures->TargetCount():0);
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        return (m_color?1u:0u)+(m_msColor?1u:0u)+(m_hdr.target?1u:0u)+(m_gloss.target?1u:0u)+(m_textures?m_textures->TargetCount():0);
+        // ---> Chest-Software
     }
     void Memory(float &used,float &budget) const;
     struct FrameCounts {
@@ -56,6 +63,9 @@ public:
         value=stats.PresentCount;
         return true;
     }
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    ID3D11ShaderResourceView* GlossSource();
+    // ---> Chest-Software
     bool HasMSAA() const { return m_msTexture != nullptr; }
     bool SupportsSamples(int count) const;
     void BeginScene(int count);
@@ -108,6 +118,10 @@ private:
         UINT samples=0;
         bool resolvedFinal=false;
     } m_hdr;
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    Radiance m_gloss;
+    bool m_requestGloss=false;
+    // ---> Chest-Software
     bool m_bloomRequested=false;
     void BeginRadiance();
     int m_requestedSamples = 1;

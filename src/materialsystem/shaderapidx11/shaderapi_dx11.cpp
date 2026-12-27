@@ -1,6 +1,9 @@
 // Copyright (c) 2026 Chest-Software (REKISX)
 // SPDX-License-Identifier: LicenseRef-MITNC-1.0
 #include "d3d11_device.h"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+#include "scp_local_lights.h"
+// ---> Chest-Software
 #include "d3d11_hardware_config.h"
 #include "d3d11_shader_api.h"
 #include "d3d11_material_pipeline.h"
@@ -117,9 +120,28 @@ private:
     bool m_enabled = false, m_all = false;
 };
 
-class DeviceManager final : public IShaderDeviceMgr
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+class DeviceManager final : public IShaderDeviceMgr, public IScpLocalLights
+// ---> Chest-Software
 {
 public:
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    void Submit(ScpLocalFrame frame) override
+    {
+        static_assert(sizeof(ScpLocalFrame)==16*(3+6*96+144+32));
+        auto *device=m_device.GetDevice();
+        if(!device)return;
+        auto *ctx=m_device.GetContext(); // flush any outstanding batch
+        if(!ctx)return;
+        if(!m_device.lightGrid){
+            D3D11_BUFFER_DESC desc={};
+            desc.ByteWidth=sizeof(ScpLocalFrame);
+            desc.BindFlags=D3D11_BIND_CONSTANT_BUFFER;
+            if(FAILED(device->CreateBuffer(&desc,nullptr,m_device.lightGrid.GetAddressOf())))return;
+        }
+        ctx->UpdateSubresource(m_device.lightGrid.Get(),0,nullptr,&frame,0,0);
+    }
+    // ---> Chest-Software
     DeviceManager() { m_shaderDevice.SetShaderAPI(&m_api); }
 
     bool Connect(CreateInterfaceFn factory) override
@@ -142,6 +164,9 @@ public:
     {
         if (!name)
             return nullptr;
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        if (std::strcmp(name, "ScpLocalLights002")==0) return static_cast<IScpLocalLights*>(this);
+        // ---> Chest-Software
         if (std::strcmp(name, "ScpScreenFX002") == 0 || std::strcmp(name, "ScpScreenFX003") == 0 || std::strcmp(name, "ScpScreenFX004") == 0)
             return m_api.Effects();
         if (std::strcmp(name, DEBUG_TEXTURE_INFO_VERSION) == 0)

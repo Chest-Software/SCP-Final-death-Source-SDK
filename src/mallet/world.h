@@ -216,7 +216,9 @@ class World: public QOpenGLWidget,protected QOpenGLFunctions_3_3_Core{
         for(int i:std::as_const(lights)){
             auto &o=e.scene.objs.at(i);auto &n=o.node(std::as_const(e.scene.doc));
             bool dyn=o.cls=="light_dynamic",projector=o.cls=="env_projectedtexture";
-            if((dyn&&(n.get("spawnflags").toInt()&1))||n.get("StartDisabled")=="1")continue;
+            // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+            if((dyn&&((n.get("spawnflags").toInt()&1)||n.get("powerbackup")=="1"))||n.get("StartDisabled")=="1")continue;
+            // ---> Chest-Software
             auto rgb=numbers(n.get(projector?"lightcolor":"_light","255 242 212 150"));
             float radius=n.get(dyn?"distance":projector?"farz":"_zero_percent_distance").toFloat();
             if(radius<=0)radius=dyn?256:480;

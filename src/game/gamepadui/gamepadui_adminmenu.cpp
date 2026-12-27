@@ -881,9 +881,25 @@ private:
 vgui::DHANDLE<AdminMenuPanel> s_AdminMenuPanel;
 }
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+// Model preview panels own MDL handles. Release them before engine shutdown
+// even if the console quit command bypasses the normal Back action.
+void GamepadUIReleaseAdminMenu()
+{
+    AdminMenuPanel *panel=s_AdminMenuPanel.Get();
+    if(!panel)return;
+    s_AdminMenuPanel=nullptr;
+    panel->SetVisible(false);
+    panel->DeletePanel();
+}
+// ---> Chest-Software
+
 void GamepadUIOpenAdminMenu()
 {
     if ( !GamepadUICanOpenAdminMenu() ) return;
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    if (SourceUI::Open("admin")) return;
+    // ---> Chest-Software
     if ( !vgui::MaterialSystem() || !vgui::MDLCache() || !vgui::StudioRender() )
     {
         Warning( "SCP: model preview interfaces are unavailable.\n" );

@@ -1054,6 +1054,9 @@ bool CServerGameDLL::LevelInit( const char *pMapName, char const *pMapEntities, 
 	luasrc_dofolder(L, LUA_PATH_MODULES);
 	luasrc_dofolder(L, LUA_PATH_GAME_SHARED);
 	luasrc_dofolder(L, LUA_PATH_GAME_SERVER);
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	luasrc_dofolder(L, "lua/npcs");
+	// ---> Chest-Software
 
 	luasrc_LoadWeapons();
 	luasrc_LoadEntities();
@@ -1072,7 +1075,10 @@ bool CServerGameDLL::LevelInit( const char *pMapName, char const *pMapEntities, 
     //Andrew; loadup base gamemode.
 	luasrc_LoadGamemode(LUA_BASE_GAMEMODE);
 
-	luasrc_LoadGamemode(gamemode.GetString());
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	if (V_stricmp(gamemode.GetString(),LUA_BASE_GAMEMODE))
+	// ---> Chest-Software
+        luasrc_LoadGamemode(gamemode.GetString());
 	luasrc_SetGamemode(gamemode.GetString());
 
 	if (gpGlobals->maxClients > 1)

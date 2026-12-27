@@ -55,11 +55,7 @@ static const int ProbeCount = 9;
 TextureCube reflectTex[ProbeCount] : register(t7);
 SamplerState normalSam:register(s2), mraoSam:register(s3), reflectSam:register(s7);
 struct Probe { float4 origin, center, invFade; };
-cbuffer BrushConstants : register(b0)
-{
-    float4 brushOpts : packoffset(c2);
-    Probe probes[ProbeCount] : packoffset(c3);
-};
+
 
 float ProbeWeight(Probe p, float3 position)
 {
@@ -107,7 +103,147 @@ float FilterRoughness(float roughness, float3 meanNormal, float3 normal)
     return sqrt(sqrt(saturate(alpha * alpha + min(kernel, 0.0225))));
 }
 
-float4 world_ps(Vertex v) : SV_Target
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+// Target 0 retains the normal sRGB scene. When bound, the floating-point
+// second target preserves pre-clamp light for the photographic pass.
+struct LitPixel {
+    float4 scene : SV_Target0;
+    float4 radiance : SV_Target1;
+    float4 gloss : SV_Target2;
+};
+LitPixel litPixel(float4 c) {
+    LitPixel p;
+    p.scene=c;
+    p.gloss=float4(0,0,0,c.a);
+    p.radiance=float4(clamp(c.rgb,0,64),c.a);
+    return p;
+}
+
+struct LocalLight {
+    float4 position,energy,axis,lo,hi,extra;
+};
+cbuffer LocalLights : register(b0)
+{
+// ---> Chest-Software
+
+    float4 uiModulation : packoffset(c0);
+    // x bits select vertex RGB (1) and alpha-only texture (2),
+    // y selects vertex alpha, z is alpha-test reference (-1 to skip),
+    // w selects source alpha rather than opaque output.
+    float4 uiOptions : packoffset(c1);
+
+    float4 brushOpts : packoffset(c2);
+    Probe probes[ProbeCount] : packoffset(c3);
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+};
+struct ShadowBody {float4 center,extent;};
+cbuffer ForwardGrid : register(b3) {
+    float4 localInfo,gridViewport,options;
+    LocalLight localLamps[96];
+    uint4 tileList[144];
+    ShadowBody bodies[16];
+};
+
+// Analytic, soft visibility against moving bounds. Use a vertical capsule
+// for characters and a slab intersection with a penumbra for moving props.
+float BodyVisibility(float3 p,float3 ray,float lengthRay,LocalLight l,bool model){
+    uint bits=(uint)l.extra.x;
+    float visibility=1;
+    [loop] while(bits){
+        uint j=firstbitlow(bits);bits&=bits-1;
+        ShadowBody b=bodies[j];
+        float3 offset=b.center.xyz-p;
+        float3 size=b.extent.xyz;
+        if(model && all(abs(offset)<size+2))continue;
+        float t=dot(offset,ray);
+        if(t<=0 || t>=lengthRay)continue;
+        float blur=1.7+min(.46,(5+l.hi.w*.36)/max(12,lengthRay-t))*t;
+        float edge;
+        if(b.center.w>0){
+            float radius=max(2,min(size.x,size.y)*.68);
+            float height=max(0,size.z-radius);
+            float h=clamp((ray.z*t-offset.z)/max(.0001,1-ray.z*ray.z),-height,height);
+            offset.z+=h;
+            edge=length(offset-ray*clamp(dot(offset,ray),0,lengthRay))-radius;
+        }else{
+            float3 inv=rcp(lerp(-1.,1.,step(0,ray))*max(.00001,abs(ray)));
+            float3 mid=offset*inv,rad=size*abs(inv);
+            float3 lo=mid-rad,hi=mid+rad;
+            float enter=max(max(lo.x,lo.y),lo.z),leave=min(min(hi.x,hi.y),hi.z);
+            float3 q=abs(offset-ray*clamp((enter+leave)*.5,0,lengthRay))-size;
+            edge=max(q.x,max(q.y,q.z));
+        }
+        visibility=min(visibility,.19+.81*smoothstep(-blur,blur,edge));
+    }
+    return visibility;
+}
+float3 ShadeLocal(float3 p,float3 normal,float3 eye,float3 albedo,float rough,float3 original,bool model,float2 pixel){
+    float3 ambient=float3(.005,.008,.011);
+    float3 fill=min(original,albedo*1.15)*(localInfo.z>.5?.115:.65);
+    if(options.w>0){
+        fill*=.014;
+        ambient*=.24;
+    }
+    float3 rgb=albedo*ambient+fill;
+    float3 direct=0,shine=0;
+    float gloss=1-rough;
+    int2 tile=clamp(int2((pixel-gridViewport.xy)*gridViewport.zw),0,int2(15,8));
+    uint4 bin=tileList[tile.x+16*tile.y];
+    [loop]for(uint bank=0;bank<3;bank++){
+      uint bits=bin[bank];
+      [loop]while(bits){
+        uint i=bank*32+firstbitlow(bits);bits&=bits-1;
+        LocalLight l=localLamps[i];
+        float3 center=l.position.xyz-p;
+        float range2=l.position.w*l.position.w;
+        if(dot(center,center)>=range2 || ((int)l.lo.w & (model?2:1)))continue;
+        float3 outside=max(l.lo.xyz-p,p-l.hi.xyz);
+        float boundary=max(outside.x,max(outside.y,outside.z));
+        if(boundary>12)continue;
+        float dist=max(.01,length(center));
+        float3 direction=center/dist;
+        float cone=1;
+        if(l.energy.w>=-1){
+            float cosAngle=dot(-direction,l.axis.xyz);
+            cone=smoothstep(l.energy.w,max(l.energy.w+.001,l.axis.w),cosAngle);
+        }
+        if(cone<=0)continue;
+        float trans=cone*(1-smoothstep(1,12,boundary));
+        if(localInfo.w>0 && l.extra.x>0)trans*=BodyVisibility(p,direction,dist,l,model);
+        float3 energy=l.energy.rgb;
+        float neutral=saturate(1-3*(max(energy.r,max(energy.g,energy.b))-min(energy.r,min(energy.g,energy.b))));
+        energy*=lerp(float3(1,1,1),float3(.79,.92,1),neutral);
+        // Integrate an elongated emitter, oriented by entity angles.
+        float3 axis=l.energy.w>=-1?SafeUnit(cross(l.axis.xyz,float3(0,0,1)),float3(1,0,0)):l.axis.xyz;
+        int samples=l.hi.w>0?4:1;
+        energy*=trans/samples;
+        [loop]for(int k=0;k<samples;k++){
+            float3 delta=center+axis*((2*(k+.5)/samples-1)*l.hi.w);
+            float d2=dot(delta,delta);
+            float3 L=delta*rsqrt(max(.001,d2));
+            float fade=saturate(1-d2/range2);
+            float nl=saturate(dot(normal,L));
+            float fall=fade*fade/(.16+7*d2/range2);
+            direct+=energy*(fall*(.045+.955*nl)+.024*fade*fade);
+            float3 H=SafeUnit(L+eye,normal);
+            float spec=pow(saturate(dot(normal,H)),36+225*gloss);
+            float F=.042+.88*pow(1-saturate(dot(eye,H)),5);
+            shine+=energy*(spec*F*fall*(.56+5.2*gloss)*saturate(nl*4));
+            if(!model && d2<1024)shine+=energy*(.56*exp2(-.008*d2)*nl);
+        }
+      }
+    }
+    float peak=max(direct.x,max(direct.y,direct.z));
+    if(options.z>0){
+        float scale=1/(1+.25*max(0,peak-1));
+        scale+=.22*(1-smoothstep(.02,.24,peak));
+        direct*=scale;
+        shine*=rsqrt(1+.22*max(0,peak-2));
+    }
+    return rgb+albedo*direct+shine;
+}
+LitPixel world_ps(Vertex v)
+// ---> Chest-Software
 {
     float3 albedo=base.Sample(baseSampler,v.uv).rgb;
     float3 light=lighting.SampleLevel(lightSampler,v.lightUV,0).rgb;
@@ -204,7 +340,32 @@ float4 world_ps(Vertex v) : SV_Target
         float3 shaded = result * (1 - fresnel) * (1 - mrao.r) + reflected * fresnel;
         if (valid) result = lerp(result, shaded, coverage);
     }
-    return float4(result*mrao.b,1);
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    float ceiling=0;
+    if(localInfo.x>.5 && (localInfo.y>0 || localInfo.z>.5)){
+        float3 dx=-ddx(v.toEye),dy=-ddy(v.toEye);
+    // ---> Chest-Software
+        float3 eye=SafeUnit(v.toEye,float3(0,0,1));
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        float3 face=SafeUnit(cross(dx,dy),float3(0,0,1));
+        // ---> Chest-Software
+        if(dot(face,eye)<0) face=-face;
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        float2 a=ddx(v.uv),b=ddy(v.uv);
+        float sg=sign(a.x*b.y-b.x*a.y);
+        float3 T=SafeUnit((dx*b.y-dy*a.y)*sg,float3(0,0,0));
+        float3 B=SafeUnit((dy*a.x-dx*b.x)*sg,float3(0,0,0));
+        float3 N=SafeUnit(face*max(.3,n.z)+.67*(T*n.x+B*n.y),face);
+        result=ShadeLocal(v.worldPos,N,eye,albedo,mrao.g,result,false,v.position.xy);
+        ceiling=step(.7,-face.z);
+    }
+    LitPixel output=litPixel(float4(result*mrao.b,1));
+    // A material mask, independent of the map and the camera. Dampen
+    // grout and steep normal detail. Models and UI never request SSR.
+    float gloss=brushOpts.y>0 ? saturate(1.07-mrao.g+.25*mrao.r) : .095;
+    output.gloss.x=(1-ceiling)*gloss*mrao.b*smoothstep(.74,1,n.z);
+    return output;
+        // ---> Chest-Software
 }
 
 // The same native pass serves VGUI glyphs, sprites, and unlit surfaces.
@@ -231,14 +392,7 @@ UiVertex ui_vs(float3 pos : POSITION, float2 uv : TEXCOORD0)
 }
 
 // Vertex and pixel constants bind independently despite sharing slot b0.
-cbuffer UiConstants : register(b0)
-{
-    float4 uiModulation : packoffset(c0);
-    // x bits select vertex RGB (1) and alpha-only texture (2),
-    // y selects vertex alpha, z is alpha-test reference (-1 to skip),
-    // w selects source alpha rather than opaque output.
-    float4 uiOptions : packoffset(c1);
-};
+
 float4 ui_ps(UiVertex v) : SV_Target
 {
     const float4 texel = base.Sample(baseSampler, v.uv);
@@ -268,6 +422,11 @@ struct ModelVertex
     float4 position : SV_Position;
     float2 uv : TEXCOORD0;
     float3 irradiance : TEXCOORD2;
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    float3 world : TEXCOORD3;
+    float3 normalWS : TEXCOORD4;
+    float3 toEye : TEXCOORD5;
+    // ---> Chest-Software
 };
 
 // Source packs signed XY on the octahedron and stores the hemisphere in X.
@@ -357,7 +516,12 @@ ModelVertex StaticModel(float3 pos, float2 uv, float3 normal, float3 bakedColor,
     ModelVertex v;
     v.position = mul(modelViewProjection, float4(pos, 1));
     v.uv = uv;
-    v.irradiance = ModelIrradiance(ModelTransform(float4(pos, 1), 0), ModelTransform(float4(normal, 0), 0), bakedColor, hasBakedLight);
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    v.world = ModelTransform(float4(pos,1),0);
+    v.normalWS = ModelTransform(float4(normal,0),0);
+    v.toEye = cameraWorld.xyz-v.world;
+    v.irradiance = ModelIrradiance(v.world,v.normalWS, bakedColor, hasBakedLight);
+    // ---> Chest-Software
     return v;
 }
 
@@ -378,6 +542,11 @@ ModelVertex SkinnedModel(float3 pos, float2 uv, float3 normal, float2 explicitWe
     ModelVertex v;
     v.position = mul(modelViewProjectionWithoutModel, float4(world, 1));
     v.uv = uv;
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    v.world = world;
+    v.normalWS = n;
+    v.toEye = cameraWorld.xyz-world;
+    // ---> Chest-Software
     v.irradiance = ModelIrradiance(world, n, bakedColor, hasBakedLight);
     return v;
 }
@@ -429,10 +598,18 @@ ModelVertex model_packed_skin_baked_vs(float3 pos : POSITION, float2 uv : TEXCOO
         baked.rgb, true);
 }
 
-float4 model_ps(ModelVertex v) : SV_Target
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+LitPixel model_ps(ModelVertex v)
+// ---> Chest-Software
 {
     const float4 texel = base.Sample(baseSampler, v.uv);
     const float alpha = texel.a * uiModulation.a;
     clip(alpha - uiOptions.z);
-    return float4(texel.rgb * uiModulation.rgb * v.irradiance, lerp(1, alpha, uiOptions.w));
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    float3 albedo=texel.rgb*uiModulation.rgb;
+    float3 rgb=albedo*v.irradiance;
+    if(localInfo.x>.5 && (localInfo.y>0 || localInfo.z>.5))
+        rgb=ShadeLocal(v.world,ModelUnitVector(v.normalWS),ModelUnitVector(v.toEye),albedo,.76,rgb,true,v.position.xy);
+    return litPixel(float4(rgb, lerp(1, alpha, uiOptions.w)));
+    // ---> Chest-Software
 }

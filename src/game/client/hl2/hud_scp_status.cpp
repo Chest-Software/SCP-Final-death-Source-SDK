@@ -3,6 +3,9 @@
 #include "cbase.h"
 #include "../../shared/scp_ui_font.h"
 #include "hud.h"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+#include "sourceui/skin.h"
+// ---> Chest-Software
 #include "hudelement.h"
 #include "hud_macros.h"
 #include "hud_scp_status.h"
@@ -18,6 +21,9 @@
 #include "tier1/KeyValues.h"
 #include <vgui_controls/Panel.h>
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+#include "sourceui/window.h"
+// ---> Chest-Software
 #include "tier0/memdbgon.h"
 
 static ConVar cl_scp_statushud( "cl_scp_statushud", "1", FCVAR_ARCHIVE, "Draw SCP's translucent vertical status bars." );
@@ -60,9 +66,13 @@ bool SCPStatusHudReplacesElement( const char *name )
     return false;
 }
 
-class CHudSCPStatus : public CHudElement, public vgui::Panel
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+class CHudSCPStatus : public CHudElement, public SourceUI::Widget
+// ---> Chest-Software
 {
-    DECLARE_CLASS_SIMPLE( CHudSCPStatus, vgui::Panel );
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    DECLARE_SOURCEUI_CONTROL( CHudSCPStatus, SourceUI::Widget );
+    // ---> Chest-Software
 public:
     CHudSCPStatus( const char *name );
     void Init() OVERRIDE;
@@ -81,6 +91,9 @@ private:
     void Text( vgui::HFont font, const wchar_t *text, int centerX, int y, int alpha );
     void Symbol( Gauge gauge, int x, int y, int alpha );
     void DrawGauge( Gauge gauge, int x, int top, int bottom, const wchar_t *label, const wchar_t *value );
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    SourceUI::Skin gauges[GAUGE_COUNT];
+    // ---> Chest-Software
     float m_flScale;
     float m_flDisplayed[GAUGE_COUNT];
     float m_flTarget[GAUGE_COUNT];
@@ -142,7 +155,9 @@ void CHudSCPStatus::UpdateLayout()
     int width, height;
     vgui::surface()->GetScreenSize( width, height );
     if ( GetWide() != width || GetTall() != height )
-        SetBounds( 0, 0, width, height );
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        SourceUI::Rect{0,0,width,height}.Apply(this);
+        // ---> Chest-Software
     const float scale = MAX( 0.5f, MIN( width / 1280.0f, height / 720.0f ) );
     if ( fabsf( scale - m_flScale ) < 0.001f )
         return;
@@ -260,6 +275,16 @@ void CHudSCPStatus::DrawGauge( Gauge gauge, int x, int top, int bottom, const wc
     const bool available = gauge != AMMO || m_bHasAmmo;
     const bool low = available && m_flTarget[gauge] <= 0.2f && (gauge == HEALTH || gauge == AMMO || gauge == ENERGY);
     const int alpha = low ? 165 + (int)( 55.0f * ( 0.5f + 0.5f * sinf( gpGlobals->curtime * 5.0f ) ) ) : 180;
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    SourceUI::Skin &skin=gauges[gauge];
+    if(skin.Load("ui/native/gauge.html")){
+        skin.Pixels("--gap",Max(0,inset-1));
+        skin.Pixels("--level",int((bottom-top-2*inset)*clamp(m_flDisplayed[gauge],0.0f,1.0f)+.5f));
+        skin.Tint("--rim",Color(255,255,255,available?60:25));
+        skin.Tint("--color",Color(255,255,255,alpha));
+        skin.Draw(this,left-1,top-1,right-left+2,bottom-top+2);
+    } else {
+    // ---> Chest-Software
     surface->DrawSetColor( 0, 0, 0, 75 );
     surface->DrawFilledRect( left - 1, top - 1, right + 1, bottom + 1 );
     surface->DrawSetColor( 255, 255, 255, available ? 60 : 25 );
@@ -269,6 +294,7 @@ void CHudSCPStatus::DrawGauge( Gauge gauge, int x, int top, int bottom, const wc
     {
         surface->DrawSetColor( 255, 255, 255, alpha );
         surface->DrawFilledRect( left + inset, bottom - inset - fill, right - inset, bottom - inset );
+    }
     }
     Symbol( gauge, x, top - S( 19 ), available ? 195 : 70 );
     Text( m_hLabelFont, label, x, top - S( 42 ), available ? 170 : 75 );

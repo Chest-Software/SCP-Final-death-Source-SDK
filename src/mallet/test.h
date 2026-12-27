@@ -10,6 +10,66 @@ static int selfTest(QApplication &app,Window &w,const QString &folder){
     auto wait=[&](auto pred,int ms){
         QElapsedTimer t;t.start();do{app.processEvents(QEventLoop::AllEvents,20);QThread::msleep(12);}while(!pred()&&t.elapsed()<ms);
     };
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    if(app.arguments().at(1)=="--check-lights"){
+        w.e.load(demo()); w.setTool(Light);
+        auto box=w.findChild<QComboBox*>("lightKind");
+        if(!box)return 1;
+        check(!box->isHidden()&&box->currentIndex()==0&&box->count()==2,"Light selector");
+        for(int i:{0,1,0}){
+            box->setCurrentIndex(i);w.e.addEnt(V(32,128,80));
+            check(w.e.obj().cls==(i?"light":"light_dynamic"),"Light class");
+            check(!w.e.node().get(i?"_zero_percent_distance":"distance").isEmpty(),"Light defaults");
+        }
+        w.e.lampPreset=1;w.e.lampGroup="lab";w.e.lampAuto=true;w.e.addEnt(V(10,60,136));
+        check(w.e.node().get("powergroup")=="lab"&&w.e.node().get("spotlight_radius")=="28","Group and area");
+        check(w.e.node().get("distance").toInt()>=144&&w.e.node().get("brightness").toInt()>0,"Room balancing");
+        w.e.lampPreset=3;w.e.addEnt(V(30,60,136));
+        check(w.e.node().get("powerbackup")=="1","Emergency circuit");
+        w.e.choose(-1);w.lampReport();check(!w.log->toPlainText().isEmpty(),"Light report");
+        w.setTool(Select);check(box->isHidden(),"Selection hides light selector");
+        return failures;
+    }
+    if(app.arguments().at(1)=="--check-ui"){
+        QTemporaryDir sandbox(dir.absoluteFilePath("ui-XXXXXX"));
+        if(!sandbox.isValid())return 1;
+        sandbox.setAutoRemove(false);
+        QString name="mallet_ui_probe",base=sandbox.filePath(name),root=sandbox.filePath("scp");
+        out<<root<<Qt::endl;
+        w.path=base+".vmf";w.e.load(demo());w.page(2);w.scripts->setCurrentIndex(1);
+        w.lua->insertPlainText("print('[MapUIQA] SERVER')");
+        w.clientLua->insertPlainText(R"lua(local map=...
+print("[MapUIQA] CLIENT",map.name)
+ui.ReplaceHTML("hud.CHudSCPStatus",map.html,function(doc)
+    doc:SetData({title="MALLET / SOURCE UI"})
+    print("[MapUIQA] HTML",doc:GetElementById("title"):GetStyle("color"))
+end))lua");
+        w.html->insertPlainText("<body><div id=\"title\"></div></body>");
+        w.css->insertPlainText("#title { position:absolute; left:36px; bottom:62px; width:310px; height:60px; padding:16px; background:#10202a; color:#75efd2; font-size:24px; }");
+        check(w.scriptsDirty()&&w.validate()&&w.save()&&!w.scriptsDirty(),"Save four script editors");
+        w.loadUI();w.loadUI(base);
+        check(w.clientLua->toPlainText().contains("MapUIQA")&&w.css->toPlainText().contains("75efd2"),"Reopen companion files");
+        check(w.prepareUI(base,w.assets).isEmpty()&&w.assets.html.contains("style.css"),"Link stylesheet");
+        auto bsp=readFile(w.game+"/maps/mallet_lab.bsp"),code=readFile(base+".lua");
+        if(bsp.isEmpty())bsp="VBSP-test";
+        check(w.publish(root,name,bsp,code)&&w.publish(root,name,bsp,code),"Publish twice");
+        check(readFile(root+"/lua/mallet/"+name+".client.approved")==w.assets.client
+            &&readFile(root+"/ui/maps/"+name+"/style.css")==w.assets.css,"Client approval and CSS");
+        check(w.installUI(root,name,{})&&!QFile::exists(root+"/lua/game/client/mallet_"+name+".lua")
+            &&!QFile::exists(root+"/ui/maps/"+name+"/index.html"),"Remove stale UI");
+        check(w.publish(root,name,bsp,code)&&!w.installUI(root,"../escape",w.assets),"Reinstall and reject unsafe paths");
+        Window::MapUI broken;
+        broken.html="<body>oops";
+        check(!w.validateUI(base,broken).isEmpty(),"Incomplete HTML rejected");
+        broken.html="<link rel=\"stylesheet\" href=\"mallet_ui_probe.css\"><body>ok</body>";
+        broken.css="body {}";
+        check(w.validateUI(base,broken).isEmpty()&&broken.html.count("style.css")==1,"Relative CSS link normalized once");
+        saveFile(base+".client.lua","local = 1");
+        check(!w.prepareUI(base,broken).isEmpty(),"Invalid client syntax rejected");
+        saveFile(base+".client.lua",w.assets.client);
+        return failures;
+    }
+    // ---> Chest-Software
     if(app.arguments().at(1)=="--check-fast"){
         QTemporaryDir scratch(dir.absoluteFilePath("maps-XXXXXX"));
         if(!scratch.isValid())return 1;

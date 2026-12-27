@@ -2,6 +2,9 @@
 #include "gamepadui_button.h"
 #include "gamepadui_frame.h"
 #include "gamepadui_scroll.h"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+#include "gamepadui_util.h"
+// ---> Chest-Software
 #include "gamepadui_image.h"
 #include "gamepadui_genericconfirmation.h"
 
@@ -1448,8 +1451,10 @@ void GamepadUIOptionsPanel::Paint()
         if(!opt || !opt->IsVisible() || !opt->HasFocus() || opt->m_hint.IsEmpty()) continue;
         surface->DrawSetTextFont(opt->m_hTextFont);
         surface->DrawSetTextColor(Color(190,205,216,255));
-        surface->DrawSetTextPos(m_flTabsOffsetX,GetTall()-int(m_flFooterButtonsOffsetY*.60f)-surface->GetFontTall(opt->m_hTextFont)/2);
-        surface->DrawPrintText(opt->m_hint.String(),opt->m_hint.Length());
+        const int width = GetWide() - 2 * int(m_flTabsOffsetX);
+        const int extra = DrawPrintWrappedText(opt->m_hTextFont,0,0,opt->m_hint.String(),opt->m_hint.Length(),width,false);
+        const int y = GetTall() - int(m_flFooterButtonsOffsetY*.5f) - (surface->GetFontTall(opt->m_hTextFont)+extra)/2;
+        DrawPrintWrappedText(opt->m_hTextFont,m_flTabsOffsetX,y,opt->m_hint.String(),opt->m_hint.Length(),width,true);
         break;
     }
 
@@ -1616,6 +1621,9 @@ void GamepadUIOptionsPanel::OnMouseWheeled( int delta )
 
 CON_COMMAND( _gamepadui_resetkeys, "" )
 {
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    if (!GamepadUIOptionsPanel::GetInstance()) return;
+    // ---> Chest-Software
     GamepadUIOptionsPanel::GetInstance()->ClearBindings();
     GamepadUIOptionsPanel::GetInstance()->FillInBindings();
 }
@@ -1791,6 +1799,14 @@ void GamepadUIOptionsPanel::UpdateResolutions()
 
     int nFilteredModeCount = 0;
     int nSelectedDefaultMode = -1;
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    const int aspect = _gamepadui_aspectratio.GetInt();
+    bool hasAspect = false;
+    for ( int i = 0; i < count; ++i )
+        if ( plist[i].width >= 640 && plist[i].height >= 480 &&
+             GetScreenAspectMode( plist[i].width, plist[i].height ) == aspect )
+            hasAspect = true;
+    // ---> Chest-Software
     for ( int i = 0; i < count; i++, plist++ )
     {
 		char sz[ 256 ];
@@ -1798,7 +1814,8 @@ void GamepadUIOptionsPanel::UpdateResolutions()
 
 
         // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
-        if ( plist->width >= 640 && plist->height >= 480 )
+        if ( plist->width >= 640 && plist->height >= 480 &&
+             ( !hasAspect || GetScreenAspectMode( plist->width, plist->height ) == aspect ) )
         // ---> Chest-Software
         {
 		    if ( ( plist->width == currentWidth && plist->height == currentHeight ) ||
@@ -1816,6 +1833,23 @@ void GamepadUIOptionsPanel::UpdateResolutions()
         }
     }
 
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    // Custom window sizes do not necessarily appear in the monitor's mode list.
+    if ( nSelectedDefaultMode < 0 && currentWidth > 0 && currentHeight > 0 &&
+         ( !hasAspect || GetScreenAspectMode( currentWidth, currentHeight ) == aspect ) )
+    {
+    // ---> Chest-Software
+        GamepadUIOption option;
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        char label[64];
+        V_snprintf( label, sizeof( label ), "%i x %i", currentWidth, currentHeight );
+        nSelectedDefaultMode = option.nValue = nFilteredModeCount;
+        option.strOptionText.SetRawUTF8( label );
+        option.userdata.nWidth = currentWidth;
+        option.userdata.nHeight = currentHeight;
+        // ---> Chest-Software
+        m_pResolutionButton->AddOptionItem( option );
+    }
     if ( nSelectedDefaultMode == -1 )
         nSelectedDefaultMode = Max( m_pResolutionButton->GetOptionCount() - 1, 0 );
 
@@ -2214,6 +2248,11 @@ void GamepadUIOptionsPanel::LoadOptionTabs( const char *pszOptionsFile )
                         const char *pszCvar = pItemData->GetString( "convar" );
                         const char *pszCvarDepends = pItemData->GetString( "depends_on" );
                         bool bInstantApply = pItemData->GetBool( "instantapply" );
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+#ifndef HL2_RETAIL
+                        if ( !V_strcmp( pszCvar, "_gamepadui_hudaspect" ) ) continue;
+#endif
+// ---> Chest-Software
                         bool bSignOnly = pItemData->GetBool( "signonly" );
                         auto button = new GamepadUIWheelyWheel(
                             pszCvar, pszCvarDepends, bInstantApply, bSignOnly,
@@ -2352,5 +2391,9 @@ void GamepadUIOptionsPanel::ApplySchemeSettings( vgui::IScheme* pScheme )
 
 CON_COMMAND( gamepadui_openoptionsdialog, "" )
 {
-    new GamepadUIOptionsPanel( GamepadUI::GetInstance().GetBasePanel(), "" );
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    if (auto panel=GamepadUIOptionsPanel::GetInstance()) { panel->Activate(); return; }
+    if (!SourceUI::Open("options"))
+    // ---> Chest-Software
+        new GamepadUIOptionsPanel( GamepadUI::GetInstance().GetBasePanel(), "" );
 }

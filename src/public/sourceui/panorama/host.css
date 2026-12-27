@@ -1,0 +1,61 @@
+/* <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0 */
+/* Host constraints for intrinsic sizes, missing platform panels and non-video backgrounds. */
+PopupManager, ContextMenuManager, TooltipManager, VersionInfo, SteamInputAction,
+#MenuModeForegroundLayer, #MenuModeBackgroundLayer, #LoadingIndicator,
+#MainMenuFeaturedOverlay, #GridTexture1, #GridTexture2 { visibility: collapse; }
+.MainMenuRootPanel { background-color: #181818; }
+#MainMenuBackground { background-image: url("corridor.jpg"); }
+#MenuRootControls { height: 74%; }
+#MenuNav { height: fill-parent(1); padding-top: 40dp; }
+.mainmenu__nav__btn { height: 64dp; }
+.mainmenu__nav__btn > Panel { width: 100%; height: 52dp; flow-children: down; }
+.mainmenu__nav__btn Label { white-space: nowrap; }
+.mainmenu__nav__btn:focus { background-color: #b73817; }
+.PauseMenuMode { background-color: #12121270; }
+.PauseMenuMode #MainMenuBackground, .ControllerOnly { visibility: collapse; }
+#PageWrap { background-color: #141414ef; padding: 44dp 60dp; }
+#PageHeadline { height: 56dp; opacity: 1; }
+#PageTagline { height: 60dp; opacity: 1; }
+#PageInsert { height: fill-parent(1); }
+/* LoadLayout retains an inner root; make it follow the active page's visibility. */
+#PageInsert .mainmenu__page { opacity: 1; }
+#PageActions { height: 46dp; opacity: 1; }
+#PageActions Button { width: 162dp; height: 46dp; visibility: visible; }
+#PageActions Label, .PopupButton Label, #GameSaves Label {
+    width: 100%; height: 100%; text-align: center; font-size: 19dp; font-weight: bold;
+}
+#PageActions Button, .PopupButton, #GameSaves Button, #SettingsNavInner RadioButton,
+.play-menu__card, .addons__entry { background-color: #303030; transition: all 100ms; }
+#PageActions Button:hover, #PageActions Button:focus, .PopupButton:hover, .PopupButton:focus,
+#GameSaves Button:hover, #GameSaves Button:focus, #SettingsNavInner RadioButton:hover,
+#SettingsNavInner RadioButton:focus, .play-menu__card:hover, .play-menu__card:focus,
+.addons__entry:hover, .addons__entry:focus { background-color: #b73817; }
+.play-menu__main > Panel { height: 100%; width: 100%; gap: 18dp; }
+.play-menu__card { height: 90%; vertical-align: center; }
+.play-menu__card:disabled { opacity: 0.42; }
+.play-menu__card .card__details { height: 64dp; padding: 16dp; background-color: #15151580; }
+.play-menu__card Image { background-image: url("corridor.jpg"); }
+.play-menu__card:disabled Image { visibility: collapse; }
+.play-menu__card { background-image: linear-gradient(150deg, #00000000, #0000009f); }
+#SettingsNavInner, #GameSaves .mainmenu__page { flow-children: down; gap: 12dp; }
+#SettingsNavInner RadioButton { width: 540dp; height: 76dp; padding: 14dp 22dp; }
+#SettingsNavInner Label { height: 100%; }
+#GameSaves Button { width: 430dp; height: 64dp; }
+#CampaignSaves { height: 70dp; }
+#AddonContainer { width: 100%; height: 95%; overflow-y: auto; flow-children: down; gap: 8dp; }
+#AddonContainer Button { height: 104dp; padding: 10dp 20dp; }
+.addons__entry__left, .addons__entry__details { width: 100%; height: 100%; }
+.addons__entry__details__title { height: 30dp; }
+.addons__entry__details__source { height: 20dp; color: #ff9159; }
+.addons__entry__details__desc { height: 34dp; }
+#SourceModal { background-color: #0b0b0bb0; }
+.generic-popup {
+    horizontal-align: center; vertical-align: center; width: 720dp; height: 245dp;
+    background-color: #232323; flow-children: down; padding: 28dp;
+}
+#TitleLabel { height: 60dp; }
+.generic-popup__message-panel { width: 100%; height: 72dp; }
+#MessageLabel { width: 100%; }
+#ButtonContainer { width: 100%; height: 50dp; gap: 10dp; }
+.PopupButton { width: fill-parent(1); height: 100%; }
+/* ---> Chest-Software */

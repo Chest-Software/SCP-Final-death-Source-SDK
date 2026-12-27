@@ -242,6 +242,11 @@ float4 Fog(float4 sv:SV_Position):SV_Target {
             float dist=max(.01,length(L));
             float fade=saturate(1-dist/points[k].position.w);
             if(fade<=0) continue;
+            // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+            if(points[k].attenuation.w>=-1 && dot(points[k].attenuation.xyz,points[k].attenuation.xyz)>.25)
+                fade*=smoothstep(points[k].attenuation.w,max(points[k].color.w,points[k].attenuation.w+.001),
+                    dot(-L/dist,points[k].attenuation.xyz));
+            // ---> Chest-Software
             source+=points[k].color.rgb*fade*fade*localVisibility(pos,points[k].position.xyz)*lerp(phase(dot(ray,L)/dist),1/(4*PI),.18);
         }
         scattered+=source*trans*(1-extinction);

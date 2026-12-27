@@ -98,7 +98,7 @@ public:
     }
     void OnKeyCodeTyped( vgui::KeyCode code ) OVERRIDE
     {
-        if ( code == KEY_ESCAPE ) GetParent()->OnCommand( "action_back" );
+        if ( code == KEY_ESCAPE || code == KEY_XBUTTON_B ) GetParent()->OnCommand( "action_back" );
         else BaseClass::OnKeyCodeTyped( code );
     }
 };
@@ -227,7 +227,13 @@ public:
         for ( int i = 0; i < MAPS_PER_PAGE; ++i ) m_Tiles[i] = new SessionMapTile( this, i );
         m_SelectedImage = new SessionMapTile( this, -1 ); m_SelectedImage->SetName( "SessionSelectedMap" );
         m_SelectedImage->SetMouseInputEnabled( false ); m_SelectedImage->SetKeyBoardInputEnabled( false );
-        FilterMaps(); RefreshControls(); Activate(); Layout(); UpdateGradients();
+        FilterMaps(); Activate(); Layout(); UpdateGradients();
+        ( m_Chapters ? m_ChapterTab : m_MapTab )->NavigateTo();
+    }
+    void OnKeyCodePressed( vgui::KeyCode code ) OVERRIDE
+    {
+        if ( code == KEY_ESCAPE || code == KEY_XBUTTON_B ) { Close(); return; }
+        BaseClass::OnKeyCodePressed( code );
     }
     void OnThink() OVERRIDE
     {
@@ -251,7 +257,7 @@ public:
         if ( !V_strcmp( command, "action_back" ) ) { Close(); return; }
         if ( !V_strcmp( command, "tab_chapters" ) || !V_strcmp( command, "tab_maps" ) )
         {
-            m_Chapters = !V_strcmp( command, "tab_chapters" );
+            m_Chapters = m_HasChapters && !V_strcmp( command, "tab_chapters" );
             m_Page = 0; m_Selected = -1; FilterMaps();
         }
         else if ( !V_strcmp( command, "players_less" ) || !V_strcmp( command, "players_more" ) )
@@ -344,7 +350,10 @@ private:
         }
         g_pFullFileSystem->FindClose( find ); catalog->deleteThis();
         m_Maps.Sort( []( const SessionMap *a, const SessionMap *b ) { return V_stricmp( a->name, b->name ); } );
-        m_Selected = m_Maps.IsEmpty() ? -1 : 0;
+        m_HasChapters = false;
+        FOR_EACH_VEC( m_Maps, i ) if ( m_Maps[i].chapter ) { m_HasChapters = true; break; }
+        m_Chapters = m_HasChapters && !m_Coop;
+        m_Selected = -1;
     }
     void FilterMaps()
     {
@@ -378,6 +387,12 @@ private:
     }
     void RefreshControls()
     {
+        m_ChapterTab->SetEnabled( m_HasChapters );
+        const int first = m_Page * MAPS_PER_PAGE;
+        const int count = Min( MAPS_PER_PAGE, m_Filtered.Count() - first );
+        const int index = m_Filtered.Find( m_Selected );
+        if ( index < first || index >= first + count )
+            m_Selected = count > 0 ? m_Filtered[first] : -1;
         m_ChapterTab->SetHighlighted( m_Chapters ); m_MapTab->SetHighlighted( !m_Chapters );
         m_Less->SetEnabled( m_Online && m_Players > GamepadUIGetModeConfig()->GetInt("min_players",1) ); m_More->SetEnabled( m_Online && m_Players < GamepadUIGetModeConfig()->GetInt("max_players",4) );
         m_CheatsButton->SetCaption( m_Cheats ? "#SCPSession_CheatsOn" : "#SCPSession_CheatsOff" );
@@ -394,6 +409,35 @@ private:
             m_Tiles[i]->SetVisible( visible );
             if ( visible ) { SessionMap display = DisplayMap( m_Filtered[row] ); m_Tiles[i]->SetMap( display ); m_Tiles[i]->SetHighlighted( m_Filtered[row] == m_Selected ); }
         }
+        SessionButton *tab = m_Chapters ? m_ChapterTab : m_MapTab;
+        SessionButton *top = count ? static_cast<SessionButton *>( m_Tiles[0] ) : m_CheatsButton;
+        SessionButton *bottom = count ? static_cast<SessionButton *>( m_Tiles[count-1] ) : tab;
+        SessionButton *last = m_Start->IsEnabled() ? m_Start : m_Back;
+        SessionButton *next = m_Next->IsEnabled() ? m_Next : last;
+        SessionButton *prev = m_Previous->IsEnabled() ? m_Previous : m_Back;
+        m_ChapterTab->SetNavDown( top ); m_MapTab->SetNavDown( top );
+        m_MapTab->SetNavLeft( m_HasChapters ? m_ChapterTab : m_Back );
+        m_MapTab->SetNavRight( m_CheatsButton );
+        for ( int i = 0; i < count; ++i )
+        {
+            SessionButton *tile = m_Tiles[i];
+            tile->SetNavUp( i >= 2 ? m_Tiles[i-2] : tab );
+            tile->SetNavDown( i+2 < count ? m_Tiles[i+2] : ( i%2 ? next : prev ) );
+            tile->SetNavLeft( i%2 ? m_Tiles[i-1] : prev );
+            tile->SetNavRight( !(i%2) && i+1 < count ? m_Tiles[i+1] : m_CheatsButton );
+        }
+        m_Back->SetNavUp( bottom ); m_Back->SetNavRight( m_Previous->IsEnabled() ? m_Previous : next );
+        m_Previous->SetNavUp( bottom ); m_Previous->SetNavLeft( m_Back ); m_Previous->SetNavRight( next );
+        m_Next->SetNavUp( bottom ); m_Next->SetNavLeft( prev ); m_Next->SetNavRight( last );
+        m_Start->SetNavLeft( m_Next->IsEnabled() ? m_Next : prev ); m_Start->SetNavUp( m_CheatsButton );
+        m_CheatsButton->SetNavLeft( bottom ); m_CheatsButton->SetNavDown( last );
+        m_CheatsButton->SetNavRight( m_Coop ? m_OnlineButton : last );
+        m_OnlineButton->SetNavDown( last );
+        SessionButton *players = m_Less->IsEnabled() ? m_Less : ( m_More->IsEnabled() ? m_More : tab );
+        m_CheatsButton->SetNavUp( players ); m_OnlineButton->SetNavUp( players );
+        m_Less->SetNavRight( m_More->IsEnabled() ? m_More : m_OnlineButton );
+        m_More->SetNavLeft( m_Less->IsEnabled() ? m_Less : tab );
+        m_Less->SetNavDown( m_CheatsButton ); m_More->SetNavDown( m_OnlineButton );
     }
     SessionMap DisplayMap( int index ) const
     {
@@ -446,7 +490,7 @@ private:
     SessionEntry *m_Search, *m_Name;
     SessionButton *m_ChapterTab, *m_MapTab, *m_Less, *m_More, *m_CheatsButton, *m_OnlineButton, *m_Start, *m_Back, *m_Previous, *m_Next;
     int m_Selected = -1, m_Page = 0, m_Players = 1, m_ModeRevision = -1;
-    bool m_Coop = false, m_Cheats = false, m_Online = false, m_Chapters = true;
+    bool m_Coop = false, m_Cheats = false, m_Online = false, m_Chapters = true, m_HasChapters = false;
     float m_Scale = 1;
     int m_X = 0, m_Y = 0, m_W = 0, m_H = 0, m_Left = 0, m_Right = 0, m_RightW = 0, m_GridW = 0, m_GridY = 0, m_Footer = 0;
 // ---> Chest-Software
@@ -456,6 +500,7 @@ private:
 
 CON_COMMAND( gamepadui_opennewgamedialog, "Open the session creation menu." )
 {
+    if (SourceUI::Open("session")) return;
     if ( s_SessionPanel.Get() ) s_SessionPanel->Activate();
     else s_SessionPanel = new GamepadUISessionPanel();
 }

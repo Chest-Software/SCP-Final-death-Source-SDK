@@ -59,16 +59,22 @@
         viewControls->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Fixed);
         ui.xyLayout->addWidget(orth[0]);ui.xzLayout->addWidget(orth[1]);ui.yzLayout->addWidget(orth[2]);
         ui.plan->setSizes({560,375});
-        ui.perspectiveLayout->addWidget(world);ui.luaEditorLayout->addWidget(lua);ui.gameClientLayout->addWidget(live);
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        ui.perspectiveLayout->addWidget(world);setupScripts();ui.gameClientLayout->addWidget(live);
+        // ---> Chest-Software
         bindButton(ui.validate,"lua",[this]{validate();});
         bindButton(ui.insertXYZ,"",[this]{
-            V v=e.active()?e.selectionPosition():e.cursor;lua->insertPlainText("Vector("+display(str(v)).replace(" ",", ")+")");lua->setFocus();
+            // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+            V v=e.active()?e.selectionPosition():e.cursor;editor()->insertPlainText("Vector("+display(str(v)).replace(" ",", ")+")");editor()->setFocus();
+            // ---> Chest-Software
         });
         bindButton(ui.insertEvent,"",[this]{
-            lua->insertPlainText("\nhook.add(\"Think\", \"map.event\", function()\n    -- Обработчик события\n    hook.remove(\"Think\", \"map.event\")\nend)\n");lua->setFocus();
+            // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+            editor()->insertPlainText("\nhook.add(\"Think\", \"map.event\", function()\n    -- Обработчик события\n    hook.remove(\"Think\", \"map.event\")\nend)\n");editor()->setFocus();
+            // ---> Chest-Software
         });
         log->setFont(QFont("Consolas",9));log->hide();
-        connect(lua->document(),&QTextDocument::modificationChanged,this,[this]{title();scriptStatus->clear();});
+
         ui.workspace->setStretchFactor(1,1);ui.workspace->setSizes({219,975,285});
         QStringList toolIcons{"select","wall","entity","light","paint","clip","pan","box"};
         int toolIndex=0;
@@ -125,6 +131,12 @@
             });
         };
         bindPage(props,ui.propsAdd,ui.propsRemove);bindPage(io,ui.ioAdd,ui.ioRemove);
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        connect(ui.lightKind,&QComboBox::currentIndexChanged,this,[this](int index){
+            e.lightClass=index==1?"light":"light_dynamic";
+            updateGuide();
+        });
+        // ---> Chest-Software
         entity=suggest(classes(),"info_target",ui.entity);
         connect(entity,&QComboBox::currentTextChanged,this,[this](QString s){if(!s.isEmpty()&&!s.contains('"'))e.classname=s.toUtf8();});
         bindButton(ui.pickModel,"box",[this]{

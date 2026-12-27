@@ -1,0 +1,14 @@
+<!-- BEGIN Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0 -->
+<root>
+    <Panel class="Actions">
+        <Button id="Play" onactivate="MainMenu.OnPlayButtonPressed()">
+            <Label text="Играть" />
+        </Button>
+        <TextButton id="Modes" text="Режим игры" onactivate="MainMenu.OnModesButtonPressed();" />
+        <Button id="Settings" onactivate="MainMenu.NavigateToTab(&apos;JsSettings&apos;, &apos;settings/settings&apos;);">
+            <Label text="Настройки" />
+        </Button>
+        <TextButton id="Quit" text="Выход" onactivate="MainMenu.OnQuitButtonPressed();" />
+    </Panel>
+</root>
+<!-- END Chest-Software -->

@@ -107,7 +107,9 @@ public:
     void testForward(bool down){
         if(ours()&&GetFocus()==child)PostMessageW(child,down?WM_KEYDOWN:WM_KEYUP,'W',(0x11<<16)|1|(down?0:0xc0000000));
     }
-    bool launch(QString game,QString map,QString exe,bool test=false){
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    bool launch(QString game,QString map,QString exe,bool test=false,bool lightingPreview=false){
+    // ---> Chest-Software
         if(active())return false;
         host->winId();if(layout())layout()->activate();
         auto root=QFileInfo(exe).absolutePath();
@@ -116,6 +118,9 @@ public:
         QStringList args{"-game",QDir::toNativeSeparators(QFileInfo(game).absoluteFilePath()),"-gamepadui","-novid","-nojoy","-windowed","-noborder","-x","-30000","-y","-30000",
             "-w",QString::number(targetWidth),"-h",QString::number(targetHeight),"-nomaster","-ip","127.0.0.1","+sv_lan","1","+maxplayers","1","+mat_queue_mode","0","+fps_max","120"};
         if(test)args<<"-insecure"<<"-port"<<"28762"<<"-condebug"<<"-nocrashdialog"<<"+gamemode"<<"campaign"<<"+volume"<<"0";
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        if(lightingPreview)args<<"+scp_light_preview"<<"1";
+        // ---> Chest-Software
         args<<"+map"<<map;
         proc.setWorkingDirectory(root);
         proc.setStandardOutputFile(QProcess::nullDevice());proc.setStandardErrorFile(QProcess::nullDevice());

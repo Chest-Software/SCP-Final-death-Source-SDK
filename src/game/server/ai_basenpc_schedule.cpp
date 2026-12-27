@@ -36,6 +36,9 @@
 #include "env_debughistory.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+#include "source_npcs.h"
+// ---> Chest-Software
 #include "tier0/memdbgon.h"
 
 extern ConVar ai_task_pre_script;
@@ -482,7 +485,11 @@ CAI_Schedule *CAI_BaseNPC::GetNewSchedule( void )
 		}
 		else
 		{
-			scheduleType = SelectSchedule();
+			// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+			const float scripted=SourceNPC::Call(this,"SelectSchedule").Number(-1);
+            scheduleType = scripted > SCHED_NONE && scripted < LAST_SHARED_SCHEDULE
+                ? (int)scripted : SelectSchedule();
+			// ---> Chest-Software
 		}
 
 		m_IdealSchedule = GetGlobalScheduleId( scheduleType );

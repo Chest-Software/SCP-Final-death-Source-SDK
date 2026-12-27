@@ -118,7 +118,9 @@ HRESULT Device::CreateTargets()
     m_sceneFinished = false;
     m_readOnly[0].Reset(); m_readOnly[1].Reset();
     m_requestedSamples = 1;
-    m_hdr={};
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    m_hdr={}; m_gloss={};
+    // ---> Chest-Software
     m_msColor.Reset();
     m_msSrgb.Reset();
     m_msDepth.Reset(); m_msRead.Reset();
@@ -228,7 +230,9 @@ void Device::BeginScene(int count)
     {
         m_readOnly[1].Reset();
         m_requestedSamples = count;
-        m_hdr={};
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        m_hdr={}; m_gloss={};
+        // ---> Chest-Software
         m_msActive = false;
         m_msTexture.Reset();
         m_msColor.Reset();
@@ -279,11 +283,18 @@ void Device::BeginScene(int count)
 
 void Device::BeginRadiance()
 {
-    if(!m_bloomRequested) { m_hdr={}; return; }
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    const bool wantGloss=m_requestGloss;
+    m_requestGloss=false;
+    if(!wantGloss) m_gloss={};
+    if(!m_bloomRequested) { m_hdr={}; m_gloss={}; return; }
+    // ---> Chest-Software
     m_bloomRequested=false;
     UINT samples=m_msActive?m_requestedSamples:1;
     if(m_hdr.samples!=samples) {
-        m_hdr={};
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        m_hdr={}; m_gloss={};
+        // ---> Chest-Software
         if(samples>1) {
             UINT levels=0, support=0;
             constexpr auto fmt=DXGI_FORMAT_R11G11B10_FLOAT;
@@ -315,6 +326,51 @@ void Device::BeginRadiance()
     m_hdr.resolvedFinal=false;
     const float black[4]{};
     m_context->ClearRenderTargetView(m_hdr.target.Get(),black);
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    // One byte per sample. Keep the normal HDR path if this optional
+    // surface cannot be allocated or resolved at the requested AA level.
+    if(wantGloss && m_gloss.samples!=samples) {
+        m_gloss={};
+        m_gloss.samples=samples;
+    // ---> Chest-Software
+        D3D11_TEXTURE2D_DESC t{};
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        m_hdr.scene->GetDesc(&t);
+        t.Format=DXGI_FORMAT_R8_UNORM;
+        // ---> Chest-Software
+        UINT levels=0, support=0;
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        if(samples>1 && (FAILED(m_device->CheckMultisampleQualityLevels(t.Format,samples,&levels)) ||
+           !levels || FAILED(m_device->CheckFormatSupport(t.Format,&support)) ||
+           !(support&D3D11_FORMAT_SUPPORT_MULTISAMPLE_RESOLVE))) return;
+        Radiance g;
+        g.samples=samples;
+        if(FAILED(m_device->CreateTexture2D(&t,nullptr,&g.scene)) ||
+           FAILED(m_device->CreateRenderTargetView(g.scene.Get(),nullptr,&g.target))) return;
+        // ---> Chest-Software
+        if(samples>1) {
+            t.SampleDesc.Count=1;
+            // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+            if(FAILED(m_device->CreateTexture2D(&t,nullptr,&g.resolved))) return;
+        }
+        if(FAILED(m_device->CreateShaderResourceView(samples>1?g.resolved.Get():g.scene.Get(),nullptr,&g.view))) return;
+        m_gloss=std::move(g);
+    }
+    if(m_gloss.target) {
+        m_gloss.resolvedFinal=false;
+        m_context->ClearRenderTargetView(m_gloss.target.Get(),black);
+    }
+}
+
+ID3D11ShaderResourceView* Device::GlossSource()
+{
+    m_requestGloss=true;
+    if(m_gloss.resolved && !m_gloss.resolvedFinal) {
+        m_context->ResolveSubresource(m_gloss.resolved.Get(),0,m_gloss.scene.Get(),0,DXGI_FORMAT_R8_UNORM);
+        m_gloss.resolvedFinal=!m_msActive;
+    }
+    return m_gloss.view.Get();
+            // ---> Chest-Software
 }
 
 ID3D11ShaderResourceView* Device::BloomSource()
@@ -390,8 +446,10 @@ HRESULT Device::SetRenderTarget(ShaderAPITextureHandle_t color, ShaderAPITexture
 
     if(srgb && color==SHADER_RENDERTARGET_BACKBUFFER && depth==SHADER_RENDERTARGET_DEPTHBUFFER &&
        m_hdr.target && (m_hdr.samples>1)==m_msActive) {
-        ID3D11RenderTargetView *targets[]={colorView,m_hdr.target.Get()};
-        m_context->OMSetRenderTargets(2,targets,depthView);
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        ID3D11RenderTargetView *targets[]={colorView,m_hdr.target.Get(),m_gloss.target.Get()};
+        m_context->OMSetRenderTargets(m_gloss.target?3:2,targets,depthView);
+        // ---> Chest-Software
     } else m_context->OMSetRenderTargets(colorView ? 1 : 0, colorView ? &colorView : nullptr, depthView);
     return S_OK;
 }

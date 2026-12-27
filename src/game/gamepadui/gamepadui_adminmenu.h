@@ -5,4 +5,7 @@
 #pragma once
 bool GamepadUICanOpenAdminMenu();
 void GamepadUIOpenAdminMenu();
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+void GamepadUIReleaseAdminMenu();
+// ---> Chest-Software
 #endif

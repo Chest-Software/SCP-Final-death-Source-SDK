@@ -7,6 +7,9 @@
 
 #include "cbase.h"
 #include "dlight.h"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+#include "igamesystem.h"
+// ---> Chest-Software
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
@@ -36,6 +39,14 @@ public:
 
 public:
 	unsigned char m_ActualFlags;
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    string_t m_Circuit;
+    bool m_Backup,m_GridActive,m_SavedOn;
+    int m_Phase,m_GridMode;
+    void SetCircuit(int mode);
+    void GridThink();
+    void Drive(bool on){m_On=on;m_Flags=on?m_ActualFlags:3;}
+    // ---> Chest-Software
 	CNetworkVar( unsigned char, m_Flags );
 	CNetworkVar( unsigned char, m_LightStyle );
 	bool	m_On;
@@ -50,7 +61,16 @@ LINK_ENTITY_TO_CLASS(light_dynamic, CDynamicLight);
 
 BEGIN_DATADESC( CDynamicLight )
 
-	DEFINE_FIELD( m_ActualFlags, FIELD_CHARACTER ),
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	DEFINE_KEYFIELD(m_Circuit,FIELD_STRING,"powergroup"),
+    DEFINE_KEYFIELD(m_Backup,FIELD_BOOLEAN,"powerbackup"),
+    DEFINE_FIELD(m_GridActive,FIELD_BOOLEAN),
+    DEFINE_FIELD(m_SavedOn,FIELD_BOOLEAN),
+    DEFINE_FIELD(m_Phase,FIELD_INTEGER),
+    DEFINE_FIELD(m_GridMode,FIELD_INTEGER),
+    DEFINE_THINKFUNC(GridThink),
+	// ---> Chest-Software
+    DEFINE_FIELD( m_ActualFlags, FIELD_CHARACTER ),
 	DEFINE_FIELD( m_Flags, FIELD_CHARACTER ),
 	DEFINE_FIELD( m_On, FIELD_BOOLEAN ),
 
@@ -120,8 +140,10 @@ bool CDynamicLight::KeyValue( const char *szKeyName, const char *szValue )
 //------------------------------------------------------------------------------
 void CDynamicLight::InputTurnOn( inputdata_t &inputdata )
 {
-	m_Flags = m_ActualFlags;
-	m_On = true;
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	if(m_GridActive){m_SavedOn=true;return;}
+    Drive(true);
+	// ---> Chest-Software
 }
 
 //-----------------------------------------------------------------------------
@@ -131,8 +153,10 @@ void CDynamicLight::InputTurnOn( inputdata_t &inputdata )
 void CDynamicLight::InputTurnOff( inputdata_t &inputdata )
 {
 	// This basically shuts it off
-	m_Flags = DLIGHT_NO_MODEL_ILLUMINATION | DLIGHT_NO_WORLD_ILLUMINATION;
-	m_On = false;
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	if(m_GridActive){m_SavedOn=false;return;}
+    Drive(false);
+	// ---> Chest-Software
 }
 
 //-----------------------------------------------------------------------------
@@ -141,7 +165,9 @@ void CDynamicLight::InputTurnOff( inputdata_t &inputdata )
 //-----------------------------------------------------------------------------
 void CDynamicLight::InputToggle( inputdata_t &inputdata )
 {
-	if (m_On)
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	if (m_GridActive ? m_SavedOn : m_On)
+	// ---> Chest-Software
 	{
 		InputTurnOff( inputdata );
 	}
@@ -158,7 +184,9 @@ void CDynamicLight::Spawn( void )
 {
 	Precache();
 	SetSolid( SOLID_NONE );
-	m_On = true;
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	Drive(!m_Backup);
+	// ---> Chest-Software
 	UTIL_SetSize( this, vec3_origin, vec3_origin );
 	AddEFlags( EFL_FORCE_CHECK_TRANSMIT );
 
@@ -201,3 +229,101 @@ void CDynamicLight::DynamicLightThink( void )
 	
 	SetNextThink( gpGlobals->curtime + 0.1 );
 }
+
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+// Grid overrides preserve normal map inputs while power is interrupted.
+// 0 restore, 1 blackout, 2 emergency, 3 cascading outage.
+void CDynamicLight::SetCircuit(int mode)
+{
+    SetContextThink(NULL,TICK_NEVER_THINK,"GridPower");
+    if(!mode){
+        if(m_GridActive)Drive(m_SavedOn);
+        m_GridActive=false;
+// ---> Chest-Software
+        return;
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    }
+    if(!m_GridActive)m_SavedOn=m_On;
+    m_GridActive=true;m_Phase=0;m_GridMode=mode;
+    if(mode==1){ Drive(false);return; }
+    if(mode==2){ GridThink();return; }
+    unsigned seed=0;
+    for(const char *s=STRING(m_Circuit);*s;++s)seed=33u*seed+(unsigned char)*s;
+    SetContextThink(&CDynamicLight::GridThink,gpGlobals->curtime+.3f*(seed%7)+.03f*(entindex()%4),"GridPower");
+}
+void CDynamicLight::GridThink()
+{
+    if(!m_GridActive)return;
+    float delay=.5f;
+    if(m_GridMode==3 && m_Phase<4){
+        Drive(!m_Backup && m_SavedOn && m_Phase==1);
+        delay=m_Phase==3?1.4f:.14f;
+        ++m_Phase;
+    }else{
+        if(!m_Backup){ Drive(false);return; }
+        Drive((m_Phase++&1)==0);
+        delay=m_On?.68f:.42f;
+    }
+    SetContextThink(&CDynamicLight::GridThink,gpGlobals->curtime+delay,"GridPower");
+}
+// No new network tables: existing dynamic lamps synchronize via m_Flags.
+// A replicated timestamp also drives compiled lamps on legacy maps.
+static ConVar scp_grid_mode("scp_grid_mode","0",FCVAR_REPLICATED,"Global power mode");
+static ConVar scp_grid_time("scp_grid_time","0",FCVAR_REPLICATED,"Power sequence start");
+class CGridReset:public CAutoGameSystem {
+    // ---> Chest-Software
+public:
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    CGridReset():CAutoGameSystem("ScpGrid"){}
+    void LevelInitPreEntity() override {scp_grid_mode.SetValue(0);scp_grid_time.SetValue(0);}
+};
+static CGridReset scpGridReset;
+static void ControlGrid(const char *group,int mode)
+{
+    if(!Q_stricmp(group,"all")){
+        scp_grid_time.SetValue(gpGlobals->curtime);
+        scp_grid_mode.SetValue(mode);
+    }
+    int count=0;
+    CBaseEntity *e=NULL;
+    while((e=gEntList.FindEntityByClassname(e,"light_dynamic"))!=NULL){
+        CDynamicLight *l=static_cast<CDynamicLight*>(e);
+        if(Q_stricmp(group,"all") && Q_stricmp(group,STRING(l->m_Circuit)))continue;
+        l->SetCircuit(mode);++count;
+    }
+    Msg("Power grid %s mode %d lights %d\n",group,mode,count);
+}
+CON_COMMAND(scp_power,"scp_power <group|all> <on|off|emergency|failure>")
+{
+    if(!UTIL_IsCommandIssuedByServerAdmin())return;
+    const char *modes[]={"on","off","emergency","failure"};
+    if(args.ArgC()==3)for(int i=0;i<4;++i)if(!Q_stricmp(args[2],modes[i])){
+        ControlGrid(args[1],i);return;
+    }
+    Msg("scp_power <group|all> <on|off|emergency|failure>\n");
+}
+class CScpGrid:public CLogicalEntity
+{
+    // ---> Chest-Software
+public:
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    DECLARE_CLASS(CScpGrid,CLogicalEntity);
+    // ---> Chest-Software
+    DECLARE_DATADESC();
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    string_t group;
+    void Command(int m){ControlGrid(group==NULL_STRING?"all":STRING(group),m);}
+    void OnGrid(inputdata_t &){Command(0);}
+    void OffGrid(inputdata_t &){Command(1);}
+    void Emergency(inputdata_t &){Command(2);}
+    void Failure(inputdata_t &){Command(3);}
+};
+LINK_ENTITY_TO_CLASS(logic_scp_power,CScpGrid);
+BEGIN_DATADESC(CScpGrid)
+    DEFINE_KEYFIELD(group,FIELD_STRING,"powergroup"),
+    DEFINE_INPUTFUNC(FIELD_VOID,"Restore",OnGrid),
+    DEFINE_INPUTFUNC(FIELD_VOID,"Blackout",OffGrid),
+    DEFINE_INPUTFUNC(FIELD_VOID,"Emergency",Emergency),
+    DEFINE_INPUTFUNC(FIELD_VOID,"Failure",Failure),
+    // ---> Chest-Software
+END_DATADESC()

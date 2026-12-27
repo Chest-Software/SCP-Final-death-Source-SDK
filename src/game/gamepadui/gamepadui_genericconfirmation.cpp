@@ -103,6 +103,9 @@ void GamepadUIGenericConfirmationPanel::OnCommand( const char* pCommand )
 
 CON_COMMAND( gamepadui_openquitgamedialog, "" )
 {
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    if (SourceUI::Open("quit")) return;
+    // ---> Chest-Software
     new GamepadUIGenericConfirmationPanel( GamepadUI::GetInstance().GetBasePanel(), "QuitConfirmationPanel", "#GameUI_QuitConfirmationTitle", "#GameUI_QuitConfirmationText",
     []()
     {

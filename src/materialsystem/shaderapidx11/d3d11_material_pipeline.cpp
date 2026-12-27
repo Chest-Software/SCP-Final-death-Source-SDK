@@ -315,6 +315,9 @@ try
         if (FAILED(result))
             return result;
     }
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    context->PSSetConstantBuffers(3,1,m_device.lightGrid.GetAddressOf());
+    // ---> Chest-Software
     result = m_device.GetShaderConstants(false).Bind(context, false);
     if (SUCCEEDED(result))
         result = m_device.GetShaderConstants(true).Bind(context, true);

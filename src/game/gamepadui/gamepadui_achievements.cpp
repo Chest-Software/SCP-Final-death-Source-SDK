@@ -322,5 +322,8 @@ void GamepadUIAchievementsPanel::OnMouseWheeled( int nDelta )
 
 CON_COMMAND( gamepadui_openachievementsdialog, "" )
 {
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    if (SourceUI::Open("achievements")) return;
+    // ---> Chest-Software
     new GamepadUIAchievementsPanel( GamepadUI::GetInstance().GetBasePanel(), "AchievementsPanel" );
 }

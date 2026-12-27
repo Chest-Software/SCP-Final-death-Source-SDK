@@ -1524,6 +1524,9 @@ static const luaL_Reg CBaseEntitymeta[] = {
   {"GetBaseEntity", CBaseEntity_GetBaseEntity},
   {"GetBaseVelocity", CBaseEntity_GetBaseVelocity},
   {"GetCheckUntouch", CBaseEntity_GetCheckUntouch},
+  // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+  {"GetTable", CBaseEntity_GetRefTable},
+  // ---> Chest-Software
   {"GetClassname", CBaseEntity_GetClassname},
   {"GetCollisionGroup", CBaseEntity_GetCollisionGroup},
   {"GetDataObject", CBaseEntity_GetDataObject},

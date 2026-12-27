@@ -1,0 +1,46 @@
+/* <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0 */
+body {
+    background: #0c1216fa;
+    color: #f0f5f6;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+main {
+    width: 920dp;
+    height: 622dp;
+    flex-direction: column;
+    animation: fade-in 180ms;
+}
+header, footer, .row { display: flex; align-items: center; }
+header { height: 88dp; }
+h1 { font-weight: 600; font-size: 44dp; flex: 1; }
+#counter { width: 140dp; color: #7de2c6; text-align: right; font-size: 17dp; }
+section { height: 408dp; gap: 8dp; }
+.row {
+    height: 60dp;
+    background-color: #1b252b;
+    border-radius: 10dp;
+    padding: 0 22dp;
+    transition: all 150ms ease-out;
+}
+.row.selected { background: #263c3d; border: 1dp solid #538d80; }
+.row:hover, .row.highlight { background: #344e4d; transform: translateY(-2dp); }
+.row:active { background: #416960; }
+.row span { pointer-events: none; }
+.index { width: 54dp; font-size: 18dp; color: #94a8ae; }
+.name { flex: 1; font-weight: 600; font-size: 25dp; }
+.badge { width: 120dp; color: #84e7cb; text-align: right; font-size: 17dp; font-weight: 600; }
+#description { height: 68dp; color: #b3c3c9; font-size: 17dp; }
+footer { height: 52dp; }
+#back {
+    height: 48dp;
+    width: 150dp;
+    background: #202d33;
+    border-radius: 9dp;
+    font-size: 20dp;
+    transition: all 120ms ease;
+}
+#back:hover { background: #344e4d; color: #8aedd0; }
+#keys { flex: 1; text-align: right; color: #94a8ae; font-size: 17dp; }
+/* ---> Chest-Software */

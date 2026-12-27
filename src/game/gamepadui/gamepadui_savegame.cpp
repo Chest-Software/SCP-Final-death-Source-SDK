@@ -884,10 +884,16 @@ void GamepadUISaveGamePanel::OnMouseWheeled( int delta )
 
 CON_COMMAND( gamepadui_opensavegamedialog, "" )
 {
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    if (SourceUI::Open("save")) return;
+    // ---> Chest-Software
     new GamepadUISaveGamePanel( GamepadUI::GetInstance().GetBasePanel(), "", true );
 }
 
 CON_COMMAND( gamepadui_openloadgamedialog, "" )
 {
-	new GamepadUISaveGamePanel( GamepadUI::GetInstance().GetBasePanel(), "", false );
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	if (SourceUI::Open("load")) return;
+	// ---> Chest-Software
+    new GamepadUISaveGamePanel( GamepadUI::GetInstance().GetBasePanel(), "", false );
 }

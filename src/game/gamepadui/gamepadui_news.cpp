@@ -1,3 +1,6 @@
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+#include "sourceui/skin.h"
+// ---> Chest-Software
 // Copyright (c) 2026 Chest-Software (REKISX)
 // SPDX-License-Identifier: LicenseRef-MITNC-1.0
 #include "gamepadui_news.h"
@@ -17,6 +20,9 @@
 #include <string>
 #include <atomic>
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+#include "sourceui/window.h"
+// ---> Chest-Software
 #include "tier0/memdbgon.h"
 
 namespace
@@ -292,9 +298,14 @@ const char* LocalizedField( const CUtlString& language, const CUtlString& fallba
 }
 
 
-class GamepadUINewsPanel : public vgui::Panel
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+class GamepadUINewsPanel : public SourceUI::Widget
+// ---> Chest-Software
 {
-    DECLARE_CLASS_SIMPLE( GamepadUINewsPanel, vgui::Panel );
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    SourceUI::Skin newsSkin;
+    DECLARE_SOURCEUI_CONTROL( GamepadUINewsPanel, SourceUI::Widget );
+    // ---> Chest-Software
     struct Line
     {
         GamepadUIString text;
@@ -319,6 +330,10 @@ public:
     }
     void Paint() OVERRIDE
     {
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        if(SourceUI::Paint("news",this)) return;
+        if(newsSkin.Load("ui/native/news.html"))newsSkin.Draw(this);
+        // ---> Chest-Software
         const bool russian = Russian();
         const bool resized = m_Width != GetWide() || m_Height != GetTall();
         if ( resized || !m_Fonts[0] ) ConfigureFonts();

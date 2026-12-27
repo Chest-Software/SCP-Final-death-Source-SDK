@@ -69,6 +69,9 @@ public:
     GameView *live=new GameView;
     Ortho *orth[3]={new Ortho(e,0,1,"Сверху   XY"),new Ortho(e,0,2,"Спереди   XZ"),new Ortho(e,1,2,"Справа   YZ")};
     LuaEdit *lua=new LuaEdit;
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    #include "mapui.inl"
+    // ---> Chest-Software
     QTreeWidget *files;
     QListView *objects;
     QStringListModel *names=new QStringListModel(this);
@@ -90,11 +93,15 @@ public:
     bool loading=false,busy=false,hasLua=false,needsFrame=true,testing=false;
     QStringList toolNames={"Выбор","Стена","Сущность","Свет","Материал","Разрез","Камера","Браш"};
     QStringList toolKeys={"Shift+S","Shift+B","Shift+E","Shift+L","Shift+T","Shift+X","Shift+C","Shift+R"};
-    QStringList guides={"ЛКМ  выбрать    ·    Ctrl  добавить    ·    ПКМ  меню","Тяни ЛКМ вдоль стены    ·    Alt  без сетки","Клик по сетке или поверхности","Клик по поверхности  ·  light_dynamic","ЛКМ  взять образец    ·    ПКМ  нанести    ·    Shift + ПКМ  весь объект","Выбери браш и проведи линию в 2D","ЛКМ  обзор в 3D    ·    СКМ  сдвиг","Тяни ЛКМ от угла до угла    ·    ПКМ  Make Hollow"};
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    QStringList guides={"ЛКМ  выбрать    ·    Ctrl  добавить    ·    ПКМ  меню","Тяни ЛКМ вдоль стены    ·    Alt  без сетки","Клик по сетке или поверхности","Выбери тип света и кликни по поверхности","ЛКМ  взять образец    ·    ПКМ  нанести    ·    Shift + ПКМ  весь объект","Выбери браш и проведи линию в 2D","ЛКМ  обзор в 3D    ·    СКМ  сдвиг","Тяни ЛКМ от угла до угла    ·    ПКМ  Make Hollow"};
+    // ---> Chest-Software
     QProcess proc;std::unique_ptr<QTemporaryDir> stage;
     QString buildBase,stageBase;bool launching=false;
     QStringList classes(){
-        QStringList list{"info_target","info_player_start","info_player_deathmatch","npc_scp_infected_classd","npc_scp_infected_staff","npc_scp049","light_dynamic","light","light_spot"};
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        QStringList list{"info_target","info_player_start","info_player_deathmatch","npc_scp_infected_classd","npc_scp_infected_staff","npc_scp049","light_dynamic","light","light_spot","logic_scp_power"};
+        // ---> Chest-Software
         QRegularExpression rx(R"(@PointClass[^\r\n]*?=\s*(\w+))",QRegularExpression::CaseInsensitiveOption);
         for(QString name:{"base","halflife2","hl2mp"}){
             QString text=QString::fromLocal8Bit(readFile(bin+"/"+name+".fgd"));auto matches=rx.globalMatch(text);
@@ -114,6 +121,106 @@ public:
     #include "quickbar.inl"
     #include "library.inl"
     #include "browser.inl"
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    QStringList lampNames={"Исходные настройки","Лаборатория","Тяжёлая зона","Авария","Отключение питания"};
+    void lightSetup(){
+        QDialog dlg(this);dlg.setWindowTitle("Свет и электросеть");QFormLayout form(&dlg);
+        QComboBox preset;preset.addItems(lampNames);preset.setCurrentIndex(e.lampPreset);
+        QCheckBox automatic("Подбирать радиус и яркость по комнате");automatic.setChecked(e.lampAuto);
+        QComboBox groups;groups.setEditable(true);groups.addItem("");
+        QList<int> lamps;
+    // ---> Chest-Software
+        for(int i=0;i<e.scene.objs.size();++i){
+            const auto &o=e.scene.objs.at(i);
+            // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+            if(o.cls!="light_dynamic")continue;
+            auto g=display(o.node(std::as_const(e.scene.doc)).get("powergroup"));
+            if(!g.isEmpty()&&groups.findText(g)<0)groups.addItem(g);
+            if(e.selected.contains(i)&&e.editable(i))lamps.append(i);
+        }
+        groups.setCurrentText(display(e.lampGroup));
+        QCheckBox selection(QString("Изменить выбранные light_dynamic (%1)").arg(lamps.size()));
+        selection.setEnabled(!lamps.isEmpty());
+        QCheckBox assign("Назначить группу выбранным лампам");
+        assign.setEnabled(false);connect(&selection,&QCheckBox::toggled,&assign,&QWidget::setEnabled);
+        QSpinBox length;length.setRange(0,192);length.setSingleStep(8);length.setSuffix(" ед.");
+        length.setValue(e.lampLength<0?(e.lampPreset==1?56:0):e.lampLength);
+        connect(&preset,&QComboBox::currentIndexChanged,&length,[&](int i){length.setValue(i==1?56:0);});
+        QCheckBox area("Задать длину вручную");area.setChecked(e.lampLength>=0);
+        length.setEnabled(area.isChecked());connect(&area,&QCheckBox::toggled,&length,&QWidget::setEnabled);
+        QLabel tip("Авария и отключение питания — резервные лампы. Они включаются при аварии. Длина действует на точечные источники без конуса. Угол задаёт направление.");
+        tip.setWordWrap(true);tip.setMinimumWidth(420);
+        form.addRow("Профиль", &preset);form.addRow(&automatic);
+        form.addRow("Группа питания",&groups);form.addRow(&area,&length);form.addRow(&tip);form.addRow(&selection);form.addRow(&assign);
+            // ---> Chest-Software
+        QDialogButtonBox buttons(QDialogButtonBox::Ok|QDialogButtonBox::Cancel);
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        buttons.button(QDialogButtonBox::Ok)->setText("Применить");
+        connect(&buttons,&QDialogButtonBox::accepted,&dlg,&QDialog::accept);
+        connect(&buttons,&QDialogButtonBox::rejected,&dlg,&QDialog::reject);form.addRow(&buttons);
+        if(!dlg.exec())return;
+        auto g=groups.currentText().trimmed();
+        if(!QRegularExpression("^[A-Za-z0-9_-]{0,32}$").match(g).hasMatch()||g.compare("all",Qt::CaseInsensitive)==0){
+            error("Группа допускает до 32 латинских букв, цифры, дефис и подчёркивание. Имя all зарезервировано.");return;
+        }
+        e.lampPreset=preset.currentIndex();e.lampGroup=g.toLatin1();e.lampAuto=automatic.isChecked();
+        e.lampLength=area.isChecked()?length.value():-1;
+        if(selection.isChecked())e.commit([&]{
+            for(int i:lamps){auto &o=e.scene.objs[i];e.configureLamp(o.node(e.scene.doc),o.position(),e.lampPreset,e.lampAuto,e.lampGroup,assign.isChecked());}
+        });
+        ui.lightKind->setCurrentIndex(0);setTool(Light);
+    }
+    void lampReport(){
+        QStringList report;int checked=0;
+        QList<int> lights;
+        // ---> Chest-Software
+        for(int i=0;i<e.scene.objs.size();++i){
+            const auto &o=e.scene.objs.at(i);
+            // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+            if(!o.light||o.hidden||o.cls=="env_projectedtexture")continue;
+            const auto &n=o.node(std::as_const(e.scene.doc));
+            if(n.get("powerbackup")=="1"||n.get("StartDisabled")=="1")continue;
+            lights.append(i);
+        }
+        for(int i:lights){
+            // ---> Chest-Software
+            const auto &o=e.scene.objs.at(i);
+            // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+            if(!e.selected.isEmpty()&&!e.selected.contains(i))continue;
+            if(checked==256){report<<"Достигнут лимит 256 ламп. Выдели нужный участок.";break;}
+            ++checked;
+            const auto &n=o.node(std::as_const(e.scene.doc));bool dyn=o.cls=="light_dynamic";
+            auto m=e.measureRoom(o.position());
+            float r=n.get(dyn?"distance":"_zero_percent_distance").toFloat();
+            float power=dyn?n.get("brightness").toFloat():numbers(n.get("_light"))[3]/60.f;
+            QStringList warnings;
+            if(m.walls<4)warnings<<"открытое пространство, оценка неточна";
+            if((r>0&&r<m.drop)||power<m.exponent-1||(dyn&&r<=0))warnings<<"риск недосвета";
+            if(power>m.exponent+1||m.drop<12)warnings<<"риск пересвета";
+            int overlap=0;
+            for(int j:lights)if(j!=i&&(e.scene.objs.at(j).position()-o.position()).lengthSquared()<.09f*m.radius*m.radius)++overlap;
+            if(overlap>=2)warnings<<"перекрытие ламп, возможен пересвет";
+            if(!warnings.isEmpty())report<<QString("#%1   %2   ·   радиус ~%3, яркость ~%4").arg(display(o.id),warnings.join(", ")).arg(m.radius).arg(dyn?m.exponent:60*m.exponent);
+        }
+        if(lights.isEmpty())report<<"Нет основных ламп. Возможен недосвет.";
+        else if(!checked)report<<"Выдели основные лампы или сними выделение для проверки карты.";
+        else if(report.isEmpty())report<<"Явных проблем по размерам комнат нет.";
+        log->clear();log->appendPlainText(QString("Проверено ламп — %1. Оценка по геометрии до VRAD, без резервных ламп.").arg(checked));
+        log->appendPlainText(report.join("\n"));log->show();
+    }
+    void previewLights(){
+        if(live->active()){page(3);return;}
+        if(busy||path.isEmpty()){notice("Сначала собери карту через F9.");return;}
+        QString name=QFileInfo(path).completeBaseName(),exe=options.exe.isEmpty()?autoExe(gameRoot()):options.exe;
+        if(!QRegularExpression("^[a-zA-Z0-9_][a-zA-Z0-9_-]{0,62}$").match(name).hasMatch()||!validExe(exe)||
+           !QFileInfo::exists(game+"/maps/"+name+".bsp")){
+            notice("Нет установленного BSP или EXE. Собери и опубликуй карту через F5.");return;
+        }
+        if((e.dirty()||QFileInfo(path).lastModified()>QFileInfo(game+"/maps/"+name+".bsp").lastModified())&&
+            QMessageBox::question(this,"Предпросмотр DX11","Есть изменения. Показать последнюю установленную сборку без них?")!=QMessageBox::Yes)return;
+        page(3);if(!live->launch(game,name,exe,false,true)){page(1);error("Не удалось открыть предпросмотр.");}
+    }
+            // ---> Chest-Software
     void menus(){
         auto f=menuBar()->addMenu("Файл");
         action(f,"Новая карта","Ctrl+N",[this]{newMap();});
@@ -128,8 +235,10 @@ public:
         auto edit=menuBar()->addMenu("Правка");
         action(edit,"Отменить","Ctrl+Z",[this]{history(false);});
         action(edit,"Повторить","Ctrl+Y",[this]{history(true);});
-        copyAction=action(edit,"Копировать","Ctrl+C",[this]{if(inCode())lua->copy();else e.copy();});
-        pasteAction=action(edit,"Вставить","Ctrl+V",[this]{if(inCode())lua->paste();else e.paste();});
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        copyAction=action(edit,"Копировать","Ctrl+C",[this]{if(inCode())editor()->copy();else e.copy();});
+        pasteAction=action(edit,"Вставить","Ctrl+V",[this]{if(inCode())editor()->paste();else e.paste();});
+        // ---> Chest-Software
         action(edit,"Специальная вставка…","Ctrl+Shift+V",[this]{
             if(inCode()||loading||stack->currentIndex()>1)return;
             if(e.clipboard.isEmpty()){notice("Сначала скопируй объекты через Ctrl+C");return;}
@@ -148,7 +257,9 @@ public:
         });
         duplicateAction=action(edit,"Дублировать","Ctrl+D",[this]{if(e.active()&&!inCode()){e.copy();e.paste();}});
         eraseAction=action(edit,"Удалить","Delete",[this]{if(!inCode())e.erase();});
-        action(edit,"Выбрать все","Ctrl+A",[this]{if(inCode())lua->selectAll();else{for(int i=0;i<e.scene.objs.size();i++)if(e.editable(i))e.selected.insert(i);e.current=e.selected.isEmpty()?-1:*e.selected.begin();e.face=-1;e.resetHandles();e.changed(false);}});
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        action(edit,"Выбрать все","Ctrl+A",[this]{if(inCode())editor()->selectAll();else{for(int i=0;i<e.scene.objs.size();i++)if(e.editable(i))e.selected.insert(i);e.current=e.selected.isEmpty()?-1:*e.selected.begin();e.face=-1;e.resetHandles();e.changed(false);}});
+        // ---> Chest-Software
         action(edit,"Отмена действия или выбора","Esc",[this]{if(stack->currentIndex()<2&&!cancelGesture()){e.choose(-1);setTool(Select);}});
         auto v=menuBar()->addMenu("Вид");
         action(v,"Три проекции","F2",[this]{page(0);});
@@ -263,6 +374,13 @@ public:
         auto toolsMenu=menuBar()->addMenu("Инструменты");
         action(toolsMenu,"Сменить режим выделения","X",[this]{if(stack->currentIndex()<2){cancelGesture();e.cycle();}});
         for(int i=0;i<ToolCount;++i)action(toolsMenu,toolNames[i],toolKeys[i],[this,i]{if(!inCode())setTool(Tool(i));});
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        auto lightMenu=menuBar()->addMenu("Свет");
+        action(lightMenu,"Профили и группы питания…","Ctrl+Shift+L",[this]{lightSetup();});
+        action(lightMenu,"Проверить освещение","",[this]{lampReport();});
+        action(lightMenu,"Поставить контроллер питания","",[this]{entity->setCurrentText("logic_scp_power");setTool(Entity);});
+        action(lightMenu,"Предпросмотр DX11 · установленный BSP","Shift+F5",[this]{previewLights();});
+        // ---> Chest-Software
         auto build=menuBar()->addMenu("Сборка");
         action(build,"Настройки компилятора…","Ctrl+F9",[this]{compilerSettings(true);});
         build->addSeparator();
@@ -427,8 +545,13 @@ public:
         else toolName->setToolTip(text);
     }
     void updateGuide(){
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        ui.lightKind->setVisible(!e.pendingPrefab&&e.tool==Light);
+        // ---> Chest-Software
         if(e.pendingPrefab){toolName->setText("Префаб · ЛКМ");setHint("ЛКМ — поставить    Alt — без сетки    Esc / ПКМ — отменить");return;}
-        auto t=e.tool;toolName->setText(toolNames[t]);setHint(guides[t]);
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        auto t=e.tool;toolName->setText(toolNames[t]);setHint(t==Light?QString("ЛКМ  поставить  ·  ")+display(e.lightClass)+(e.lightClass=="light_dynamic"?"  ·  "+lampNames[e.lampPreset]+"  "+display(e.lampGroup):QString()):guides[t]);
+        // ---> Chest-Software
         wallFields->setVisible(t==Wall);blockFields->setVisible(t==Block);
         if(t==Paint&&stack->currentIndex()==1)setHint("Alt + ЛКМ   сдвиг UV    ·    + Shift   поворот    ·    + Ctrl   масштаб");
         if(t==Paint&&stack->currentIndex()==1&&world->mouseUV>=0)setHint("Тяни ЛКМ по грани    ·    Esc отменяет правку");
@@ -502,7 +625,9 @@ public:
         for(auto b:{marker,lighting,wire})b->setVisible(i==1);
         if(i==0){orth[0]->setFocus();if(needsFrame){needsFrame=false;QTimer::singleShot(0,this,[this]{for(auto v:orth)v->frame(true);});}}
         if(i==1)world->setFocus();
-        if(i==2)lua->setFocus();
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        if(i==2)editor()->setFocus();
+        // ---> Chest-Software
         toolStrip->setVisible(i<2);title();
         groupButton->setVisible(i<2);ungroupButton->setVisible(i<2);syncControls();
     }
@@ -523,10 +648,14 @@ public:
         e.redraw();
     }
     bool inCode()const{return stack->currentIndex()==2;}
-    void history(bool next){if(inCode()){if(next)lua->redo();else lua->undo();}else e.history(next);}
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    void history(bool next){if(inCode()){if(next)editor()->redo();else editor()->undo();}else e.history(next);}
+    // ---> Chest-Software
     void title(){
-        bool dirty=e.dirty()||lua->document()->isModified();QString name=path.isEmpty()?"Новая карта":QFileInfo(path).fileName();
-        setWindowTitle((dirty?"* ":"")+name+"   —   Mallet");docName->setText((dirty?"•  ":"")+(inCode()?QFileInfo(name).completeBaseName()+".lua":name));
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        bool dirty=e.dirty()||scriptsDirty();QString name=path.isEmpty()?"Новая карта":QFileInfo(path).fileName();
+        setWindowTitle((dirty?"* ":"")+name+"   —   Mallet");docName->setText((dirty?"•  ":"")+(inCode()?QFileInfo(name).completeBaseName()+suffixes.value(scripts->currentIndex()):name));
+        // ---> Chest-Software
     }
 
     #include "folders.inl"
@@ -534,7 +663,9 @@ public:
     void error(QString s){if(testing)qWarning()<<s;else QMessageBox::warning(this,"Mallet",s);}
     bool canLeave(){
         if(loading||busy){notice("Дождись окончания операции");return false;}
-        if(!e.dirty()&&!lua->document()->isModified())return true;
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        if(!e.dirty()&&!scriptsDirty())return true;
+        // ---> Chest-Software
         auto b=QMessageBox::question(this,"Mallet","Сохранить изменения карты и Lua?",QMessageBox::Save|QMessageBox::Discard|QMessageBox::Cancel);
         return b==QMessageBox::Discard||(b==QMessageBox::Save&&save());
     }
@@ -622,23 +753,33 @@ public:
         goSite(0,false);return true;
     }
     void newMap(){
-        if(!canLeave())return;Scene s=emptyScene();s.resolver=resolverFor(db);s.index();resetBackup();clearLeak();path.clear();e.load(s);reference=e.scene;hiddenAction->setChecked(false);lua->clear();hasLua=false;
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        if(!canLeave())return;Scene s=emptyScene();s.resolver=resolverFor(db);s.index();resetBackup();clearLeak();path.clear();e.load(s);reference=e.scene;hiddenAction->setChecked(false);lua->clear();hasLua=false;loadUI();scripts->setCurrentIndex(0);
+        // ---> Chest-Software
         lua->document()->setModified(false);needsFrame=true;tree();refresh(true);page(0);setTool(Wall);
         world->camera({-240,-240,192},45,-30);
     }
     void openDialog(){
-        auto p=QFileDialog::getOpenFileName(this,"Открыть карту или Lua",initialFolder(),"Карты и сценарии (*.vmf *.lua *.bsp)");
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        auto p=QFileDialog::getOpenFileName(this,"Открыть карту или Lua",initialFolder(),"Карты и сценарии (*.vmf *.lua *.html *.css *.bsp)");
+        // ---> Chest-Software
         if(!p.isEmpty())openEntry(p);
     }
-    void open(QString file,int view=1,bool showStart=false){
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    void open(QString file,int view=1,bool showStart=false,int scriptIndex=0){
+    // ---> Chest-Software
         if(!canLeave())return;loading=true;centralWidget()->setEnabled(false);notice("Чтение "+file);
         auto watch=new QFutureWatcher<Scene>(this);
-        connect(watch,&QFutureWatcherBase::finished,this,[this,watch,file,view,showStart]{
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        connect(watch,&QFutureWatcherBase::finished,this,[this,watch,file,view,showStart,scriptIndex]{
+        // ---> Chest-Software
             auto s=watch->result();watch->deleteLater();loading=false;centralWidget()->setEnabled(true);
             if(!s.error.isEmpty()){error(s.error);return;}
             resetBackup();clearLeak();path=QFileInfo(file).absoluteFilePath();e.load(std::move(s));reference=e.scene;hiddenAction->setChecked(false);QString script=baseOf(path)+".lua";
             hasLua=QFileInfo::exists(script);B data=readFile(script);
-            lua->setPlainText(display(data));lua->document()->setModified(false);scriptStatus->clear();
+            // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+            loadUI(baseOf(path));scripts->setCurrentIndex(scriptIndex);lua->setPlainText(display(data));lua->document()->setModified(false);scriptStatus->clear();
+            // ---> Chest-Software
             needsFrame=true;refresh(true);tree();page(view);setTool(Select);world->spawn();
             if(showStart&&view==1&&e.showHelpers){
                 for(int i=0;i<e.scene.objs.size();++i){
@@ -659,6 +800,14 @@ public:
         }
         bool different=target!=path;QString script=baseOf(target)+".lua";
         if(different&&QFileInfo::exists(script)&&QMessageBox::question(this,"Mallet","Рядом уже есть сценарий. Заменить "+script+"?")!=QMessageBox::Yes)return false;
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        for(int i=1;i<pages.size();++i){
+            QString dest=baseOf(target)+suffixes[i];
+            if((different&&QFile::exists(dest))||(!different&&pages[i]->document()->isModified()&&readFile(dest)!=originals[i])){
+                if(QMessageBox::question(this,"Mallet","Заменить файл "+dest+"?")!=QMessageBox::Yes)return false;
+            }
+        }
+        // ---> Chest-Software
         auto write=[&](QString file,const B &b){
             if(!saveFile(file,b)){error("Не удалось записать "+file);return false;}return true;
         };
@@ -668,14 +817,27 @@ public:
             if(!lua->document()->isModified()&&hasLua)text=readFile(baseOf(path)+".lua");
             if(!write(script,text))return false;hasLua=true;
         }
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        if(!saveUI(target,different))return false;
+        // ---> Chest-Software
         if(different)clearLeak();e.saved=e.serial;path=target;lua->document()->setModified(false);tree();title();notice("Сохранено  ·  "+QDir::toNativeSeparators(path));return true;
     }
     bool validate(){
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        int index=0;
+        // ---> Chest-Software
         QString result=checkLua(game,lua->toPlainText().toUtf8());
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        if(result.isEmpty()){index=1;result=checkLua(game,clientLua->toPlainText().toUtf8());}
+        // ---> Chest-Software
         if(result.isEmpty()){scriptStatus->setText("Lua 5.1   ✓");notice("Lua 5.1   ·   Ошибок синтаксиса нет");return true;}
-        page(2);scriptStatus->setText("Ошибка Lua");log->show();log->appendPlainText(result);
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        scripts->setCurrentIndex(index);page(2);scriptStatus->setText("Ошибка Lua");log->show();log->appendPlainText(result);
+        // ---> Chest-Software
         auto match=QRegularExpression(":(\\d+):").match(result);
-        if(match.hasMatch()){lua->setTextCursor(QTextCursor(lua->document()->findBlockByNumber(match.captured(1).toInt()-1)));lua->centerCursor();}
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        if(match.hasMatch()){editor()->setTextCursor(QTextCursor(editor()->document()->findBlockByNumber(match.captured(1).toInt()-1)));editor()->centerCursor();}
+        // ---> Chest-Software
         return false;
     }
     #include "compiler.inl"
@@ -808,11 +970,38 @@ public:
             summary=patchFlag.isEmpty()?"Полный VBSP без VVIS и VRAD. Видимость и запечённое освещение будут сброшены.":
                 "VBSP "+patchFlag+" · без перерасчёта видимости и света.";
         }
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        assets={};publishUI=false;
+        if(!preflight&&(!fast||launch)){
+            QString err;
+        // ---> Chest-Software
+            if(local){
+                // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+                for(int i=1;i<pages.size();++i){
+                    QFileInfo f(baseOf(path)+suffixes[i]);
+                    if(!pages[i]->document()->isModified()&&f.exists()&&(!f.isReadable()||f.size()>(i==1?2097152:262144))){
+                        error("Файл недоступен или слишком велик: "+f.filePath());return;
+                    }
+                }
+                assets.client=readFile(baseOf(path)+suffixes[1]);
+                assets.css=readFile(baseOf(path)+suffixes[3]);
+                if(clientLua->document()->isModified())assets.client=clientLua->toPlainText().toUtf8();
+                assets.html=html->document()->isModified()?html->toPlainText().toUtf8():readFile(baseOf(path)+".html");
+                if(css->document()->isModified())assets.css=css->toPlainText().toUtf8();
+                err=validateUI(baseOf(path),assets);
+            }else err=prepareUI(baseOf(path),assets);
+            if(!err.isEmpty()){error(err);return;}
+            publishUI=assets.any()||QFile::exists(game+"/lua/mallet/"+name+".client.approved");
+        }
+        if(launch&&local&&publishUI&&QMessageBox::question(this,"Mallet","Установить клиентский код и интерфейс участка? Публикуй только проверенный код.")!=QMessageBox::Yes)return;
+                // ---> Chest-Software
         if(launch&&!local&&QMessageBox::question(this,"Публикация в SCP",QString(
             "Собрать %1, записать BSP и Lua в %2/maps и запустить %3?\n\n"
             "Будет установлен серверный загрузчик lua/game/server/mallet_%1.lua. "
-            "Сценарий получает права серверного Lua. Публикуй только свой или проверенный код.").arg(name,game,job.exe))!=QMessageBox::Yes)return;
-        if(!launch&&!local&&!preflight&&QFileInfo::exists(buildBase+".bsp")&&!testing&&QMessageBox::question(this,"Сборка",summary+"\nОбновить "+buildBase+".bsp?")!=QMessageBox::Yes)return;
+            // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+            "Будут опубликованы клиентский Lua, HTML и CSS карты. Публикуй только проверенный код.").arg(name,game,job.exe))!=QMessageBox::Yes)return;
+        if(!launch&&!local&&!preflight&&(publishUI||QFileInfo::exists(buildBase+".bsp"))&&!testing&&QMessageBox::question(this,"Сборка",summary+(publishUI?"\nОпубликовать клиентский Lua, HTML и CSS в игре? Код получит права клиента.":"")+"\nОбновить "+buildBase+".bsp?")!=QMessageBox::Yes)return;
+            // ---> Chest-Software
         stage=std::make_unique<QTemporaryDir>(QDir::tempPath()+"/Mallet-XXXXXX");
         stageBase=stage->path()+"/"+name;
         if(!stage->isValid()||((preflight||fast)?!saveFile(stageBase+".vmf",buildScene.doc.data()):
@@ -851,6 +1040,11 @@ public:
         if(checking){
             auto luaIssue=checkLua(game,lua->toPlainText().toUtf8());
             if(!luaIssue.isEmpty())problems.append({-1,-1,luaIssue,true});
+            // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+            auto clientIssue=checkLua(game,clientLua->toPlainText().toUtf8());
+            if(!clientIssue.isEmpty())problems.append({-1,-1,"Клиент Lua · "+clientIssue,true});
+            fatal=fatal||!clientIssue.isEmpty()||!luaIssue.isEmpty();
+            // ---> Chest-Software
         }
         problemCount=problems.size();
         for(auto &item:problems){
@@ -893,14 +1087,9 @@ public:
         }
         notice(info);stage.reset();tree();
     }
-    bool publish(const QString &root,const QString &name,const B &bsp,const B &code){
-        auto bridge=db->files.value("mallet/bridge.lua").read(65536);if(bridge.isEmpty())return false;
-        bridge.replace("__MAP__",name.toUtf8());
-        QDir dir(root);if(!dir.mkpath("lua/mallet")||!dir.mkpath("lua/game/server")||!dir.mkpath("maps"))return false;
-        QString loader=root+"/lua/game/server/mallet_"+name+".lua",dst=root+"/maps/"+name;
-        if(QFile::exists(loader)&&!readFile(loader).startsWith("-- Mallet server bridge "))return false;
-        return saveFile(dst+".bsp",bsp)&&saveFile(dst+".lua",code)&&saveFile(loader,bridge)&&saveFile(root+"/lua/mallet/"+name+".approved",code);
-    }
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    #include "publish.inl"
+    // ---> Chest-Software
     void nextStage(){
         if(commands.isEmpty()){
             if(checking){
@@ -948,6 +1137,12 @@ public:
                         buildMessage("Кэш не записан. Следующий быстрый запуск проверит карту заново.");
                 }
             }
+            // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+            if(publishUI&&(!launching||fast)){
+                if(!installUI(game,QFileInfo(buildBase).fileName(),assets)){finish("Не удалось установить клиентский интерфейс карты");return;}
+                buildMessage("Установлен интерфейс карты в ui/maps/"+QFileInfo(buildBase).fileName());
+            }
+            // ---> Chest-Software
             if(speed==Speed::Area&&launching){
                 QString map=QFileInfo(buildBase).fileName();
                 QString dst=game+"/maps/"+map+".bsp";
@@ -1049,7 +1244,9 @@ int main(int argc,char **argv){
     QPalette palette=app.palette();palette.setColor(QPalette::Highlight,QColor("#575757"));palette.setColor(QPalette::HighlightedText,QColor("#ffffff"));palette.setColor(QPalette::Accent,QColor("#a6a6a6"));palette.setColor(QPalette::Base,QColor("#1f1f1f"));palette.setColor(QPalette::Text,QColor("#e2e2e2"));
     palette.setColor(QPalette::Window,QColor("#2a2a2a"));palette.setColor(QPalette::ButtonText,QColor("#e3e3e3"));palette.setColor(QPalette::WindowText,QColor("#e3e3e3"));app.setPalette(palette);
     Window win;QStringList args=app.arguments();
-    if(args.size()>2&&(args[1]=="--check"||args[1]=="--check-edit"||args[1]=="--check-project"||args[1]=="--check-fast"))return selfTest(app,win,args[2]);
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    if(args.size()>2&&(args[1]=="--check"||args[1]=="--check-edit"||args[1]=="--check-project"||args[1]=="--check-fast"||args[1]=="--check-ui"||args[1]=="--check-lights"))return selfTest(app,win,args[2]);
+    // ---> Chest-Software
     win.initFolder();win.showMaximized();
     if(args.size()>1&&QFileInfo(args[1]).isDir()){win.setMapsFolder(args[1]);win.newMap();}
     else if(args.size()>1&&QFileInfo::exists(args[1])){win.newMap();win.openEntry(QFileInfo(args[1]).absoluteFilePath());}

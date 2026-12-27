@@ -1,0 +1,5 @@
+/* <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0 */
+/* Each HUD panel uses its CHudElement name as a class.
+   A document in ui/hud/<name>.html replaces the panel paint pass. */
+body { background: #00000000; }
+/* ---> Chest-Software */

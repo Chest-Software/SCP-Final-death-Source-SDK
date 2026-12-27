@@ -44,6 +44,11 @@
 #endif
 
 // memdbgon must be the last include file in a .cpp file!!!
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+#include "source_npcs.h"
+#include "ai_default.h"
+#include "ai_basenpc.h"
+// ---> Chest-Software
 #include "tier0/memdbgon.h"
 
 extern short		g_sModelIndexSmoke;			// (in combatweapon.cpp) holds the index for the smoke cloud
@@ -96,6 +101,107 @@ IEntityFactoryDictionary *EntityFactoryDictionary()
 	static CEntityFactoryDictionary s_EntityFactory;
 	return &s_EntityFactory;
 }
+
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+namespace SourceNPC {
+static CUtlVector<CUtlString> aliases;
+static int Register(lua_State *vm)
+{
+    const char *id=luaL_checkstring(vm,1), *base=luaL_checkstring(vm,2);
+    auto &factories=static_cast<CEntityFactoryDictionary*>(EntityFactoryDictionary())->m_Factories;
+    const int index=factories.Find(base);
+    if(index==factories.InvalidIndex() || V_strncmp(base,"npc_",4) ||
+       V_strncmp(id,"npc_",4) || V_strlen(id)>63 || strspn(id,"_abcdefghijklmnopqrstuvwxyz0123456789")!=V_strlen(id))
+        return luaL_error(vm,"Invalid NPC name or unknown NPC base '%s'",base);
+    IEntityFactory *factory=factories[index];
+    const int existing=factories.Find(id);
+    if(existing!=factories.InvalidIndex()) {
+        if(factories[existing]!=factory) return luaL_error(vm,"Conflicting NPC factory '%s'",id);
+    } else {
+        EntityFactoryDictionary()->InstallFactory(factory,id);
+        aliases.AddToTail(CUtlString(id));
+    }
+// ---> Chest-Software
+    return 0;
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+}
+static int NativeClasses(lua_State *vm)
+{
+    auto &dict=static_cast<CEntityFactoryDictionary*>(EntityFactoryDictionary())->m_Factories;
+    lua_newtable(vm);
+    int n=0;
+    for(int i=dict.First();i!=dict.InvalidIndex();i=dict.Next(i)) {
+        const char *id=dict.GetElementName(i);
+        if(V_strncmp(id,"npc_",4)) continue;
+        lua_pushstring(vm,id); lua_rawseti(vm,-2,++n);
+    }
+// ---> Chest-Software
+    return 1;
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+}
+static CAI_BaseNPC *CheckNPC(lua_State *vm)
+{
+    CAI_BaseNPC *actor=luaL_checkentity(vm,1)->MyNPCPointer();
+    if(!actor) luaL_argerror(vm,1,"expected a Source AI NPC");
+    return actor;
+}
+static int SetEnemy(lua_State *vm)
+{
+    auto actor=CheckNPC(vm);
+    CBaseEntity *enemy=lua_isnoneornil(vm,2) ? nullptr : lua_toentity(vm,2);
+    if(enemy==actor) return luaL_argerror(vm,2,"an NPC cannot target itself");
+    actor->SetEnemy(enemy);
+    if(enemy) actor->UpdateEnemyMemory(enemy,enemy->GetAbsOrigin());
+// ---> Chest-Software
+    return 0;
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+}
+static int SetSchedule(lua_State *vm)
+{
+    auto actor=CheckNPC(vm);
+    int id=luaL_checkint(vm,2);
+    if(id<=SCHED_NONE || id>=LAST_SHARED_SCHEDULE) return luaL_argerror(vm,2,"invalid shared schedule");
+    lua_pushboolean(vm,actor->SetSchedule(id));
+// ---> Chest-Software
+    return 1;
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+}
+static int SpawnActor(lua_State *vm)
+{
+    CBaseEntity *actor=luaL_checkentity(vm,1);
+    if(!actor->MyNPCPointer()) return luaL_argerror(vm,1,"expected a Source AI NPC");
+    lua_pushboolean(vm,DispatchSpawn(actor)>=0);
+// ---> Chest-Software
+    return 1;
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+}
+void Open(lua_State *vm)
+{
+    lua_register(vm,"_SpawnNPC",SpawnActor);
+    luaL_getmetatable(vm,"CBaseEntity");
+    lua_pushcfunction(vm,SetEnemy); lua_setfield(vm,-2,"SetEnemy");
+    lua_pushcfunction(vm,SetSchedule); lua_setfield(vm,-2,"SetSchedule");
+    lua_pop(vm,1);
+    lua_register(vm,"_NPCFactory",Register);
+    lua_register(vm,"_NPCNativeClasses",NativeClasses);
+#define NPC_SCHEDULE(x) lua_pushinteger(vm,x); lua_setglobal(vm,#x)
+    NPC_SCHEDULE(SCHED_IDLE_STAND);
+    NPC_SCHEDULE(SCHED_CHASE_ENEMY);
+    NPC_SCHEDULE(SCHED_RUN_FROM_ENEMY);
+    NPC_SCHEDULE(SCHED_MELEE_ATTACK1);
+    NPC_SCHEDULE(SCHED_RANGE_ATTACK1);
+    NPC_SCHEDULE(SCHED_TAKE_COVER_FROM_ENEMY);
+    NPC_SCHEDULE(SCHED_PATROL_WALK);
+    NPC_SCHEDULE(SCHED_ALERT_STAND);
+#undef NPC_SCHEDULE
+}
+void Reset()
+{
+    FOR_EACH_VEC(aliases,i) EntityFactoryDictionary()->RemoveFactory(nullptr,aliases[i].Get());
+    aliases.Purge();
+}
+}
+// ---> Chest-Software
 
 void DumpEntityFactories_f()
 {

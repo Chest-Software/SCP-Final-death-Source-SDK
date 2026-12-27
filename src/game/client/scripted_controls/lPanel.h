@@ -11,6 +11,10 @@
 #ifdef _WIN32
 #pragma once
 #endif
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+#include "sourceui/window.h"
+#include "vgui_controls/DocumentPanel.h"
+// ---> Chest-Software
 #include "vgui_controls/Panel.h"
 
 namespace vgui
@@ -23,9 +27,14 @@ namespace vgui
 //			This is designed as an easy-access to the vgui-functionality; for more
 //			low-level access to vgui functions use the IPanel/IClientPanel interfaces directly
 //-----------------------------------------------------------------------------
-class LPanel : public Panel
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+typedef SourceUI::Control<DocumentPanel> ScriptedControl;
+class LPanel : public ScriptedControl
+// ---> Chest-Software
 {
-	DECLARE_CLASS_SIMPLE( LPanel, Panel );
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	DECLARE_SOURCEUI_CONTROL( LPanel, ScriptedControl );
+	// ---> Chest-Software
 
 public:
 	//-----------------------------------------------------------------------------

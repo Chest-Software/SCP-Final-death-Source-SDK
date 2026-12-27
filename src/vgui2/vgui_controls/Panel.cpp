@@ -47,6 +47,9 @@
 // memdbgon must be the last include file in a .cpp file!!!
 #include <tier0/memdbgon.h>
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+#include "sourceui/skin.h"
+// ---> Chest-Software
 using namespace vgui;
 
 #define TRIPLE_PRESS_MSEC	300
@@ -748,6 +751,9 @@ void Panel::Init( int x, int y, int wide, int tall )
 //-----------------------------------------------------------------------------
 Panel::~Panel()
 {
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	SourceUI::Detach(this);
+	// ---> Chest-Software
 	// @note Tom Bui: only cleanup if we've created it
 	if ( !m_bToolTipOverridden )
 	{
@@ -1204,7 +1210,9 @@ void Panel::PaintTraverse( bool repaint, bool allowForce )
 		if ( _flags.IsFlagSet( PAINT_ENABLED ) )
 		{
 			surface()->PushMakeCurrent( vpanel, true );
-			Paint();
+			// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+			if(!SourceUI::DrawAttached(this)) Paint();
+			// ---> Chest-Software
 			surface()->PopMakeCurrent( vpanel );
 		}
 	}
@@ -8983,3 +8991,8 @@ int ComputePos( Panel* pPanel, const char *pszInput, int &nPos, const int& nSize
 }
 
 }
+
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+// SourceUI native document control, built into vgui_controls.lib.
+#include "DocumentPanel.inl"
+// ---> Chest-Software

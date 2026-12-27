@@ -261,6 +261,9 @@ const char* GamepadUIGetLanguageCode()
 
 void GamepadUIOpenLanguageDialog()
 {
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    if (SourceUI::Open("language")) return;
+    // ---> Chest-Software
     if ( s_LanguagePanel.Get() )
         s_LanguagePanel->Activate();
     else

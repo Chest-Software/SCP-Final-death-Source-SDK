@@ -12,6 +12,9 @@
 //
 #include "cbase.h"
 #include "hud_macros.h"
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+#include "sourceui/skin.h"
+// ---> Chest-Software
 #include "history_resource.h"
 #include "iinput.h"
 #include "clientmode.h"
@@ -961,6 +964,17 @@ void CHud::AddHudElement( CHudElement *pHudElement )
 {
 	// Add the hud element to the end of the array
 	m_HudList.AddToTail( pHudElement );
+#ifdef LUA_SDK
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    if(auto panel=dynamic_cast<vgui::Panel*>(pHudElement)){
+        const char *id=pHudElement->GetName();
+        char path[MAX_PATH];
+        V_snprintf(path,sizeof(path),"ui/hud/%s.html",id);
+        if(!SourceUI::Attach(panel,path,id,true))
+            SourceUI::Attach(panel,"ui/native/hud.html",id);
+    }
+#endif
+    // ---> Chest-Software
 
 	pHudElement->SetNeedsRemove( true );
 }

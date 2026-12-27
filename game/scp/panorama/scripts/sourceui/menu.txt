@@ -1,0 +1,10 @@
+scripts/sourceui/layouts.js
+scripts/common/dev.js
+scripts/pages/main-menu/menu-manager.js
+scripts/pages/main-menu/menu-anim.js
+scripts/pages/main-menu/main-menu-sounds.js
+scripts/pages/main-menu/base-menu.js
+scripts/util/dosa.js
+scripts/pages/main-menu/pause-menu.js
+scripts/pages/main-menu/play/play-menu.js
+scripts/sourceui/start.js

@@ -1,9 +1,15 @@
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+#include "sourceui/skin.h"
+// ---> Chest-Software
 #ifndef GAMEPADUI_BUTTON_H
 #define GAMEPADUI_BUTTON_H
 #ifdef _WIN32
 #pragma once
 #endif
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+#include "sourceui/window.h"
+// ---> Chest-Software
 #include "gamepadui_panel.h"
 #include "gamepadui_string.h"
 #include "gamepadui_glyph.h"
@@ -113,9 +119,14 @@ namespace FooterButtons
 using FooterButton = FooterButtons::FooterButton;
 using FooterButtonMask = FooterButtons::FooterButtonMask;
 
-class GamepadUIButton : public vgui::Button, public SchemeValueMap
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+class GamepadUIButton : public SourceUI::Control<vgui::Button>, public SchemeValueMap
+// ---> Chest-Software
 {
-    DECLARE_CLASS_SIMPLE( GamepadUIButton, vgui::Button );
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    SourceUI::Skin buttonSkin;
+    DECLARE_SOURCEUI_CONTROL( GamepadUIButton, SourceUI::Control<vgui::Button> );
+    // ---> Chest-Software
 public:
     GamepadUIButton( vgui::Panel *pParent, vgui::Panel* pActionSignalTarget, const char *pSchemeFile, const char *pCommand, const char *pText, const char *pDescription );
     GamepadUIButton( vgui::Panel *pParent, vgui::Panel* pActionSignalTarget, const char *pSchemeFile, const char *pCommand, const wchar_t *pText, const wchar_t *pDescription );

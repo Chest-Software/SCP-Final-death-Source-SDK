@@ -52,6 +52,10 @@ void CScriptedHudViewport::Paint()
     // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
     if(!g_bLuaInitialized || !L) return;
     // ---> Chest-Software
-	BEGIN_LUA_CALL_HOOK( "HudViewportPaint" );
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	BEGIN_LUA_CALL_HOOK( "HUDPaint" );
+	// ---> Chest-Software
+    END_LUA_CALL_HOOK( 0, 0 );
+    BEGIN_LUA_CALL_HOOK( "HudViewportPaint" );
 	END_LUA_CALL_HOOK( 0, 0 );
 }

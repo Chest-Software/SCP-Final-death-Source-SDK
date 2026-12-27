@@ -35,62 +35,45 @@ const char *COM_GetModDirectory()
 
 int DrawPrintWrappedText(vgui::HFont font, int pX, int pY, const wchar_t* pszText, int nLength, int nMaxWidth, bool bDraw)
 {
-    float x = 0.0f;
-    int extraY = 0;
-    const int nFontTall = vgui::surface()->GetFontTall(font);
-    const wchar_t* wszStrStart = pszText;
-    const wchar_t* wszLastSpace = NULL;
-    const wchar_t* wszEnd = pszText + nLength;
-
-    for (const wchar_t* wsz = pszText; *wsz; wsz++)
+    // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+    if ( !pszText || nLength <= 0 ) return 0;
+    const int lineHeight = vgui::surface()->GetFontTall( font );
+    int extraY = 0, start = 0;
+    while ( start < nLength && pszText[start] )
+    // ---> Chest-Software
     {
-        wchar_t ch = *wsz;
-
-        if (ch == L' ' || ch == L'\n')
-            wszLastSpace = wsz;
-
-#if USE_GETKERNEDCHARWIDTH
-        wchar_t chBefore = 0;
-        wchar_t chAfter = 0;
-        if (wsz > pszText)
-            chBefore = wsz[-1];
-        chAfter = wsz[1];
-        float flWide = 0.0f, flabcA = 0.0f;
-        vgui::surface()->GetKernedCharWidth(font, ch, chBefore, chAfter, flWide, flabcA);
-        if (ch == L' ')
-            x = ceil(x);
-
-        surface()->DrawSetTextPos(x + px, y + py);
-        surface()->DrawUnicodeChar(ch);
-        x += floor(flWide + 0.6);
-#else
-        x += vgui::surface()->GetCharacterWidth(font, ch);
-#endif
-
-        if (x >= nMaxWidth || ch == L'\n')
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        int end = start, width = 0, space = -1;
+        while ( end < nLength && pszText[end] && pszText[end] != L'\n' )
+        // ---> Chest-Software
         {
-            const wchar_t* wszNewStart = wszLastSpace ? wszLastSpace : wsz;
-            if ( bDraw )
+            // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+            if ( pszText[end] == L' ' ) space = end;
+            width += vgui::surface()->GetCharacterWidth( font, pszText[end] );
+            if ( width > nMaxWidth && end > start )
+            // ---> Chest-Software
             {
-                vgui::surface()->DrawSetTextPos(pX, pY);
-                vgui::surface()->DrawPrintText(wszStrStart, (int)(intp)(wszNewStart - wszStrStart));
+                // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+                if ( space > start ) end = space;
+                break;
+                // ---> Chest-Software
             }
-            wszStrStart = wszNewStart + 1;
-            wsz = wszStrStart;
-            if ( ch == L'\n' )
-                wsz--;
-            x = 0;
-            pY += nFontTall;
-            extraY += nFontTall;
+            // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+            ++end;
+            // ---> Chest-Software
         }
+        // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+        if ( bDraw && end > start )
+        {
+            vgui::surface()->DrawSetTextPos( pX, pY + extraY );
+            vgui::surface()->DrawPrintText( pszText + start, end - start );
+        }
+        if ( end >= nLength || !pszText[end] ) break;
+        // Always consume at least one code unit, even in a zero-width panel.
+        start = end + ( pszText[end] == L' ' || pszText[end] == L'\n' ? 1 : 0 );
+        extraY += lineHeight;
+        // ---> Chest-Software
     }
-
-    if (wszStrStart != wszEnd && bDraw)
-    {
-        vgui::surface()->DrawSetTextPos(pX, pY);
-        vgui::surface()->DrawPrintText(wszStrStart, (int)(intp)(wszEnd - wszStrStart));
-    }
-
     return extraY;
 }
 

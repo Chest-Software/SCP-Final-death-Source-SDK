@@ -61,6 +61,28 @@ private:
 	inline bool ShouldBeElight() { return (m_Flags & DLIGHT_NO_WORLD_ILLUMINATION); }
 };
 
+// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+static CUtlVector<C_DynamicLight*> s_scpLamps;
+void ScpEntityLamps(CUtlVector<dlight_t> &out)
+{
+    for(int i=0;i<s_scpLamps.Count();++i){
+        C_DynamicLight *lamp=s_scpLamps[i];
+        if(lamp->IsDormant()) continue;
+        dlight_t d={};
+        color32 c=lamp->GetRenderColor();
+        d.color.r=c.r;d.color.g=c.g;d.color.b=c.b;
+        d.color.exponent=lamp->m_Exponent;
+        d.flags=lamp->m_Flags;d.radius=lamp->m_Radius;d.key=lamp->entindex();
+        d.style=lamp->m_LightStyle;d.origin=lamp->GetAbsOrigin();
+        // Internal copy only: for points, reuse the networked spot radius
+        // as emitter half-length. The engine's own dlight is untouched.
+        d.minlight=lamp->m_OuterAngle<=0?clamp(lamp->m_SpotRadius,0.f,96.f):0.f;
+        d.m_InnerAngle=lamp->m_InnerAngle;d.m_OuterAngle=lamp->m_OuterAngle;
+        AngleVectors(lamp->GetAbsAngles(),&d.m_Direction);
+        out.AddToTail(d);
+    }
+}
+// ---> Chest-Software
 IMPLEMENT_CLIENTCLASS_DT(C_DynamicLight, DT_DynamicLight, CDynamicLight)
 	RecvPropInt		(RECVINFO(m_Flags)),
 	RecvPropInt		(RECVINFO(m_LightStyle)),
@@ -87,7 +109,10 @@ void C_DynamicLight::OnDataChanged(DataUpdateType_t updateType)
 {
 	if ( updateType == DATA_UPDATE_CREATED )
 	{
-		SetNextClientThink(gpGlobals->curtime + 0.05);
+		// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+		if(!s_scpLamps.HasElement(this)) s_scpLamps.AddToTail(this);
+		// ---> Chest-Software
+        SetNextClientThink(gpGlobals->curtime + 0.05);
 	}
 
 	BaseClass::OnDataChanged( updateType );
@@ -107,7 +132,10 @@ bool C_DynamicLight::ShouldDraw()
 //------------------------------------------------------------------------------
 void C_DynamicLight::Release()
 {
-	if (m_pDynamicLight)
+	// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+	s_scpLamps.FindAndFastRemove(this);
+	// ---> Chest-Software
+    if (m_pDynamicLight)
 	{
 		m_pDynamicLight->die = gpGlobals->curtime;
 		m_pDynamicLight = 0;

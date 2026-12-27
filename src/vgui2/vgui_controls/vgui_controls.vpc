@@ -67,6 +67,9 @@ $Project "VGUI Controls"
 		$File	"MessageBox.cpp"
 		$File	"MessageDialog.cpp"
 		$File	"Panel.cpp"
+		// <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
+		$File	"DocumentImages.cpp" [$WINDOWS]
+		// ---> Chest-Software
 		$File	"PanelListPanel.cpp"
 		$File	"PerforceFileExplorer.cpp"
 		$File	"PerforceFileList.cpp"
