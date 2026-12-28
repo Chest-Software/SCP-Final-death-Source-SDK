@@ -19,7 +19,23 @@ Linux support is incomplete.
 
 ## Roadmap
 
-The SDK currently targets Windows x64 and supports Lua scripting. Ongoing work includes shader improvements and [Panorama support](src/public/sourceui/Panorama.ru.md) (Russian). The original VGUI menu remains the default. Jolt Physics integration is planned.
+
+## 🗺 Roadmap & Future Plans
+
+We are actively working on modernizing the engine core. Our current development focus includes:
+
+### 🟢 Core Architecture
+- [x] **x64 Architecture:** Full migration to 64-bit for improved memory addressing and performance.
+- [ ] **Jolt Physics Integration:** Replacing the legacy Havok physics engine with **Jolt Physics** for better multithreading and stability.
+
+### 🟡 Graphics & UI
+- [x] **Panorama UI:** Implementing the Panorama framework to replace legacy VGUI for modern, web-based UI development.
+- [x] **Shader Overhaul:** Significant improvements to the rendering pipeline and shader system.
+
+### 🔵 Scripting & Extensibility
+- [x] **Lua Integration:** —  Embedding Lua support for flexible, high-level game logic and modding.
+- [x] **Modern Tooling:** Ensuring full compatibility with Visual Studio 2022 and modern C++ standards.
+
 
 ## AI-assisted development
 
