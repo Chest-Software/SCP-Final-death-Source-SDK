@@ -5,11 +5,7 @@ Chest-Software develops **SCP: Final Death** on a fork of the Cold Source SDK. T
 ![SCP: Final Death](scp.gif)
 
 ## Development guides
-
-- [Build layout](src/devtools/SCP_BUILD_LAYOUT.md) — how the game, tools and experimental MaterialSystem are built.
-- [SourceUI and Lua](src/public/sourceui/Guide.ru.md) (Russian) — create menus, replace HUD elements and publish map interfaces.
-- [Mallet](src/mallet/README.md) (Russian) — configure the editor and run a map.
-- [Scripted NPCs](src/game/server/hl2/tests/SCP-NPC.md) (Russian) — define NPC behavior in Lua and test it on a map.
+coming soon...
 
 ## Building on Windows
 
@@ -27,7 +23,7 @@ The SDK currently targets Windows x64 and supports Lua scripting. Ongoing work i
 
 ## AI-assisted development
 
-We used OpenAI Codex to write and refactor parts of the code, investigate bugs, run tests and draft documentation. For example, we used it to trace input events in SourceUI and test menu navigation in the game. Chest-Software decides which changes to ship and takes responsibility for maintaining them.
+We used OpenAI Codex to write and refactor code snippets, as well as to analyze errors. Chest-Software decides which changes to implement and assumes responsibility for their ongoing maintenance.
 
 ## License and distribution
 
