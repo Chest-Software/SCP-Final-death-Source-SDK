@@ -26,7 +26,7 @@ We are actively working on modernizing the engine core. Our current development 
 
 ### 🟢 Core Architecture
 - [x] **x64 Architecture:** Full migration to 64-bit for improved memory addressing and performance.
-- [ ] **Jolt Physics Integration:** Replacing the legacy Havok physics engine with **Jolt Physics** for better multithreading and stability.
+- [x] **Jolt Physics Integration:** Replacing the legacy Havok physics engine with **Jolt Physics** for better multithreading and stability.
 
 ### 🟡 Graphics & UI
 - [x] **Panorama UI:** Implementing the Panorama framework to replace legacy VGUI for modern, web-based UI development.
