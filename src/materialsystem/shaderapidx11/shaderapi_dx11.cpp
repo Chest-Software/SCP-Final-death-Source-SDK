@@ -217,7 +217,7 @@ public:
         // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
         if (std::strcmp(name, "ScpLocalLights002")==0) return static_cast<IScpLocalLights*>(this);
         // ---> Chest-Software
-        if (std::strcmp(name, "ScpScreenFX002") == 0 || std::strcmp(name, "ScpScreenFX003") == 0 || std::strcmp(name, "ScpScreenFX004") == 0)
+        if (std::strcmp(name, "ScpScreenFX002") == 0 || std::strcmp(name, "ScpScreenFX003") == 0 || std::strcmp(name, "ScpScreenFX004") == 0 || std::strcmp(name, "ScpScreenFX005") == 0)
             return m_api.Effects();
         if (std::strcmp(name, DEBUG_TEXTURE_INFO_VERSION) == 0)
             return static_cast<IDebugTextureInfo*>(&m_textureInfo);

@@ -14,6 +14,9 @@
 #include "itextmessage.h"
 #include "vgui_basepanel.h"
 #include "hud_crosshair.h"
+#ifdef HL2_CLIENT_DLL
+#include "scp_vhs.h"
+#endif
 #include <vgui/ISurface.h>
 
 #if defined( REPLAY_ENABLED )
@@ -59,10 +62,17 @@ void CHud::Think(void)
 #endif
 
 	// Determine the visibility of all hud elements
+#ifdef HL2_CLIENT_DLL
+	const bool hideGameplayHUD = SCPVHSHidesHUD();
+#endif
 	for ( int i = 0; i < m_HudList.Size(); i++ )
 	{
 		// Visible?
 		bool visible = m_HudList[i]->ShouldDraw();
+#ifdef HL2_CLIENT_DLL
+		if (hideGameplayHUD && Q_strcmp(m_HudList[i]->GetName(), "CHudVHSTimestamp") != 0)
+			visible = false;
+#endif
 
 #if defined( REPLAY_ENABLED )
 		visible = visible && !bPlayingReplay;

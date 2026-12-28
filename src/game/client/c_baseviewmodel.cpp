@@ -24,6 +24,7 @@
 // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
 #ifdef LUA_SDK
 #include "luamanager.h"
+#include "filesystem.h"
 #endif
 // ---> Chest-Software
 #ifdef TF_CLIENT_DLL
@@ -322,10 +323,12 @@ bool C_BaseViewModel::ShouldDraw()
 class C_ScriptedWeaponHands : public C_BaseAnimating
 {
 public:
+    int sourcePlayerModel = -1;
+    bool copyAppearance = false;
     int DrawModel(int flags) OVERRIDE
     {
         MDLCACHE_CRITICAL_SECTION();
-        if (!GetModel()) return 0;
+        if (IsDynamicModelLoading() || !GetModel()) return 0;
         CreateModelInstance();
         return InternalDrawModel(flags);
     }
@@ -368,19 +371,59 @@ C_BaseAnimating *C_BaseViewModel::GetScriptedHands()
     }
     C_BaseAnimating *handsParent = m_hScriptedHandsRig ? m_hScriptedHandsRig.Get() : this;
     if (m_hScriptedHands && m_hScriptedHands->GetMoveParent() != handsParent) m_hScriptedHands->Release();
-    int index = path[0] ? modelinfo->GetModelIndex(path) : -1;
-    if (m_hScriptedHands && m_hScriptedHands->GetModelIndex() != index)
-        m_hScriptedHands->Release();
-    if (index > 0 && !m_hScriptedHands)
+    // The imported SWEPs use citizen arms as a placeholder. Keep explicit
+    // custom hands and the intermediate INS2 animation rig independent.
+    C_BaseAnimating *owner = GetOwner() ? GetOwner()->GetBaseAnimating() : NULL;
+    const bool usePlayer = owner && owner->GetModel() &&
+        !Q_stricmp(path, "models/weapons/c_arms_citizen.mdl");
+    const int source = usePlayer ? owner->GetModelIndex() : -1;
+    C_ScriptedWeaponHands *current = static_cast<C_ScriptedWeaponHands *>(m_hScriptedHands.Get());
+    if (current && (current->sourcePlayerModel != source ||
+        (!usePlayer && (!path[0] || current->GetModelIndex() != modelinfo->GetModelIndex(path)))))
     {
-        C_ScriptedWeaponHands *hands = new C_ScriptedWeaponHands;
-        if (hands->InitializeAsClientEntity(path,RENDER_GROUP_VIEW_MODEL_OPAQUE))
+        current->Release();
+        current = NULL;
+    }
+    if (!current && path[0])
+    {
+        int index = -1;
+        bool matching = false;
+        if (usePlayer)
         {
-            hands->FollowEntity(handsParent,true);
-            hands->AddEffects(EF_NODRAW);
-            m_hScriptedHands = hands;
+            const char *model = modelinfo->GetModelName(owner->GetModel());
+            if (model && !Q_strnicmp(model, "models/", 7))
+            {
+                char arms[MAX_PATH];
+                Q_snprintf(arms, sizeof(arms), "models/scp_arms/%s", model + 7);
+                Q_strlower(arms);
+                if (filesystem->FileExists(arms, "GAME"))
+                {
+                    index = modelinfo->GetModelIndex(arms);
+                    if (index == -1) index = modelinfo->RegisterDynamicModel(arms, true);
+                    matching = index != -1;
+                }
+            }
         }
-        else hands->Release();
+        if (usePlayer && !matching && filesystem->FileExists("models/scp_arms/player.mdl", "GAME"))
+            index = modelinfo->RegisterDynamicModel("models/scp_arms/player.mdl", true);
+        if (index == -1) index = modelinfo->GetModelIndex(path);
+        if (index == -1 || index == 0) return NULL;
+        C_ScriptedWeaponHands *hands = new C_ScriptedWeaponHands;
+        if (!hands->InitializeAsClientEntityByIndex(index, RENDER_GROUP_VIEW_MODEL_OPAQUE))
+        {
+            hands->Release();
+            return NULL;
+        }
+        hands->sourcePlayerModel = source;
+        hands->copyAppearance = matching;
+        hands->FollowEntity(handsParent, true);
+        hands->AddEffects(EF_NODRAW);
+        m_hScriptedHands = current = hands;
+    }
+    if (current && current->copyAppearance && owner)
+    {
+        current->m_nSkin = owner->GetSkin();
+        current->m_nBody = owner->GetBody();
     }
     return m_hScriptedHands.Get();
 }

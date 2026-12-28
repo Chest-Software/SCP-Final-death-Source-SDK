@@ -270,3 +270,7 @@ float4 Grade(float4 sv:SV_Position):SV_Target {
     if(exposure>0) encoded+=(blue[p&63]-.5)*(exposure/255);
     return float4(encoded,base.a);
 }
+
+#ifdef BUILD_VHS
+#include "../stdshaders/scp_vhs_signal.hlsl"
+#endif

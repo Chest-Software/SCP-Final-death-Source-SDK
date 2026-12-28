@@ -1,13 +1,16 @@
 # Copyright (c) 2026 Chest-Software (REKISX)
 # SPDX-License-Identifier: LicenseRef-MITNC-1.0
 
-"""Build first-person leg meshes from the installed Source player models."""
+"""Build first-person leg or arm meshes from the installed Source player models."""
+import argparse
 import re
 import struct
 from pathlib import Path
 
 sdk = Path(__file__).resolve().parents[2]
-game = sdk.parent / 'scpfd/scpfd/scp'
+game = sdk.parent / 'scpfd/scp'
+if not game.is_dir():
+    game = sdk.parent / 'scpfd/scpfd/scp'
 output = sdk / 'game/mod_hl2'
 
 def ints(data, offset, count):
@@ -76,6 +79,32 @@ def leg_vertices(mdl, vvd):
     for i, parent in enumerate(parents):
         if parent in legs:
             legs.add(i)
+    return vertex_mask(vvd, legs | {pelvis}, waist - 12)
+
+def arm_vertices(mdl, vvd):
+    count, start = ints(mdl, 156, 2)
+    bones = [start + 216*i for i in range(count)]
+    names = [cstring(mdl, b + ints(mdl, b, 1)[0]).lower() for b in bones]
+    required = [f'valvebiped.bip01_{side}_{part}' for side in ('l', 'r')
+                for part in ('upperarm', 'forearm', 'hand')]
+    if not all(name in names for name in required):
+        return None
+    # Keep the sleeves across the elbow, cutting before the shoulder seam.
+    # Exclude attachment bones that can carry weapons or other props.
+    arms = {i for i, name in enumerate(names) if name in required or
+            name.startswith(('valvebiped.bip01_l_finger', 'valvebiped.bip01_r_finger'))}
+    arms.update(i for i, name in enumerate(names) if name.startswith('valvebiped.bip01_')
+                and name.endswith(('_ulna', '_wrist')))
+    mask = vertex_mask(vvd, arms, float('inf'), 0.95)
+    for side in ('l', 'r'):
+        for parts in (('hand',), ('forearm', 'wrist', 'ulna')):
+            group = {i for i in arms if names[i] in
+                     {f'valvebiped.bip01_{side}_{part}' for part in parts}}
+            region = vertex_mask(vvd, group, float('inf'), 0.25)
+            assert any(a and b for a, b in zip(mask, region)), (side, parts)
+    return mask
+
+def vertex_mask(vvd, selected, max_height, threshold=0.5):
     count = ints(vvd, 16, 1)[0]
     fixups, table, vertices = ints(vvd, 48, 3)
     order = range(count)
@@ -93,10 +122,8 @@ def leg_vertices(mdl, vvd):
         indices = vvd[pos+12:pos+15]
         number = vvd[pos+15]
         height = struct.unpack_from('<f', vvd, pos+24)[0]
-        lower_weight = sum(weights[i] for i in range(number) if indices[i] in legs or indices[i] == pelvis)
-        # The first-person camera looks down onto the mesh from above.
-        # Start below the pelvis so the cut exposing the waist stays out of view.
-        result.append(lower_weight >= 0.5 and height <= waist - 12)
+        weight = sum(weights[i] for i in range(number) if indices[i] in selected)
+        result.append(weight >= threshold and height <= max_height)
     return result
 
 def trim_meshes(mdl, original, visible):
@@ -151,12 +178,18 @@ def trim_meshes(mdl, original, visible):
     return vtx, kept
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--arms', action='store_true', help='Generate weapon arms instead of legs')
+    arms = parser.parse_args().arms
+    folder = 'scp_arms' if arms else 'scp_legs'
     server = (sdk/'src/game/server/hl2mp/hl2mp_player.cpp').read_text(encoding='latin1')
     whitelist = server.split('const char *g_ppszRandomCitizenModels[]', 1)[1].split('#define MAX_COMBINE_MODELS', 1)[0]
     models = set(re.findall(r'"(models/[^"]+\.mdl)"', whitelist))
     catalog = (game/'scripts/scp_playermodels.txt').read_text(encoding='utf-8-sig')
     models.update(re.findall(r'"model"\s+"(models/[^"]+\.mdl)"', catalog))
     models.update(('models/player.mdl', 'models/scp/infected/class_d_art.mdl'))
+    if arms:
+        models.add('models/nostras/isd/female_isd.mdl')
     count = 0
     for model in sorted(models):
         stem = model[:-4]
@@ -165,7 +198,7 @@ def main():
             continue
         assert mdl[:4] == b'IDST' and vvd[:4] == b'IDSV'
         assert ints(mdl, 8, 1) == ints(vvd, 8, 1) == ints(dx90, 16, 1)
-        visible = leg_vertices(mdl, vvd)
+        visible = arm_vertices(mdl, vvd) if arms else leg_vertices(mdl, vvd)
         if visible is None:
             continue
         try:
@@ -179,12 +212,12 @@ def main():
             print(f'Skipped unsupported mesh layout: {model} ({error})')
             continue
         for root in (output, game):
-            target = root/'models/scp_legs'/stem.removeprefix('models/')
+            target = root/'models'/folder/stem.removeprefix('models/')
             target.parent.mkdir(parents=True, exist_ok=True)
             for extension, data in {'.mdl': mdl, '.vvd': vvd, **variants}.items():
                 target.with_suffix(extension).write_bytes(data)
         count += 1
-        print(model, kept, 'leg triangles')
+        print(model, kept, folder, 'triangles')
     assert count
     print(f'{count} first-person models generated')
 

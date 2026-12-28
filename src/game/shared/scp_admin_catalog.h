@@ -38,6 +38,7 @@ static const SCPAdminSpawn SCPAdminNPCs[] =
     { "npc_scp_infected_staff", "models/scp/infected/staff_01.mdl", "Infected staff (random)", "" },
     { "npc_scp_infected_staff_masked", "models/scp/infected/staff_01_masked.mdl", "Infected staff - bandaged", "" },
     { "npc_scp049", "models/scp/049/doctor.mdl", "SCP-049", "" },
+    { "npc_scp096", "models/scp/096/shy.mdl", "SCP-096", "" },
 
 };
 

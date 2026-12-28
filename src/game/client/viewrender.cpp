@@ -44,6 +44,7 @@
 #include "vgui_int.h"
 #include "ienginevgui.h"
 #include "ScreenSpaceEffects.h"
+#include "scp_vhs.h"
 #include "toolframework_client.h"
 #include "c_func_reflective_glass.h"
 #include "KeyValues.h"
@@ -2591,7 +2592,10 @@ void CViewRender::RenderView( const CViewSetup &viewRender, int nClearFlags, int
 		pRenderContext.SafeRelease();
 	}
 
-	CDebugViewRender::Draw2DDebuggingInfo( viewRender );
+	if ((whatToDraw & RENDERVIEW_DRAWHUD) && !UseVR() && !viewRender.m_nUnscaledX && !viewRender.m_nUnscaledY)
+        SCPDrawVHSAfterHUD(viewRender.m_nUnscaledWidth, viewRender.m_nUnscaledHeight);
+
+    CDebugViewRender::Draw2DDebuggingInfo( viewRender );
 
 	Render2DEffectsPostHUD( viewRender );
 

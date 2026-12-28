@@ -16,6 +16,7 @@ for %%F in (vpc.exe tier0.dll vstdlib.dll) do if not exist "%vpcBin%\%%F" (
 )
 
 "%vpcBin%\vpc.exe" /2022 /win64 /hl2 /define:SOURCESDK +everything /mksln everything.sln
+if "%errorlevel%"=="0" python "%~dp0vphysics_jolt\register_solution.py" "everything.sln"
 set "vpcResult=%errorlevel%"
 if "%vpcResult%"=="0" echo Solution: "%~dp0everything.sln"
 

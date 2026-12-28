@@ -36,4 +36,6 @@ struct IScpScreenFX
     virtual unsigned Timing(unsigned flags) = 0;
     virtual void Latency(int stage,unsigned id,int mode) = 0;
     virtual bool Metrics(ScpMetrics *out) = 0;
+    // ScpScreenFX005 and later
+    virtual void VHS(int width,int height,float seconds,float amount) = 0;
 };

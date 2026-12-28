@@ -3,6 +3,7 @@
 setlocal
 pushd "%~dp0"
 devtools\bin\vpc.exe /2022 /win64 /hl2 /define:SOURCESDK /define:VS2026 +everything /mksln everything.sln
+if "%errorlevel%"=="0" python "%~dp0vphysics_jolt\register_solution.py" "everything.sln"
 
 set "vpcResult=%errorlevel%"
 

@@ -66,7 +66,7 @@ class ScreenFX final : public IScpScreenFX {
         Ptr<ID3D11DeviceContext> ctx;
         Ptr<ID3D11VertexShader> vs;
         // <--- Chest-Software (REKISX) | Changes (c) 2026 | LicenseRef-MITNC-1.0
-        Ptr<ID3D11PixelShader> extract,tent,grade,reflectScene;
+        Ptr<ID3D11PixelShader> extract,tent,grade,reflectScene,vhs;
         Target reflected;
         Ptr<ID3D11ComputeShader> meter;
         Ptr<ID3D11ShaderResourceView> ev;
@@ -133,6 +133,7 @@ public:
     }
     void PresentBoundary(bool start);
     void Grade(ScpGrade) override;
+    void VHS(int,int,float,float) override;
     flux11::Engine fluxScale,fluxFrames;
     bool NeuralScale(UINT,UINT);
     void BeforeHUD() override;

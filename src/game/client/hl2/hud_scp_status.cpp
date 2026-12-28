@@ -9,6 +9,7 @@
 #include "hudelement.h"
 #include "hud_macros.h"
 #include "hud_scp_status.h"
+#include "scp_vhs.h"
 #include "c_basehlplayer.h"
 #include "iclientmode.h"
 #include "iclientvehicle.h"
@@ -306,7 +307,9 @@ void CHudSCPStatus::Paint()
     if ( !C_BasePlayer::GetLocalPlayer() ) return;
     UpdateLayout();
     const int bottom = GetTall() - S( 80 ), top = bottom - S( 178 );
-    const int hpX = S( 38 ), energyX = S( 101 ), armorX = GetWide() - S( 101 ), ammoX = GetWide() - S( 38 );
+    const int margin = SCPVHSInset( GetWide(), GetTall() );
+    const int hpX = margin + S( 38 ), energyX = margin + S( 101 );
+    const int armorX = GetWide() - energyX, ammoX = GetWide() - hpX;
     wchar_t value[32];
     V_swprintf_safe( value, L"%d", m_iHealth );
     DrawGauge( HEALTH, hpX, top, bottom, HUDLabel( "SCPHUD_Health" ), value );

@@ -203,6 +203,24 @@ bool ScreenFX::InitMeter() {
         SUCCEEDED(d->CreateUnorderedAccessView(tex.Get(),nullptr,&post.evOut));
 }
     // ---> Chest-Software
+void ScreenFX::VHS(int w,int h,float seconds,float amount) {
+    if(amount<=0 || color!=SHADER_RENDERTARGET_BACKBUFFER || !InitPost() ||
+       w<64 || h<64 || UINT(w)>post.width || UINT(h)>post.height) return;
+    auto *d=device.GetDevice();
+    if(!post.vhs && FAILED(d->CreatePixelShader(fxVHS,sizeof(fxVHS),nullptr,&post.vhs))) return;
+    if(!post.scene.view && !post.scene.Init(d,post.width,post.height)) return;
+    device.ResolveScene(true);
+    Ptr<ID3D11Texture2D> back;
+    if(FAILED(device.GetColorResource(color,&back))) return;
+    auto *c=post.ctx.Get();
+    CopyPostScene(c,post.scene.tex.Get(),back.Get(),w,h,post.width,post.height);
+    const float params[]={float(w),float(h),seconds,amount};
+    c->UpdateSubresource(post.params.Get(),0,nullptr,params,0,0);
+    c->PSSetShaderResources(13,1,post.scene.view.GetAddressOf());
+    Quad(post.vhs.Get(),device.GetBackBufferView(),w,h);
+    SubmitPost();
+}
+
 void ScreenFX::Grade(ScpGrade g) {
     if(color!=SHADER_RENDERTARGET_BACKBUFFER || !InitPost() || g.width<1 || g.height<1 ||
        UINT(g.width)>post.width || UINT(g.height)>post.height) return;

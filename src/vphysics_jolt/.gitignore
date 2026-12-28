@@ -1,0 +1,4 @@
+!Volt.vcxproj
+!Jolt/ObjectStream/
+!Jolt/ObjectStream/**
+/obj/
